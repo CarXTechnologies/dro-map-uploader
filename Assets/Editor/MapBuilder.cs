@@ -197,9 +197,19 @@ namespace Editor
 			}
 
 			modHierarchy.minimap = CollectMinimapMeta();
+			modHierarchy.fog = CollectFogMeta();
 
 			m_results.Add(modHierarchy);
 			await m_results.UploadInCatalogAsync(GetTemporary(TempData.Meta), progress, token);
+		}
+
+		private static ModFogMeta CollectFogMeta()
+		{
+			MapFog fog = SceneManager.GetActiveScene().GetRootGameObjects()
+				.SelectMany(root => root.GetComponentsInChildren<MapFog>())
+				.FirstOrDefault();
+
+			return fog != null ? fog.ToMeta() : new ModFogMeta();
 		}
 
 		private static ModMinimapMeta CollectMinimapMeta()
