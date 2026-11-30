@@ -11,7 +11,7 @@ public class MapFog : MonoBehaviour
 	[SerializeField, Range(ModFogMeta.MinStartDistance, ModFogMeta.MaxStartDistance)] private float m_startDistance = ModFogMeta.DefaultStartDistance;
 	[SerializeField, Range(ModFogMeta.MinBaseHeight, ModFogMeta.MaxBaseHeight)] private float m_baseHeight = ModFogMeta.DefaultBaseHeight;
 	[SerializeField, Range(ModFogMeta.MinHeightFalloff, ModFogMeta.MaxHeightFalloff)] private float m_heightFalloff = ModFogMeta.DefaultHeightFalloff;
-	[SerializeField, ColorUsage(showAlpha: false)] private Color m_inscatteringColor = ModFogMeta.DefaultInscatteringColor;
+	[SerializeField, ColorUsage(showAlpha: false)] private Color m_inscatteringColor = ModFogMeta.defaultInscatteringColor;
 
 	public ModFogMeta ToMeta()
 	{
@@ -38,6 +38,6 @@ public class MapFog : MonoBehaviour
 		m_startDistance = ModFogMeta.DefaultStartDistance;
 		m_baseHeight = ModFogMeta.DefaultBaseHeight;
 		m_heightFalloff = ModFogMeta.DefaultHeightFalloff;
-		m_inscatteringColor = ModFogMeta.DefaultInscatteringColor;
+		m_inscatteringColor = ModFogMeta.defaultInscatteringColor;
 	}
 }

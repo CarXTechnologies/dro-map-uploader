@@ -249,11 +249,11 @@
 | Base Color | `_BaseColor` или `_BaseColor0` | Диффузный цвет `Kd`; для материалов alpha test и alpha blend его альфа становится `d` | |
 | Base Map | `_BaseColorMap`, `_BaseColorMap0` или `_MainTex` | Диффузная карта `map_Kd`; материалы alpha test и alpha blend также получают карту альфы `map_d` | В карту альфы запекаются Alpha Remapping (только для материалов Transparent) и порог Alpha Clipping. |
 | Normal Map, Normal Scale | `_NormalMap0` или `_NormalMap`, с `_NormalScale0` или `_NormalScale` | Карта нормалей в касательном пространстве `map_Bump` с запечённым масштабом | `_BumpMap` не читается. |
-| Mask Map | `_MaskMap0` или `_MaskMap` | R → карта металличности `map_Pm`; A → карта шероховатости `map_Pr` (1 − smoothness) | G (ambient occlusion) и B (маска детализации) не экспортируются. Metallic Remapping и Smoothness Remapping игнорируются. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:122-153 --> |
+| Mask Map | `_MaskMap0` или `_MaskMap` | R → карта металличности `map_Pm`; A → карта шероховатости `map_Pr` (1 − smoothness) | G (ambient occlusion) и B (маска детализации) не экспортируются. Metallic Remapping и Smoothness Remapping игнорируются. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:117-148 --> |
 | Metallic, Smoothness (без Mask Map) | `_Metallic`, `_Smoothness` или `_Glossiness` | Значения `Pm` и `Pr` (1 − smoothness) | |
-| Emissive Color, Emission Map | `_EmissiveColor` (или `_EmissionColor` с ключевым словом `_EMISSION`), `_EmissiveColorMap` или `_EmissionMap` | Цвет свечения `Ke` и карта `map_Ke` | Экспортируются, только если цвет не чёрный. Чёрный цвет не даёт свечения, даже если карта задана. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:155-200 --> |
+| Emissive Color, Emission Map | `_EmissiveColor` (или `_EmissionColor` с ключевым словом `_EMISSION`), `_EmissiveColorMap` или `_EmissionMap` | Цвет свечения `Ke` и карта `map_Ke` | Экспортируются, только если цвет не чёрный. Чёрный цвет не даёт свечения, даже если карта задана. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:150-195 --> |
 | Tiling, Offset | Масштаб и смещение каждого экспортируемого свойства текстуры | Параметры `-s` и `-o` соответствующей карты | |
-| Тип текстуры | Каждое свойство текстуры из этой таблицы | Только Texture2D | Другой тип, например кубическая карта или Render Texture, пропускается с сообщением `[ObjExporter] Material '<m>' property '<p>' holds a <T>, only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:378-395 --> |
+| Тип текстуры | Каждое свойство текстуры из этой таблицы | Только Texture2D | Другой тип, например кубическая карта или Render Texture, пропускается с сообщением `[ObjExporter] Material '<m>' property '<p>' holds a <T>, only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:374-391 --> |
 
 Материалы Shader Graph и встроенного шейдера Standard экспортируют то, что они предоставляют под именами свойств из таблицы: по ссылочным именам (reference names), а не по отображаемым. Свойства `_Color`, `_BumpMap` и `_MetallicGlossMap` материала Standard не читаются. См. [Настройка материалов](scene-setup.md#materials).
 
@@ -355,7 +355,7 @@
 
 | Текст | Значение |
 | --- | --- |
-| `Not signed in to https://mod.io/g/carx-dro2.` | Вы не вошли в аккаунт. Экспорт в папку по-прежнему работает. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 --> |
+| `Not signed in to https://mod.io/g/carx-dro2.` | Вы не вошли в аккаунт. Экспорт в папку по-прежнему работает. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 --> |
 | `Соберите карту, чтобы создать публикацию. Для обновления выберите существующую публикацию ниже.` | В разделе **Куда отправить сборку** выбран вариант **Площадка**, и не выбрана связанная публикация. |
 | `Выберите локальную карту.` | Подсказка для кнопки **Создать публикацию**: карта не выбрана. |
 | `Сначала соберите карту и её данные. Публикация создаётся вместе с файлами.` | Подсказка для кнопки **Создать публикацию**: Map или Meta не собраны. |

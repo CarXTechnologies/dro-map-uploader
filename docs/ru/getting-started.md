@@ -99,7 +99,7 @@
 Результат: в строке меню Unity есть меню **Tools** с пунктом **MapBuilder**. Если вместо этого Unity сообщает об ошибках компиляции или предлагает перейти в Safe Mode, скорее всего, папка `Assets/Plugins/CarX.Modding.Creator` пуста; загрузите сабмодуль, как описано в разделе [Обновление существующего клона](#update-clone).
 
 > [!NOTE]
-> Когда вы работаете в проекте, `git status` показывает изменёнными файлы `ProjectSettings/EditorBuildSettings.asset` и `Assets/MapResources/TestMap/TestMapConfig.asset`, а после сборки `TestMap` — ещё и множество файлов `.meta` в `Assets/MapResources/TestMap/Art/`. MapUploader перезаписывает эти файлы в редакторе, так что это ожидаемо. <!-- src: Assets/Editor/MapBuilderProcessor.cs:79; Assets/Editor/MapMetaConfigIdStamper.cs:64-65; Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:33,69 -->
+> Когда вы работаете в проекте, `git status` показывает изменёнными файлы `ProjectSettings/EditorBuildSettings.asset` и `Assets/MapResources/TestMap/TestMapConfig.asset`, а после сборки `TestMap` — ещё и множество файлов `.meta` в `Assets/MapResources/TestMap/Art/`. MapUploader перезаписывает эти файлы в редакторе, так что это ожидаемо. <!-- src: Assets/Editor/MapBuilderProcessor.cs:79; Assets/Editor/MapMetaConfigIdStamper.cs:64-65; Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:31,69 -->
 
 <a name="window"></a>
 ## Открытие MapBuilder
@@ -151,7 +151,7 @@ MapBuilder доступен на английском и русском язык
 - строки под заголовком **Состав сцены** (Scene contents) на вкладке **Сборка**; <!-- src: Assets/Scripts/ValidItemData.cs:95-98 -->
 - большинство подсказок;
 - размер, статус и тексты `Old version!` и `Blank <n>` в строках публикаций на вкладке **Публикация**; <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:200-223 -->
-- сообщение `Not signed in to https://mod.io/g/carx-dro2.` на вкладке **Публикация**; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 -->
+- сообщение `Not signed in to https://mod.io/g/carx-dro2.` на вкладке **Публикация**; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 - диалог выбора папки `External path`; <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:113 -->
 - диалоги входа в mod.io и удаления.
 

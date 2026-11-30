@@ -46,7 +46,7 @@ If the **Export to folder** button is unavailable, the hint line of the **Publis
 
 If the tab shows `Nothing to export — see the Console.`, the Console names the part of the build that is missing. Build the map again, then export it. <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:141 -->
 
-The export doesn't need a mod.io sign-in, so ignore the `Not signed in to https://mod.io/g/carx-dro2.` box when it shows. In this mode the tab also keeps the **Upload settings** heading; only **Folder**, **…** and the **Export to folder** button apply to an export. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 -->
+The export doesn't need a mod.io sign-in, so ignore the `Not signed in to https://mod.io/g/carx-dro2.` box when it shows. In this mode the tab also keeps the **Upload settings** heading; only **Folder**, **…** and the **Export to folder** button apply to an export. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 
 > [!WARNING]
 > **Folder** keeps the same path for every map, so change it before you export another map: exporting a second map into the first map's folder overwrites its `mod.cxmod` or mixes the files of both maps. The export doesn't clear **Folder** first, so empty the folder before a Wavefront export, or the game can read an old metadata file that an earlier export left there. <!-- src: Assets/Editor/MapBuilderEditorWindow.cs:47 -->

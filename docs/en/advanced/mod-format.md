@@ -189,13 +189,13 @@ Each material starts with `newmtl <id>`, where `<id>` is the material's asset id
 | `models/*.pbr.json`, `models/*.rc.json` | Layered Lit and render core material documents, as binary documents. |
 | `textures/<image>.png` | The icon, preview and minimap images, copied unchanged. |
 
-The PNG files of re-encoded material textures aren't stored. Packing needs both built parts; without them, it stops with `Binary map requires both Meta and Binary Map staging data. Rebuild Map and Meta.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:62 -->
+The PNG files of re-encoded material textures aren't stored. Packing needs both built parts; without them, it stops with `Binary map requires both Meta and Binary Map staging data. Rebuild Map and Meta.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:61 -->
 
 **Binary textures** under **Advanced settings** on the **Build** tab (shown only when **Format** is Binary) chooses the texture encoding: **BC7 (high quality)**, the default, or **RGBA32 (lossless)**. A texture whose width or height isn't a multiple of 4 is always stored as RGBA32. The choice is an editor preference on this computer, kept in the EditorPrefs key `CarX.Modding.BinaryTextureEncoding`. It applies when the container is packed, so a new value takes effect at the next export or upload without a new build. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:14-20 -->
 
 ### File layout
 
-All numbers are little-endian. The reference reader is [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95/Runtime/Binary/BinaryModArchive.cs) in the CarX.Modding.Creator SDK.
+All numbers are little-endian. The reference reader is [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/699f5a0f562dfd39e792518d7c5290b94c6916cd/Runtime/Binary/BinaryModArchive.cs) in the CarX.Modding.Creator SDK.
 
 | Part | Type | Contents |
 | --- | --- | --- |
