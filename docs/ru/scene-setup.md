@@ -104,7 +104,7 @@ Unity Terrain не экспортируется, поэтому сделайте
 - **Blending Mode** не экспортируется: прозрачные материалы всегда смешиваются по альфе.
 - Оставьте для **Normal Map Space** значение **TangentSpace**. Карта нормалей в пространстве объекта не экспортируется.
 - Оставьте для **Base UV mapping** значение **UV0**. Меши содержат только UV0, поэтому другие наборы UV, а также проекции Planar и Triplanar не воспроизводятся.
-- Экспортируются только текстуры Texture2D. Кубическая карта или Render Texture в слоте текстуры пропускается с предупреждением в Console, которое заканчивается на `only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:391 -->
+- Экспортируются только текстуры Texture2D. Кубическая карта или Render Texture в слоте текстуры пропускается с предупреждением в Console, которое заканчивается на `only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:387 -->
 - Всё остальное в материале, например **Detail Inputs**, **Height Map** и **Material Type**, не экспортируется.
 
 Все свойства, которые читает сборка, перечислены в разделе [Экспорт материалов HDRP](reference.md#materials). В сборках Binary маркер Material может заменить материал одним из вариантов render core игры; см. [Замена материалов вариантами render core](markers.md#material).

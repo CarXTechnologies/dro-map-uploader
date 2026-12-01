@@ -28,7 +28,7 @@
 | 7 | **Создать публикацию** (Create publication) | Создаёт на mod.io новую скрытую публикацию и загружает в неё текущую сборку. Кнопка доступна, только когда вы вошли и сборка актуальна. |
 | 8 | **Удалить публикацию** (Delete publication) | После подтверждения удаляет выбранную публикацию с mod.io. Если публикация не выбрана, запрашивает её id. |
 
-До входа вкладка показывает сообщение `Not signed in to https://mod.io/g/carx-dro2.`, список **Публикации** показывает `В mod.io пока нет публикаций.` (`No publications on mod.io yet.`), а кнопки **Создать публикацию** и **Обновить публикацию** недоступны. Чтобы проверить, собрать или экспортировать карту, входить не нужно. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154; Assets/Editor/MapBuilderEditorWindow.Items.cs:159 -->
+До входа вкладка показывает сообщение `Not signed in to https://mod.io/g/carx-dro2.`, список **Публикации** показывает `В mod.io пока нет публикаций.` (`No publications on mod.io yet.`), а кнопки **Создать публикацию** и **Обновить публикацию** недоступны. Чтобы проверить, собрать или экспортировать карту, входить не нужно. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153; Assets/Editor/MapBuilderEditorWindow.Items.cs:159 -->
 
 Пока не выбрана связанная публикация, информационное сообщение в разделе **Куда отправить сборку** напоминает, что нужно создать публикацию или выбрать существующую.
 
@@ -48,7 +48,7 @@
 1. Если открылся диалог `mod.io terms of use`, прочитайте условия и нажмите **Accept**.
    Открывается диалог `Sign in to mod.io`. Если вы уже входили раньше, в поле **Email** подставлен адрес, который вы использовали в прошлый раз.
 1. В поле **Email** введите адрес электронной почты аккаунта mod.io и нажмите **Continue**.
-   mod.io отправляет на этот адрес код из 5 символов, и диалог запрашивает его. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:140 -->
+   mod.io отправляет на этот адрес код из 5 символов, и диалог запрашивает его. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:139 -->
 1. В поле **Code** введите код из письма и нажмите **Continue**.
    Код действует несколько минут. Если mod.io перестал его принимать, нажмите **Cancel** и войдите заново.
 
@@ -103,8 +103,8 @@ MapBuilder запоминает ваш адрес электронной поч�
 - название — из поля **Название** (Name);
 - краткое описание — первую строку поля **Краткое описание (необязательно)** (Summary (optional)), а если оно пустое — первую строку поля **Описание** (Description), а если пусты оба — `<Name> track.`, где `<Name>` — название карты; <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60 -->
 - логотип — файл **Иконка** как есть;
-- описание — из поля **Описание**, если оно не пустое, обрезанное до 50 000 символов; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:191-194 -->
-- сборку — как файл для платформы Windows, со значениями полей **Версия** (Version) (`1.0.0`, если поле пустое) и **Что изменилось**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:185-206 -->
+- описание — из поля **Описание**, если оно не пустое, обрезанное до 50 000 символов; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:190-193 -->
+- сборку — как файл для платформы Windows, со значениями полей **Версия** (Version) (`1.0.0`, если поле пустое) и **Что изменилось**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:184-205 -->
 
 mod.io создаёт публикацию скрытой. **Описание**, **Превью** (Preview), **Авторы** (Authors) и **Ссылка** (URL) также передаются внутри сборки, в метаданных карты.
 
@@ -125,7 +125,7 @@ MapBuilder никогда не меняет видимость публикац�
 
 Если на сайте публикацию найти не удаётся, откройте её страницу по адресу. В списке **Публикации** наведите указатель на размер файла в строке публикации: подсказка заканчивается текстом `Full status and visibility:` и адресом страницы публикации. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:247 -->
 
-Текст подсказки скопировать нельзя, поэтому введите адрес в браузере вручную. Он имеет вид `https://mod.io/g/carx-dro2/m/<id>`, где `<id>` — числовой id публикации. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:355-363 -->
+Текст подсказки скопировать нельзя, поэтому введите адрес в браузере вручную. Он имеет вид `https://mod.io/g/carx-dro2/m/<id>`, где `<id>` — числовой id публикации. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:354-362 -->
 
 Сразу удалите локальную тестовую копию из папки `Mods` игры, иначе игра покажет карту дважды. См. [Удаление локальной копии после публикации](test-in-game.md#after-publish).
 
@@ -160,7 +160,7 @@ MapBuilder никогда не меняет видимость публикац�
 | --- | --- | --- |
 | **Обновить название** | Название публикации | **Название** |
 | **Обновить описание** | Краткое описание и описание | **Краткое описание (необязательно)** или значение, которое его заменяет, и **Описание**. Если **Описание** пустое, описание на mod.io остаётся прежним. |
-| **Обновить превью** | Логотип | Файл **Иконка**, а не **Превью** <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:294-297 --> |
+| **Обновить превью** | Логотип | Файл **Иконка**, а не **Превью** <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:293-296 --> |
 
 Если все три флажка сняты, обновление отправляет только новый файл со значениями полей **Версия** и **Что изменилось**. Обновление никогда не меняет видимость публикации.
 
@@ -193,7 +193,7 @@ MapBuilder никогда не меняет видимость публикац�
 | --- | --- |
 | Логотип | Логотип публикации на mod.io. |
 | Название | Название публикации на mod.io или `Blank <n>`, если названия нет. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:200 --> |
-| `<MB> / 4120 mb · File uploaded` или `<MB> / 4120 mb · No file uploaded` | Размер текущего файла публикации в мегабайтах и наличие у публикации файла. 4120 МБ — это сумма лимита для карты (4096 МБ) и лимита для её метаданных (24 МБ). Подсказка этой строки заканчивается адресом страницы публикации. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:206-215; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:433 --> |
+| `<MB> / 4120 mb · File uploaded` или `<MB> / 4120 mb · No file uploaded` | Размер текущего файла публикации в мегабайтах и наличие у публикации файла. 4120 МБ — это сумма лимита для карты (4096 МБ) и лимита для её метаданных (24 МБ). Подсказка этой строки заканчивается адресом страницы публикации. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:206-215; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:432 --> |
 | `Выбрать для этой карты` | Публикация не связана ни с одной локальной картой. Выберите строку, чтобы связать публикацию с картой, выбранной в списке **ЛОКАЛЬНЫЕ КАРТЫ**. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:228 --> |
 | `Old version!` | Публикацию выложила более ранняя версия загрузчика: у публикации есть тег `Map` той версии. <!-- src: Assets/Editor/MapBuilder.Publishing.cs:17-22 --> |
 
@@ -221,7 +221,7 @@ MapBuilder хранит связи, тексты **Что изменилось**
    Открывается диалог `Delete from mod.io` с названием и id публикации. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublisherSession.cs:167-168 -->
 1. Проверьте название и id и нажмите **Delete**.
 
-Результат: окно Console показывает `Deleted mod <id>.`, список загружается заново уже без публикации, а строка mod.io под картой в списке **ЛОКАЛЬНЫЕ КАРТЫ** показывает `mod.io: нет связанной публикации` (`mod.io: not linked`). <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:352 -->
+Результат: окно Console показывает `Deleted mod <id>.`, список загружается заново уже без публикации, а строка mod.io под картой в списке **ЛОКАЛЬНЫЕ КАРТЫ** показывает `mod.io: нет связанной публикации` (`mod.io: not linked`). <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:351 -->
 
 <a name="delete-by-id"></a>
 <details>
