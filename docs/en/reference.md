@@ -249,11 +249,11 @@ The table lists every material property the exporter reads, in the order it writ
 | Base Color | `_BaseColor` or `_BaseColor0` | Diffuse color `Kd`; its alpha becomes `d` for alpha-test and alpha-blend materials | |
 | Base Map | `_BaseColorMap`, `_BaseColorMap0` or `_MainTex` | Diffuse map `map_Kd`; alpha-test and alpha-blend materials also get an alpha map `map_d` | The alpha map has Alpha Remapping (Transparent materials only) and the Alpha Clipping threshold baked in. |
 | Normal Map, Normal Scale | `_NormalMap0` or `_NormalMap`, with `_NormalScale0` or `_NormalScale` | Tangent-space normal map `map_Bump`, with the scale baked in | `_BumpMap` isn't read. |
-| Mask Map | `_MaskMap0` or `_MaskMap` | R → metallic map `map_Pm`; A → roughness map `map_Pr` (1 − smoothness) | G (ambient occlusion) and B (detail mask) aren't exported. Metallic Remapping and Smoothness Remapping are ignored. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:122-153 --> |
+| Mask Map | `_MaskMap0` or `_MaskMap` | R → metallic map `map_Pm`; A → roughness map `map_Pr` (1 − smoothness) | G (ambient occlusion) and B (detail mask) aren't exported. Metallic Remapping and Smoothness Remapping are ignored. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:117-148 --> |
 | Metallic, Smoothness (no Mask Map) | `_Metallic`, `_Smoothness` or `_Glossiness` | Values `Pm` and `Pr` (1 − smoothness) | |
-| Emissive Color, Emission Map | `_EmissiveColor` (or `_EmissionColor` with the `_EMISSION` keyword), `_EmissiveColorMap` or `_EmissionMap` | Emission color `Ke` and map `map_Ke` | Exported only when the color isn't black. A black color exports no emission, even with a map. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:155-200 --> |
+| Emissive Color, Emission Map | `_EmissiveColor` (or `_EmissionColor` with the `_EMISSION` keyword), `_EmissiveColorMap` or `_EmissionMap` | Emission color `Ke` and map `map_Ke` | Exported only when the color isn't black. A black color exports no emission, even with a map. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:150-195 --> |
 | Tiling, Offset | Scale and offset of each exported texture property | `-s` and `-o` options of that map | |
-| Texture type | Every texture property in this table | Only Texture2D | Another type, such as a cubemap or a Render Texture, is skipped with `[ObjExporter] Material '<m>' property '<p>' holds a <T>, only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:378-395 --> |
+| Texture type | Every texture property in this table | Only Texture2D | Another type, such as a cubemap or a Render Texture, is skipped with `[ObjExporter] Material '<m>' property '<p>' holds a <T>, only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:374-391 --> |
 
 Shader Graph and Built-in Standard materials export whatever they expose under the property names in the table: the reference names, not the display names. A Standard material's `_Color`, `_BumpMap` and `_MetallicGlossMap` aren't read. See [Set up materials](scene-setup.md#materials).
 
@@ -355,7 +355,7 @@ Each row shows a build status and a mod.io line. <!-- src: Assets/Editor/MapBuil
 
 | Text | Meaning |
 | --- | --- |
-| `Not signed in to https://mod.io/g/carx-dro2.` | You are signed out. Export to a folder still works. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 --> |
+| `Not signed in to https://mod.io/g/carx-dro2.` | You are signed out. Export to a folder still works. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 --> |
 | `Build a map to create a publication. To update one, select an existing publication below.` | The **Platform** option under **Build destination** is selected, and no linked publication is selected. |
 | `Select a local map.` | Hint for **Create publication**: no map is selected. |
 | `Build the map and its metadata first. A publication is created together with its files.` | Hint for **Create publication**: Map or Meta isn't built. |

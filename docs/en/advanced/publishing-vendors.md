@@ -18,7 +18,7 @@ MapUploader has two vendor implementations. Only mod.io is available in the **Ma
 
 ## How it fits together
 
-MapUploader never calls a vendor SDK directly. It talks to one vendor-neutral contract in the [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95) submodule. Each vendor implementation sits in its own assembly behind a define constraint, so a project compiles only the vendors whose SDKs it carries, and another project can add a vendor without changing the contract.
+MapUploader never calls a vendor SDK directly. It talks to one vendor-neutral contract in the [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/699f5a0f562dfd39e792518d7c5290b94c6916cd) submodule. Each vendor implementation sits in its own assembly behind a define constraint, so a project compiles only the vendors whose SDKs it carries, and another project can add a vendor without changing the contract.
 
 ```
 Assets/Plugins/CarX.Modding.Creator/          submodule
@@ -60,7 +60,7 @@ The parts work like this:
 | --- | --- | --- |
 | `CARX_MODDING_MODIO` | An assembly whose name starts with `Modio` is loaded | The `CarX.Modding.Creator.Publishing.ModIo` assembly |
 | `CARX_MODDING_STEAM` | An assembly whose name starts with `Facepunch.Steamworks` is loaded | The `CarX.Modding.Creator.Publishing.Steam` assembly |
-| `CARX_MODDING_MODIO_UPLOAD_PROGRESS` | The type `Modio.Mods.Builder.ModfileUploadProgress` exists. Only the patched mod.io plugin has it; see [Vendor SDKs](#sdks). | Real packing and upload progress for mod.io. Without it, the mod.io publisher still compiles against an unpatched plugin. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:22-40 --> |
+| `CARX_MODDING_MODIO_UPLOAD_PROGRESS` | The type `Modio.Mods.Builder.ModfileUploadProgress` exists. Only the patched mod.io plugin has it; see [Vendor SDKs](#sdks). | Real packing and upload progress for mod.io. Without it, the mod.io publisher still compiles against an unpatched plugin. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:21-39 --> |
 
 The sync doesn't run on domain load. It runs in two cases:
 
@@ -238,7 +238,7 @@ To point the project at another mod.io game:
 1. Select **Tools** > **MapBuilder**.
    The window connects to mod.io with the new settings.
 
-Result: The header no longer shows `Unavailable`. While you are signed out, the **Publish** tab shows `Not signed in to <Profile Url>.` If a value is missing, the header shows `Unavailable`, and the box at the top of the **Publish** tab names the missing value, for example `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:277; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 -->
+Result: The header no longer shows `Unavailable`. While you are signed out, the **Publish** tab shows `Not signed in to <Profile Url>.` If a value is missing, the header shows `Unavailable`, and the box at the top of the **Publish** tab names the missing value, for example `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:277; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 
 > [!WARNING]
 > Copy **Game Id** and **Api Key** from the same row. An account with access to several games lists them all, and a wrong **Game Id** sends maps to another game.
@@ -271,12 +271,12 @@ To add a vendor:
    Keep it out of the vendor folder: the core assembly always compiles, so a saved asset survives when the SDK is removed. To create the asset after a script reload, extend `Assets/Editor/ModPublisherConfigSetup.cs` in MapUploader.
 1. In `Editor/Publishing/ModPublishingDefines.cs`, add your define and the prefix of the SDK's assembly names to the private array `s_vendorSdks`.
 1. Select **ModSystem** > **Sync Publishing Defines**.
-   The Console shows `[CarX.Modding] Detected the SDK for <define>; enabling that publisher.`, and Unity recompiles. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:100 -->
+   The Console shows `[CarX.Modding] Detected the SDK for <define>; enabling that publisher.`, and Unity recompiles. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:99 -->
 1. In MapUploader, change the members that fix the window to mod.io. See [What MapBuilder fixes to mod.io](#mapbuilder).
 
 Result: After the recompile, `ModPublisherSession.AvailableVendors` lists the new vendor, and the **MapBuilder** window offers it as far as your changes to those members allow.
 
-The interfaces are in the submodule: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95/Publishing/Core/IModPublisher.cs) and [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95/Publishing/Core/IModAuthProvider.cs).
+The interfaces are in the submodule: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/699f5a0f562dfd39e792518d7c5290b94c6916cd/Publishing/Core/IModPublisher.cs) and [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/699f5a0f562dfd39e792518d7c5290b94c6916cd/Publishing/Core/IModAuthProvider.cs).
 
 <a name="differences"></a>
 ## Known differences between vendors
@@ -290,7 +290,7 @@ The two vendors disagree in the places listed in the following table. The shared
 | Creating an entry | Steam would accept a blank item, but the publisher always sends the build with it. | mod.io refuses an entry without a name, a summary and a logo. The publisher checks these and the build folder before it calls mod.io. |
 | Name | Up to 128 characters. | Up to 50 characters; the publisher cuts longer names. |
 | Summary | No separate field. On create, the summary is sent as the item description. | Required, up to 250 characters. MapBuilder sends the first line of **Summary (optional)**, or else the first line of **Description**, or else `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60 --> |
-| Description | Sent on update when **Update description** is selected. | Sent on create when **Description** isn't empty, cut to **Max Description Length**. Sent on update when **Update description** is selected, together with the summary. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:191-194 --> |
+| Description | Sent on update when **Update description** is selected. | Sent on create when **Description** isn't empty, cut to **Max Description Length**. Sent on update when **Update description** is selected, together with the summary. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:190-193 --> |
 | Image | The image in **Icon · 16:9** as an optional preview, up to 1 MB. | The image in **Icon · 16:9** as the required logo, up to 8 MB. An update sends it only when **Update preview** is selected. |
 | Version | Not supported; the publisher ignores it. | Stored on every uploaded file. An empty **Version** sends `1.0.0`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:62-70 --> |
 | Changelog | Stored as the change note of each upload. | Stored on every uploaded file. |
@@ -311,7 +311,7 @@ So the publications list shows only what can be established honestly: whether a 
 
 ### `INVALID_JSON` usually means something else
 
-`ModioAPIUnityClient` turns any response that it can't parse into `ErrorCode.INVALID_JSON`. The message that comes with it, `You have used the input_json parameter with semantically incorrect JSON.`, describes a request problem that is almost never the cause. In MapBuilder, it typically shows in the Console as `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:125-126; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
+`ModioAPIUnityClient` turns any response that it can't parse into `ErrorCode.INVALID_JSON`. The message that comes with it, `You have used the input_json parameter with semantically incorrect JSON.`, describes a request problem that is almost never the cause. In MapBuilder, it typically shows in the Console as `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
 
 Before you look for a cause, read the lines that the Console or the Editor log shows right before it:
 
@@ -325,7 +325,7 @@ In the plugin, `ModObject.Modfile` is a non-nullable `ModfileObject` struct, whi
 MapUploader avoids creating such a mod:
 
 - **Create publication** stays disabled until both the map and its metadata are built, because the publisher attaches the build while it creates the entry instead of creating an empty entry first.
-- If mod.io accepts the new mod but refuses its file, the publisher deletes the new mod and reports `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` If that delete also fails, the message asks you to delete the mod on mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:520 -->
+- If mod.io accepts the new mod but refuses its file, the publisher deletes the new mod and reports `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` If that delete also fails, the message asks you to delete the mod on mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:516 -->
 
 A mod without a file can still come from elsewhere, for example from the mod.io website. If the list fails to load, delete that mod by its id: **Delete publication** asks for an id when no publication is selected, and that path doesn't need the list. See [Delete a publication that the list can't show](../publish.md#delete-by-id).
 

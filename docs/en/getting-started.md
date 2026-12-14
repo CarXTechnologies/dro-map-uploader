@@ -99,7 +99,7 @@ To open the project:
 Result: the Unity menu bar has a **Tools** menu with a **MapBuilder** item. If Unity reports compile errors or offers to enter Safe Mode instead, the `Assets/Plugins/CarX.Modding.Creator` folder is probably empty; fetch the submodule as described in [Update an existing clone](#update-clone).
 
 > [!NOTE]
-> Once you work in the project, `git status` lists `ProjectSettings/EditorBuildSettings.asset` and `Assets/MapResources/TestMap/TestMapConfig.asset` as changed, and after you build `TestMap`, also many `.meta` files under `Assets/MapResources/TestMap/Art/`. MapUploader rewrites these files in the editor, so this is expected. <!-- src: Assets/Editor/MapBuilderProcessor.cs:79; Assets/Editor/MapMetaConfigIdStamper.cs:64-65; Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:33,69 -->
+> Once you work in the project, `git status` lists `ProjectSettings/EditorBuildSettings.asset` and `Assets/MapResources/TestMap/TestMapConfig.asset` as changed, and after you build `TestMap`, also many `.meta` files under `Assets/MapResources/TestMap/Art/`. MapUploader rewrites these files in the editor, so this is expected. <!-- src: Assets/Editor/MapBuilderProcessor.cs:79; Assets/Editor/MapMetaConfigIdStamper.cs:64-65; Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:31,69 -->
 
 <a name="window"></a>
 ## Open MapBuilder
@@ -151,7 +151,7 @@ With **RU** selected, this text stays in English:
 - the lines under **Scene contents** on the **Build** tab; <!-- src: Assets/Scripts/ValidItemData.cs:95-98 -->
 - most tooltips;
 - the size, status, `Old version!` and `Blank <n>` text of publication rows on the **Publish** tab; <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:200-223 -->
-- the `Not signed in to https://mod.io/g/carx-dro2.` box on the **Publish** tab; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 -->
+- the `Not signed in to https://mod.io/g/carx-dro2.` box on the **Publish** tab; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 - the `External path` folder dialog; <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:113 -->
 - the mod.io sign-in and delete dialogs.
 

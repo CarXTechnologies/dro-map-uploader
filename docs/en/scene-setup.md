@@ -104,7 +104,7 @@ The build also follows these rules:
 - **Blending Mode** isn't exported: transparent materials always blend by alpha.
 - Keep **Normal Map Space** on **TangentSpace**. An object-space normal map isn't exported.
 - Keep **Base UV mapping** on **UV0**. Meshes carry only UV0, so the other UV sets and Planar and Triplanar mapping aren't reproduced.
-- Only Texture2D textures are exported. A cubemap or a Render Texture in a texture slot is skipped with a Console warning that ends with `only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:391 -->
+- Only Texture2D textures are exported. A cubemap or a Render Texture in a texture slot is skipped with a Console warning that ends with `only Texture2D can be exported. Skipped.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:387 -->
 - Everything else on the material, such as **Detail Inputs**, **Height Map** and **Material Type**, isn't exported.
 
 For every property the build reads, see [HDRP material export](reference.md#materials). In Binary builds, a Material marker can replace a material with one of the game's render core variants; see [Replace materials with render core variants](markers.md#material).

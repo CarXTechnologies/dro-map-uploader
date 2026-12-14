@@ -189,13 +189,13 @@ flowchart LR
 | `models/*.pbr.json`, `models/*.rc.json` | Документы материалов Layered Lit и render core в виде бинарных документов. |
 | `textures/<image>.png` | Изображения иконки, превью и мини-карты, скопированные без изменений. |
 
-Файлы PNG перекодированных текстур материалов не сохраняются. Для упаковки нужны обе собранные части; без них она останавливается с сообщением `Binary map requires both Meta and Binary Map staging data. Rebuild Map and Meta.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:62 -->
+Файлы PNG перекодированных текстур материалов не сохраняются. Для упаковки нужны обе собранные части; без них она останавливается с сообщением `Binary map requires both Meta and Binary Map staging data. Rebuild Map and Meta.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:61 -->
 
 Поле **Текстуры Binary** в разделе **Дополнительные настройки** (Advanced settings) на вкладке **Сборка** (Build) задаёт кодирование текстур: **BC7 (high quality)** по умолчанию или **RGBA32 (lossless)**. Поле видно, только если в поле **Формат** выбрано Binary. Текстура, ширина или высота которой не кратна 4, всегда хранится как RGBA32. Этот выбор — настройка редактора на этом компьютере, она хранится в ключе EditorPrefs `CarX.Modding.BinaryTextureEncoding`. Она применяется при упаковке контейнера, поэтому новое значение действует при следующем экспорте или загрузке без новой сборки. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:14-20 -->
 
 ### Структура файла
 
-Все числа записаны в порядке little-endian. Эталонная реализация чтения — [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95/Runtime/Binary/BinaryModArchive.cs) в SDK CarX.Modding.Creator.
+Все числа записаны в порядке little-endian. Эталонная реализация чтения — [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/699f5a0f562dfd39e792518d7c5290b94c6916cd/Runtime/Binary/BinaryModArchive.cs) в SDK CarX.Modding.Creator.
 
 | Часть | Тип | Содержимое |
 | --- | --- | --- |

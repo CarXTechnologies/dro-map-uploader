@@ -18,7 +18,7 @@
 
 ## Как устроен слой публикации
 
-MapUploader никогда не вызывает SDK площадки напрямую. Он работает с одним контрактом, не зависящим от площадки, — он находится в сабмодуле [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95). Реализация каждой площадки лежит в отдельной сборке с define-ограничением (define constraint), поэтому проект компилирует только те площадки, SDK которых в нём есть, а другой проект может добавить площадку, не меняя контракт.
+MapUploader никогда не вызывает SDK площадки напрямую. Он работает с одним контрактом, не зависящим от площадки, — он находится в сабмодуле [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/699f5a0f562dfd39e792518d7c5290b94c6916cd). Реализация каждой площадки лежит в отдельной сборке с define-ограничением (define constraint), поэтому проект компилирует только те площадки, SDK которых в нём есть, а другой проект может добавить площадку, не меняя контракт.
 
 ```
 Assets/Plugins/CarX.Modding.Creator/          сабмодуль
@@ -60,7 +60,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | --- | --- | --- |
 | `CARX_MODDING_MODIO` | Загружена сборка, имя которой начинается с `Modio` | Сборку `CarX.Modding.Creator.Publishing.ModIo` |
 | `CARX_MODDING_STEAM` | Загружена сборка, имя которой начинается с `Facepunch.Steamworks` | Сборку `CarX.Modding.Creator.Publishing.Steam` |
-| `CARX_MODDING_MODIO_UPLOAD_PROGRESS` | Существует тип `Modio.Mods.Builder.ModfileUploadProgress`. Он есть только в пропатченном плагине mod.io; см. [SDK площадок](#sdks). | Реальный прогресс упаковки и загрузки для mod.io. Без него публикатор mod.io всё равно компилируется с непропатченным плагином. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:22-40 --> |
+| `CARX_MODDING_MODIO_UPLOAD_PROGRESS` | Существует тип `Modio.Mods.Builder.ModfileUploadProgress`. Он есть только в пропатченном плагине mod.io; см. [SDK площадок](#sdks). | Реальный прогресс упаковки и загрузки для mod.io. Без него публикатор mod.io всё равно компилируется с непропатченным плагином. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:21-39 --> |
 
 Синхронизация не запускается при загрузке домена. Она выполняется в двух случаях:
 
@@ -238,7 +238,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 1. Выберите **Tools** > **MapBuilder**.
    Окно подключается к mod.io с новыми настройками.
 
-Результат: шапка больше не показывает `Недоступно`. Пока вход не выполнен, вкладка **Публикация** показывает `Not signed in to <Profile Url>.` Если какого-то значения не хватает, шапка показывает `Недоступно`, а блок вверху вкладки **Публикация** называет недостающее значение, например `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:277; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:154 -->
+Результат: шапка больше не показывает `Недоступно`. Пока вход не выполнен, вкладка **Публикация** показывает `Not signed in to <Profile Url>.` Если какого-то значения не хватает, шапка показывает `Недоступно`, а блок вверху вкладки **Публикация** называет недостающее значение, например `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:277; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 
 > [!WARNING]
 > Копируйте **Game Id** и **Api Key** из одной строки. Аккаунт с доступом к нескольким играм показывает их все, а неверный **Game Id** отправляет карты в другую игру.
@@ -271,12 +271,12 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
    Не кладите его в папку площадки: базовая сборка компилируется всегда, поэтому сохранённый ассет переживёт удаление SDK. Чтобы ассет создавался после перезагрузки скриптов, расширьте `Assets/Editor/ModPublisherConfigSetup.cs` в MapUploader.
 1. В `Editor/Publishing/ModPublishingDefines.cs` добавьте свой define-символ и префикс имён сборок SDK в закрытый массив `s_vendorSdks`.
 1. Выберите **ModSystem** > **Sync Publishing Defines**.
-   Console показывает `[CarX.Modding] Detected the SDK for <define>; enabling that publisher.`, и Unity перекомпилирует проект. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:100 -->
+   Console показывает `[CarX.Modding] Detected the SDK for <define>; enabling that publisher.`, и Unity перекомпилирует проект. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublishingDefines.cs:99 -->
 1. В MapUploader измените члены классов, которые привязывают окно к mod.io. См. [Что в MapBuilder привязано к mod.io](#mapbuilder).
 
 Результат: после перекомпиляции `ModPublisherSession.AvailableVendors` содержит новую площадку, а окно **MapBuilder** предлагает её в той мере, в какой это позволяют ваши изменения этих членов классов.
 
-Интерфейсы находятся в сабмодуле: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95/Publishing/Core/IModPublisher.cs) и [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/1f0b558aeffaa069344fb3e909f3fa5ddc1fff95/Publishing/Core/IModAuthProvider.cs).
+Интерфейсы находятся в сабмодуле: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/699f5a0f562dfd39e792518d7c5290b94c6916cd/Publishing/Core/IModPublisher.cs) и [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/699f5a0f562dfd39e792518d7c5290b94c6916cd/Publishing/Core/IModAuthProvider.cs).
 
 <a name="differences"></a>
 ## Известные различия площадок
@@ -290,7 +290,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | Создание записи | Steam принял бы пустой элемент, но публикатор всегда отправляет вместе с ним сборку. | mod.io отклоняет запись без названия, краткого описания и логотипа. Публикатор проверяет их и папку сборки до обращения к mod.io. |
 | Название | До 128 символов. | До 50 символов; более длинные названия публикатор обрезает. |
 | Краткое описание | Отдельного поля нет. При создании краткое описание отправляется как описание элемента. | Обязательно, до 250 символов. MapBuilder отправляет первую строку поля **Краткое описание (необязательно)** (Summary (optional)), если его нет — первую строку поля **Описание**, а если нет и его — `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60 --> |
-| Описание | Отправляется при обновлении, если установлен флажок **Обновить описание** (Update description). | Отправляется при создании, если поле **Описание** не пустое, с обрезкой до **Max Description Length**. Отправляется при обновлении, если установлен флажок **Обновить описание**, вместе с кратким описанием. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:191-194 --> |
+| Описание | Отправляется при обновлении, если установлен флажок **Обновить описание** (Update description). | Отправляется при создании, если поле **Описание** не пустое, с обрезкой до **Max Description Length**. Отправляется при обновлении, если установлен флажок **Обновить описание**, вместе с кратким описанием. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:190-193 --> |
 | Изображение | Изображение из поля **Иконка · 16:9** как необязательное превью, до 1 МБ. | Изображение из поля **Иконка · 16:9** как обязательный логотип, до 8 МБ. При обновлении оно отправляется, только если установлен флажок **Обновить превью** (Update preview). |
 | Версия | Не поддерживается; публикатор её игнорирует. | Сохраняется у каждого загруженного файла. Если поле **Версия** (Version) пустое, отправляется `1.0.0`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:62-70 --> |
 | Список изменений | Сохраняется как заметка об изменениях (change note) каждой загрузки. | Сохраняется у каждого загруженного файла. |
@@ -311,7 +311,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 
 ### `INVALID_JSON` обычно означает другое
 
-`ModioAPIUnityClient` превращает любой ответ, который не удалось разобрать, в `ErrorCode.INVALID_JSON`. Сопровождающее его сообщение `You have used the input_json parameter with semantically incorrect JSON.` описывает ошибку запроса, которая почти никогда не бывает настоящей причиной. В MapBuilder оно обычно появляется в Console как `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:125-126; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
+`ModioAPIUnityClient` превращает любой ответ, который не удалось разобрать, в `ErrorCode.INVALID_JSON`. Сопровождающее его сообщение `You have used the input_json parameter with semantically incorrect JSON.` описывает ошибку запроса, которая почти никогда не бывает настоящей причиной. В MapBuilder оно обычно появляется в Console как `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
 
 Прежде чем искать причину, прочитайте строки, которые Console или лог редактора (Editor log) показывает прямо перед ним:
 
@@ -325,7 +325,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 MapUploader не создаёт таких модов:
 
 - Кнопка **Создать публикацию** неактивна, пока не собраны и карта, и её метаданные, потому что публикатор прикрепляет сборку при создании записи, а не создаёт сначала пустую запись.
-- Если mod.io принимает новый мод, но отклоняет его файл, публикатор удаляет новый мод и сообщает `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` Если и удаление не удалось, сообщение просит удалить мод на mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:520 -->
+- Если mod.io принимает новый мод, но отклоняет его файл, публикатор удаляет новый мод и сообщает `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` Если и удаление не удалось, сообщение просит удалить мод на mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:516 -->
 
 Мод без файла всё же может появиться иначе, например если его создали на сайте mod.io. Если список не загружается, удалите такой мод по ID: **Удалить публикацию** запрашивает ID, когда ни одна публикация не выбрана, и этот путь не требует списка. См. [Удаление публикации, которую не показывает список](../publish.md#delete-by-id).
 
