@@ -25,10 +25,10 @@
 1. Клонируйте репозиторий вместе с сабмодулем:
 
    ```bash
-   git clone --recurse-submodules -b feature/2.0/3.0 https://github.com/CarXTechnologies/dro-map-uploader
+   git clone --recurse-submodules -b target/3.0 https://github.com/CarXTechnologies/dro-map-uploader
    ```
 
-   Параметр `-b feature/2.0/3.0` переключает клон на ветку `feature/2.0/3.0`, которую описывает эта документация. Без него клон окажется на ветке репозитория по умолчанию — `target/2.0`, которая использует Unity 2023.2.20f1 и старую версию MapBuilder.
+   Параметр `-b target/3.0` переключает клон на ветку `target/3.0`, которую описывает эта документация. Без него клон окажется на ветке репозитория по умолчанию — `target/2.0`, которая использует Unity 2023.2.20f1 и старую версию MapBuilder.
 
 Результат: в новой папке `dro-map-uploader` находится проект, а его папка `Assets/Plugins/CarX.Modding.Creator` не пуста.
 
@@ -41,6 +41,8 @@
 Сабмодуль зарегистрирован в проекте по HTTPS-адресу `https://github.com/CarXTechnologies/CarX.Modding.Creator.git`, поэтому новому клону SSH-ключ не нужен. <!-- src: .gitmodules:3 -->
 
 Клон, сделанный до перехода проекта на этот адрес, хранит в своей конфигурации git старый SSH-адрес `git@github.com:CarXTechnologies/CarX.Modding.Creator.git`. Без SSH-ключа GitHub git останавливается на сабмодуле с ошибкой `Permission denied (publickey)`, а если этот компьютер ещё ни разу не подключался к GitHub по SSH — с ошибкой `Host key verification failed.`
+
+Если `git branch --show-current` выводит `feature/2.0/3.0`, сначала переименуйте ветку, как описано в разделе [Обновление существующего клона](#update-clone).
 
 Чтобы перевести сабмодуль такого клона на HTTPS:
 
@@ -162,6 +164,14 @@ MapBuilder доступен на английском и русском язык
 
 Если git останавливается на сабмодуле с ошибкой `Permission denied (publickey)`, ваш клон всё ещё использует старый SSH-адрес сабмодуля; сначала переведите его на HTTPS, как описано в разделе [Получение проекта](#clone).
 
+Раньше ветка этой документации называлась `feature/2.0/3.0`. Если `git branch --show-current` выводит `feature/2.0/3.0`, `git pull` останавливается с сообщением `no such ref was fetched`. Один раз, до шагов ниже, переименуйте локальную ветку; ваши собственные коммиты остаются на ней:
+
+```bash
+git branch -m feature/2.0/3.0 target/3.0
+git fetch --no-recurse-submodules
+git branch -u origin/target/3.0
+```
+
 Чтобы обновить проект:
 
 1. Чтобы Unity не импортировал файлы, пока git их меняет, закройте Unity Editor.
@@ -174,7 +184,7 @@ MapBuilder доступен на английском и русском язык
 1. Переключитесь на ветку, которую описывает эта документация; она названа в разделе [Получение проекта](#clone):
 
    ```bash
-   git switch feature/2.0/3.0
+   git switch target/3.0
    ```
 
    Клон, сделанный без параметра `-b`, находится на ветке репозитория по умолчанию, и эта команда переводит его на ветку этой документации. Если клон уже на ней, git сообщает, что он уже на этой ветке.

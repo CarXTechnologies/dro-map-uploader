@@ -25,10 +25,10 @@ To get the project:
 1. Clone the repository with its submodule:
 
    ```bash
-   git clone --recurse-submodules -b feature/2.0/3.0 https://github.com/CarXTechnologies/dro-map-uploader
+   git clone --recurse-submodules -b target/3.0 https://github.com/CarXTechnologies/dro-map-uploader
    ```
 
-   The `-b feature/2.0/3.0` option checks out `feature/2.0/3.0`, the branch these docs describe. Without it, the clone is on the repository's default branch, `target/2.0`, which uses Unity 2023.2.20f1 and an older MapBuilder.
+   The `-b target/3.0` option checks out `target/3.0`, the branch these docs describe. Without it, the clone is on the repository's default branch, `target/2.0`, which uses Unity 2023.2.20f1 and an older MapBuilder.
 
 Result: the new `dro-map-uploader` folder holds the project, and its `Assets/Plugins/CarX.Modding.Creator` folder isn't empty.
 
@@ -41,6 +41,8 @@ Result: the new `dro-map-uploader` folder holds the project, and its `Assets/Plu
 The project registers its submodule with an HTTPS address, `https://github.com/CarXTechnologies/CarX.Modding.Creator.git`, so a new clone needs no SSH key. <!-- src: .gitmodules:3 -->
 
 A clone made before the project switched to this address keeps the old SSH address, `git@github.com:CarXTechnologies/CarX.Modding.Creator.git`, in its own git configuration. Without a GitHub SSH key, git stops at the submodule with `Permission denied (publickey)`, or with `Host key verification failed.` if this computer has never connected to GitHub over SSH.
+
+If `git branch --show-current` prints `feature/2.0/3.0`, first rename the branch as described in [Update an existing clone](#update-clone).
 
 To switch the submodule of such a clone to HTTPS:
 
@@ -162,6 +164,14 @@ Update your clone to get new MapUploader features and fixes, or when you cloned 
 
 If git stops at the submodule with `Permission denied (publickey)`, your clone still uses the old SSH address of the submodule; switch it to HTTPS as described in [Get the project](#clone) first.
 
+The branch of these docs used to be called `feature/2.0/3.0`. If `git branch --show-current` prints `feature/2.0/3.0`, `git pull` stops with `no such ref was fetched`. Rename the local branch once, before the steps below; your own commits stay on it:
+
+```bash
+git branch -m feature/2.0/3.0 target/3.0
+git fetch --no-recurse-submodules
+git branch -u origin/target/3.0
+```
+
 To update the project:
 
 1. So that Unity doesn't import files while git changes them, close the Unity Editor.
@@ -174,7 +184,7 @@ To update the project:
 1. Switch to the branch these docs describe, as named in [Get the project](#clone):
 
    ```bash
-   git switch feature/2.0/3.0
+   git switch target/3.0
    ```
 
    A clone made without the `-b` option is on the repository's default branch, and this command moves it to the branch of these docs. On a clone that is already there, git reports that it is already on the branch.

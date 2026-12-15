@@ -967,6 +967,8 @@ See also: [Sign in to mod.io](publish.md#sign-in)
 
 **Fix.**
 
+If `git branch --show-current` prints `feature/2.0/3.0`, first rename the branch as described in [Update an existing clone](getting-started.md#update-clone).
+
 - In a terminal, in the project folder, run these commands. They copy the HTTPS address of the submodule into the configuration of your clone and fetch the submodule.
 
   ```bash
