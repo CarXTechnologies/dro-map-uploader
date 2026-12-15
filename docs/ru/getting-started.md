@@ -47,12 +47,12 @@
 - В терминале, в папке `dro-map-uploader`, выполните команды:
 
   ```bash
-  git pull
+  git pull --no-recurse-submodules
   git submodule sync --recursive
   git submodule update --init --recursive
   ```
 
-  `git submodule sync` копирует адрес сабмодуля из проекта в конфигурацию вашего клона, поэтому её достаточно выполнить один раз.
+  Параметр `--no-recurse-submodules` не даёт `git pull` загружать сабмодуль по старому адресу. `git submodule sync` копирует адрес сабмодуля из проекта в конфигурацию вашего клона, поэтому её достаточно выполнить один раз.
 
 Результат: в папке `Assets/Plugins/CarX.Modding.Creator` появились файлы сабмодуля, а последующие команды, например `git pull --recurse-submodules`, загружают его по HTTPS.
 

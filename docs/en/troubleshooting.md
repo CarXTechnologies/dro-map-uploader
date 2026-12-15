@@ -970,10 +970,12 @@ See also: [Sign in to mod.io](publish.md#sign-in)
 - In a terminal, in the project folder, run these commands. They copy the HTTPS address of the submodule into the configuration of your clone and fetch the submodule.
 
   ```bash
-  git pull
+  git pull --no-recurse-submodules
   git submodule sync --recursive
   git submodule update --init --recursive
   ```
+
+  The `--no-recurse-submodules` option keeps `git pull` from fetching the submodule from the old address.
 
 See also: [Get the project](getting-started.md#clone)
 

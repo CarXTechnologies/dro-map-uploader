@@ -970,10 +970,12 @@
 - В терминале, в папке проекта, выполните эти команды. Они копируют HTTPS-адрес сабмодуля в конфигурацию вашего клона и загружают сабмодуль.
 
   ```bash
-  git pull
+  git pull --no-recurse-submodules
   git submodule sync --recursive
   git submodule update --init --recursive
   ```
+
+  Параметр `--no-recurse-submodules` не даёт `git pull` загружать сабмодуль по старому адресу.
 
 См. также: [Получение проекта](getting-started.md#clone)
 

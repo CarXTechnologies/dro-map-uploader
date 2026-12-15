@@ -47,12 +47,12 @@ To switch the submodule of such a clone to HTTPS:
 - In a terminal, in the `dro-map-uploader` folder, run these commands:
 
   ```bash
-  git pull
+  git pull --no-recurse-submodules
   git submodule sync --recursive
   git submodule update --init --recursive
   ```
 
-  `git submodule sync` copies the submodule address from the project into the configuration of your clone, so you run it only once.
+  The `--no-recurse-submodules` option keeps `git pull` from fetching the submodule from the old address. `git submodule sync` copies the submodule address from the project into the configuration of your clone, so you run it only once.
 
 Result: `Assets/Plugins/CarX.Modding.Creator` holds the submodule files, and later commands, such as `git pull --recurse-submodules`, fetch it over HTTPS.
 
