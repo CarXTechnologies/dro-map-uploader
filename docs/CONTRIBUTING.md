@@ -253,7 +253,7 @@ Use the GitHub alert syntax, `> [!NOTE]` and so on.
 
 - Use fenced code blocks, never screenshots, for folder trees, Console output, validation messages and the **Scene contents** text, so that readers can copy and search them.
 - Draw the pipeline overview as a Mermaid `flowchart LR`, followed by a one-line text summary.
-- Use `<details><summary>…</summary>` for optional or recovery content, such as updating a clone, the SSH fallback for the submodule or the full validation catalogue. Leave a blank line after `</summary>`.
+- Use `<details><summary>…</summary>` for optional or recovery content, such as updating a clone, switching an old clone's submodule to HTTPS or the full validation catalogue. Leave a blank line after `</summary>`.
 - Use task lists (`- [ ]`) only for the checklist before publishing in `test-in-game.md`.
 
 <a name="src"></a>

@@ -963,14 +963,16 @@
 <a name="ssh-publickey"></a>
 ### `git@github.com: Permission denied (publickey).`
 
-**Причина.** Проект регистрирует свой сабмодуль `Assets/Plugins/CarX.Modding.Creator` по адресу SSH, а на вашем компьютере нет SSH-ключа для GitHub. <!-- src: .gitmodules:3 -->
+**Причина.** Ваш клон сделан, когда проект регистрировал свой сабмодуль `Assets/Plugins/CarX.Modding.Creator` по адресу SSH, а на вашем компьютере нет SSH-ключа для GitHub. Теперь проект использует адрес HTTPS, но существующий клон хранит старый адрес в своей конфигурации git. <!-- src: .gitmodules:3 -->
 
 **Исправление.**
 
-- В терминале, в папке проекта, выполните эту команду. Она загружает сабмодуль по HTTPS только для этого запуска и не меняет вашу конфигурацию git.
+- В терминале, в папке проекта, выполните эти команды. Они копируют HTTPS-адрес сабмодуля в конфигурацию вашего клона и загружают сабмодуль.
 
   ```bash
-  git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init --recursive
+  git pull
+  git submodule sync --recursive
+  git submodule update --init --recursive
   ```
 
 См. также: [Получение проекта](getting-started.md#clone)
@@ -985,7 +987,7 @@
 - Если вы скачали ZIP, вместо этого клонируйте проект с помощью git, как описано в разделе [Получение проекта](getting-started.md#clone).
 - Если клон сделан без сабмодуля, выполните в папке проекта `git submodule update --init --recursive`.
 
-И клонирование, и эта команда загружают сабмодуль по его адресу SSH. Если одна из них сообщает `git@github.com: Permission denied (publickey).`, выполните вместо неё команду HTTPS из раздела [Permission denied (publickey)](#ssh-publickey). <!-- src: .gitmodules:3 -->
+И клонирование, и эта команда загружают сабмодуль по HTTPS, с адреса `https://github.com/CarXTechnologies/CarX.Modding.Creator.git`. Если более старый клон всё ещё просит SSH-ключ, см. раздел [Permission denied (publickey)](#ssh-publickey). <!-- src: .gitmodules:3 -->
 
 См. также: [Получение проекта](getting-started.md#clone) · [Обновление существующего клона](getting-started.md#update-clone)
 

@@ -38,23 +38,23 @@
 <details>
 <summary>Сабмодуль не загружается: Permission denied (publickey) или Host key verification failed</summary>
 
-Сабмодуль зарегистрирован в проекте по SSH-адресу `git@github.com:CarXTechnologies/CarX.Modding.Creator.git`. <!-- src: .gitmodules:3 -->
+Сабмодуль зарегистрирован в проекте по HTTPS-адресу `https://github.com/CarXTechnologies/CarX.Modding.Creator.git`, поэтому новому клону SSH-ключ не нужен. <!-- src: .gitmodules:3 -->
 
-Без SSH-ключа GitHub клонирование загружает основной проект, но останавливается на сабмодуле с ошибкой `Permission denied (publickey)`. Если этот компьютер ещё ни разу не подключался к GitHub по SSH и вы не подтвердили хост `github.com`, когда SSH об этом спросил, клонирование вместо этого останавливается с ошибкой `Host key verification failed.`
+Клон, сделанный до перехода проекта на этот адрес, хранит в своей конфигурации git старый SSH-адрес `git@github.com:CarXTechnologies/CarX.Modding.Creator.git`. Без SSH-ключа GitHub git останавливается на сабмодуле с ошибкой `Permission denied (publickey)`, а если этот компьютер ещё ни разу не подключался к GitHub по SSH — с ошибкой `Host key verification failed.`
 
-Чтобы загрузить сабмодуль по HTTPS:
+Чтобы перевести сабмодуль такого клона на HTTPS:
 
-- В терминале, в папке `dro-map-uploader`, выполните команду:
+- В терминале, в папке `dro-map-uploader`, выполните команды:
 
   ```bash
-  git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init --recursive
+  git pull
+  git submodule sync --recursive
+  git submodule update --init --recursive
   ```
 
-  Параметр `-c` действует только на эту команду и не меняет вашу конфигурацию git.
+  `git submodule sync` копирует адрес сабмодуля из проекта в конфигурацию вашего клона, поэтому её достаточно выполнить один раз.
 
-Результат: в папке `Assets/Plugins/CarX.Modding.Creator` появились файлы сабмодуля.
-
-Последующим командам git, которые загружают сабмодуль, например `git pull --recurse-submodules`, нужен тот же параметр `-c url."https://github.com/".insteadOf=git@github.com:`.
+Результат: в папке `Assets/Plugins/CarX.Modding.Creator` появились файлы сабмодуля, а последующие команды, например `git pull --recurse-submodules`, загружают его по HTTPS.
 
 </details>
 
@@ -160,7 +160,7 @@ MapBuilder доступен на английском и русском язык
 
 Обновите клон, чтобы получить новые возможности и исправления MapUploader, а также если вы клонировали его без `--recurse-submodules`.
 
-Если у вас нет SSH-ключа для GitHub, добавьте `-c url."https://github.com/".insteadOf=git@github.com:` после `git` в обеих командах — `git pull` и `git submodule update`, — как в разделе [Получение проекта](#clone).
+Если git останавливается на сабмодуле с ошибкой `Permission denied (publickey)`, ваш клон всё ещё использует старый SSH-адрес сабмодуля; сначала переведите его на HTTPS, как описано в разделе [Получение проекта](#clone).
 
 Чтобы обновить проект:
 
