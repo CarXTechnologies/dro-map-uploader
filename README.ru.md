@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-Относится к: MapUploader `feature/2.0/3.0` · Unity 6000.3.19f1 · скриншоты 26.10.2026
+Относится к: MapUploader `target/3.0` · Unity 6000.3.19f1 · скриншоты 26.10.2026
 
 Создавайте карты для CarX Drift Racing Online 2 в Unity, проверяйте их в игре и публикуйте на mod.io.
 
