@@ -42,12 +42,29 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' }}
     steps:
+      # game-ci needs a Unity license to activate the editor. Without one the job only reports a warning, so a missing
+      # secret doesn't turn every pull request red. Pull requests from forks never get the secrets.
+      - name: A Unity license is configured
+        id: license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] || [ -n "$UNITY_SERIAL" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Edit mode tests skipped: no UNITY_LICENSE or UNITY_SERIAL secret. Add one in Settings > Secrets and variables > Actions."
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.license.outputs.ok == 'true'
         with:
           submodules: recursive
           lfs: true
 
       - uses: actions/cache@v4
+        if: steps.license.outputs.ok == 'true'
         with:
           path: Library
           key: Library-${{ hashFiles('Packages/packages-lock.json') }}-${{ hashFiles('ProjectSettings/ProjectVersion.txt') }}
@@ -56,6 +73,7 @@ jobs:
             Library-
 
       - uses: game-ci/unity-test-runner@v4
+        if: steps.license.outputs.ok == 'true'
         id: tests
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -69,7 +87,7 @@ jobs:
           checkName: Edit mode test results
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && steps.license.outputs.ok == 'true' }}
         with:
           name: test-results
           path: ${{ steps.tests.outputs.artifactsPath }}

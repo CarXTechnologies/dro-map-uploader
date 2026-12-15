@@ -38,23 +38,23 @@ Result: the new `dro-map-uploader` folder holds the project, and its `Assets/Plu
 <details>
 <summary>The submodule fails with Permission denied (publickey) or Host key verification failed</summary>
 
-The project registers its submodule with an SSH address, `git@github.com:CarXTechnologies/CarX.Modding.Creator.git`. <!-- src: .gitmodules:3 -->
+The project registers its submodule with an HTTPS address, `https://github.com/CarXTechnologies/CarX.Modding.Creator.git`, so a new clone needs no SSH key. <!-- src: .gitmodules:3 -->
 
-Without a GitHub SSH key, the clone downloads the main project but stops at the submodule with `Permission denied (publickey)`. If this computer has never connected to GitHub over SSH and you don't confirm the `github.com` host when SSH asks, the clone stops with `Host key verification failed.` instead.
+A clone made before the project switched to this address keeps the old SSH address, `git@github.com:CarXTechnologies/CarX.Modding.Creator.git`, in its own git configuration. Without a GitHub SSH key, git stops at the submodule with `Permission denied (publickey)`, or with `Host key verification failed.` if this computer has never connected to GitHub over SSH.
 
-To fetch the submodule over HTTPS:
+To switch the submodule of such a clone to HTTPS:
 
-- In a terminal, in the `dro-map-uploader` folder, run this command:
+- In a terminal, in the `dro-map-uploader` folder, run these commands:
 
   ```bash
-  git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init --recursive
+  git pull --no-recurse-submodules
+  git submodule sync --recursive
+  git submodule update --init --recursive
   ```
 
-  The `-c` option applies to this one command and doesn't change your git configuration.
+  The `--no-recurse-submodules` option keeps `git pull` from fetching the submodule from the old address. `git submodule sync` copies the submodule address from the project into the configuration of your clone, so you run it only once.
 
-Result: `Assets/Plugins/CarX.Modding.Creator` holds the submodule files.
-
-Later git commands that fetch the submodule, such as `git pull --recurse-submodules`, need the same `-c url."https://github.com/".insteadOf=git@github.com:` option.
+Result: `Assets/Plugins/CarX.Modding.Creator` holds the submodule files, and later commands, such as `git pull --recurse-submodules`, fetch it over HTTPS.
 
 </details>
 
@@ -160,7 +160,7 @@ With **RU** selected, this text stays in English:
 
 Update your clone to get new MapUploader features and fixes, or when you cloned it without `--recurse-submodules`.
 
-If you have no SSH key for GitHub, put `-c url."https://github.com/".insteadOf=git@github.com:` after `git` in both the `git pull` and the `git submodule update` command, as in [Get the project](#clone).
+If git stops at the submodule with `Permission denied (publickey)`, your clone still uses the old SSH address of the submodule; switch it to HTTPS as described in [Get the project](#clone) first.
 
 To update the project:
 

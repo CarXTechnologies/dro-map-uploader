@@ -963,15 +963,19 @@ See also: [Sign in to mod.io](publish.md#sign-in)
 <a name="ssh-publickey"></a>
 ### `git@github.com: Permission denied (publickey).`
 
-**Cause.** The project registers its submodule `Assets/Plugins/CarX.Modding.Creator` with an SSH address, and your computer has no SSH key for GitHub. <!-- src: .gitmodules:3 -->
+**Cause.** Your clone was made when the project registered its submodule `Assets/Plugins/CarX.Modding.Creator` with an SSH address, and your computer has no SSH key for GitHub. The project now uses an HTTPS address, but an existing clone keeps the old one in its git configuration. <!-- src: .gitmodules:3 -->
 
 **Fix.**
 
-- In a terminal, in the project folder, run this command. It fetches the submodule over HTTPS for this one run and doesn't change your git configuration.
+- In a terminal, in the project folder, run these commands. They copy the HTTPS address of the submodule into the configuration of your clone and fetch the submodule.
 
   ```bash
-  git -c url."https://github.com/".insteadOf=git@github.com: submodule update --init --recursive
+  git pull --no-recurse-submodules
+  git submodule sync --recursive
+  git submodule update --init --recursive
   ```
+
+  The `--no-recurse-submodules` option keeps `git pull` from fetching the submodule from the old address.
 
 See also: [Get the project](getting-started.md#clone)
 
@@ -985,7 +989,7 @@ See also: [Get the project](getting-started.md#clone)
 - For a ZIP download, clone the project with git instead, as described in [Get the project](getting-started.md#clone).
 - For a clone without the submodule, run `git submodule update --init --recursive` in the project folder.
 
-Both the clone and this command fetch the submodule from its SSH address. If either reports `git@github.com: Permission denied (publickey).`, run the HTTPS command from [Permission denied (publickey)](#ssh-publickey) instead. <!-- src: .gitmodules:3 -->
+Both the clone and this command fetch the submodule over HTTPS, from the address `https://github.com/CarXTechnologies/CarX.Modding.Creator.git`. If an older clone still asks for an SSH key, see [Permission denied (publickey)](#ssh-publickey). <!-- src: .gitmodules:3 -->
 
 See also: [Get the project](getting-started.md#clone) · [Update an existing clone](getting-started.md#update-clone)
 
