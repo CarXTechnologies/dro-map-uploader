@@ -162,15 +162,28 @@ With **RU** selected, this text stays in English:
 
 Update your clone to get new MapUploader features and fixes, or when you cloned it without `--recurse-submodules`.
 
+<details>
+<summary>The clone is on feature/2.0/3.0, or git pull stops with no such ref was fetched</summary>
+
+The branch of these docs used to be called `feature/2.0/3.0`. A clone made before the rename stays on the old branch: `git branch --show-current` prints `feature/2.0/3.0`, and `git pull` stops with `no such ref was fetched`.
+
+To rename the branch of such a clone:
+
+- In a terminal, in the `dro-map-uploader` folder, run these commands:
+
+  ```bash
+  git branch -m feature/2.0/3.0 target/3.0
+  git fetch --no-recurse-submodules
+  git branch -u origin/target/3.0
+  ```
+
+  Your own commits stay on the renamed branch. The `--no-recurse-submodules` option keeps `git fetch` from fetching the submodule from an old SSH address.
+
+Result: the first line of `git status -sb` starts with `## target/3.0...origin/target/3.0`.
+
+</details>
+
 If git stops at the submodule with `Permission denied (publickey)`, your clone still uses the old SSH address of the submodule; switch it to HTTPS as described in [Get the project](#clone) first.
-
-The branch of these docs used to be called `feature/2.0/3.0`. If `git branch --show-current` prints `feature/2.0/3.0`, `git pull` stops with `no such ref was fetched`. Rename the local branch once, before the steps below; your own commits stay on it:
-
-```bash
-git branch -m feature/2.0/3.0 target/3.0
-git fetch --no-recurse-submodules
-git branch -u origin/target/3.0
-```
 
 To update the project:
 

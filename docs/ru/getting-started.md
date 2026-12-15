@@ -162,15 +162,28 @@ MapBuilder доступен на английском и русском язык
 
 Обновите клон, чтобы получить новые возможности и исправления MapUploader, а также если вы клонировали его без `--recurse-submodules`.
 
+<details>
+<summary>Клон на ветке feature/2.0/3.0, или git pull останавливается с сообщением no such ref was fetched</summary>
+
+Раньше ветка этой документации называлась `feature/2.0/3.0`. Клон, сделанный до переименования, остаётся на старой ветке: `git branch --show-current` выводит `feature/2.0/3.0`, а `git pull` останавливается с сообщением `no such ref was fetched`.
+
+Чтобы переименовать ветку такого клона:
+
+- В терминале, в папке `dro-map-uploader`, выполните команды:
+
+  ```bash
+  git branch -m feature/2.0/3.0 target/3.0
+  git fetch --no-recurse-submodules
+  git branch -u origin/target/3.0
+  ```
+
+  Ваши собственные коммиты остаются на переименованной ветке. Параметр `--no-recurse-submodules` не даёт `git fetch` загружать сабмодуль по старому SSH-адресу.
+
+Результат: первая строка вывода `git status -sb` начинается с `## target/3.0...origin/target/3.0`.
+
+</details>
+
 Если git останавливается на сабмодуле с ошибкой `Permission denied (publickey)`, ваш клон всё ещё использует старый SSH-адрес сабмодуля; сначала переведите его на HTTPS, как описано в разделе [Получение проекта](#clone).
-
-Раньше ветка этой документации называлась `feature/2.0/3.0`. Если `git branch --show-current` выводит `feature/2.0/3.0`, `git pull` останавливается с сообщением `no such ref was fetched`. Один раз, до шагов ниже, переименуйте локальную ветку; ваши собственные коммиты остаются на ней:
-
-```bash
-git branch -m feature/2.0/3.0 target/3.0
-git fetch --no-recurse-submodules
-git branch -u origin/target/3.0
-```
 
 Чтобы обновить проект:
 
