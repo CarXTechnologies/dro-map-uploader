@@ -2,12 +2,13 @@
 
 [English](../en/markers.md) · **Русский**
 
-Маркеры сообщают игре, что представляют собой объекты сцены: где появляется машина, какая дорожная поверхность у каждого коллайдера, какие объекты проигрывают анимацию и какие материалы используют варианты render core. Добавьте их, когда в сцене уже есть модели и коллайдеры.
+Маркеры сообщают игре, что представляют собой объекты сцены: где появляется машина, какая дорожная поверхность у каждого коллайдера, какие объекты проигрывают анимацию, какие Rigidbody движутся по клипу и какие материалы используют варианты render core. Добавьте их, когда в сцене уже есть модели и коллайдеры.
 
 ## Перед началом работы
 
 - Сцена карты в `Assets/MapResources/<MapName>/` с моделями и коллайдерами. См. [Подготовка сцены](scene-setup.md).
 - Для маркеров Animation — Animator, контроллер которого содержит анимационные клипы.
+- Для маркеров Motion — Rigidbody с коллайдерами и анимационный клип, который его двигает. См. [Динамические объекты (Rigidbody)](scene-setup.md#dynamic).
 - Для маркеров Material — формат сборки **Binary**. См. [Выбор сцены и формата](build.md#format).
 
 ## Добавление компонента GameMarkerData
@@ -50,7 +51,7 @@
 <a name="types"></a>
 ## Выбор типа маркера
 
-В меню типа 30 пунктов: **SpawnPoint**, подменю **Road** с 27 поверхностями, **Animation** и **Material**. <!-- src: Assets/Scripts/MarkerData.cs:9-41 -->
+В меню типа 31 пункт: **SpawnPoint**, подменю **Road** с 27 поверхностями, **Animation**, **Material** и **Motion**. <!-- src: Assets/Scripts/MarkerData.cs:9-42 -->
 
 | Тип | На какой объект | Что делает | Форматы |
 | --- | --- | --- | --- |
@@ -58,6 +59,7 @@
 | **Road** > *поверхность* | GameObject с коллайдером | Задаёт этому коллайдеру дорожную поверхность | Binary и Wavefront |
 | **Animation** | GameObject с Animator | Запекает клипы Animator в вершинную анимацию | Binary и Wavefront |
 | **Material** | GameObject с MeshRenderer или LODGroup | Заменяет его материалы вариантами render core | Только Binary |
+| **Motion** | GameObject с Rigidbody | Двигает Rigidbody по зацикленному анимационному клипу | Binary и Wavefront |
 
 Чтобы задать один тип нескольким объектам GameObject:
 
@@ -88,8 +90,8 @@
 
 - По умолчанию машина стартует в первой точке появления по порядку в иерархии. Сделайте стартовую позицию первой точкой появления в окне **Hierarchy** и не вкладывайте одну точку появления в другую: дочерняя точка идёт раньше родительской.
 - Каждая точка появления — это точка быстрого перемещения на карте мира в игре, которая показывает вашу [мини-карту](minimap-and-images.md#minimap). Карта мира перечисляет точки по именам их GameObject, и игроки подтверждают телепортацию.
-- Если точек появления нет, проверка сообщает об ошибке: `The map has no SpawnPoint marker, so there is nowhere for a car to appear. …` <!-- src: Assets/Editor/Validation/SceneValidator.cs:290 -->
-- Если у нескольких точек появления одинаковое имя, проверка выдаёт предупреждение: `<n> spawn points are all named '<name>'. …` <!-- src: Assets/Editor/Validation/SceneValidator.cs:714 -->
+- Если точек появления нет, проверка сообщает об ошибке: `The map has no SpawnPoint marker, so there is nowhere for a car to appear. …` <!-- src: Assets/Editor/Validation/SceneValidator.cs:291 -->
+- Если у нескольких точек появления одинаковое имя, проверка выдаёт предупреждение: `<n> spawn points are all named '<name>'. …` <!-- src: Assets/Editor/Validation/SceneValidator.cs:715 -->
 
 У примера префаба `SpawnPoint` есть также вспомогательный компонент Draw Zone Behaviour. Пока окно **Scene** рисует гизмо, компонент рисует в точке зелёный параллелепипед, а при установленном флажке **Cast To Floor** опускает GameObject, пока тот не встанет на первый коллайдер под ним. Чтобы поставить точку на точно заданной высоте, снимите флажок **Cast To Floor**. Этот компонент не экспортируется, и проверка его игнорирует. <!-- src: Assets/Resources/MapSkipComponentConfig.asset:16 -->
 
@@ -111,7 +113,7 @@
 
 В примере TestMap так устроен `Content/workshop_map_main/road`: у этого GameObject есть только Mesh Collider и маркер `Road/asphalt`. Кроме того, его маркер использует шаблон `AsphaultDef`, поэтому игра получает значения шаблона вместо собственной поверхности `asphalt`; см. [Значения, сохранённые прежней версией](reference.md#older-values).
 
-- Маркер Road без коллайдера на его GameObject или на дочерних объектах — ошибка проверки: `'<name>' is marked as Road but has no Collider on it or its children, …` <!-- src: Assets/Editor/Validation/SceneValidator.cs:275 -->
+- Маркер Road без коллайдера на его GameObject или на дочерних объектах — ошибка проверки: `'<name>' is marked as Road but has no Collider on it or its children, …` <!-- src: Assets/Editor/Validation/SceneValidator.cs:276 -->
 - Коллайдер без маркера Road всё равно участвует в столкновениях, но игра даёт ему физический материал по умолчанию вместо дорожной поверхности.
 - Маркер Road на объекте с LODGroup или на рендерере, который входит в один из её уровней LOD, не даёт поверхности. Поместите коллайдер и маркер на отдельный GameObject, который не входит ни в один уровень LOD.
 - Маркер Road на GameObject с Rigidbody или на одном из его дочерних объектов не даёт поверхности. Коллайдеры динамического объекта вместо этого используют трение и упругость своего физического материала. Это относится и к дочернему объекту примера префаба `Box`.
@@ -132,7 +134,7 @@
 | Вода | `liquid_water` |
 | Металл, пластик и дерево | `metal`, `metal_grille`, `plastic`, `wood`, `wood_plank` |
 
-В игре нет поверхностей с именами `default`, `ice_snowy` и `pavement`. Коллайдер с одной из них не получает в игре дорожной поверхности — со значениями или без — и ведёт себя как коллайдер без маркера Road. Проверка предупреждает о таком маркере сообщением `'<object>' uses the surface '<surface>', which the game doesn't have, …` и называет поверхность на замену: `asphalt` вместо `default`, `road_icy` вместо `ice_snowy` и `paving_slab` вместо `pavement`. В примере TestMap маркер `Content/workshop_map_main/wall_coll` использует `Road/default` и получает это предупреждение. <!-- src: Assets/Editor/Validation/SceneValidator.cs:264-270,722-727 -->
+В игре нет поверхностей с именами `default`, `ice_snowy` и `pavement`. Коллайдер с одной из них не получает в игре дорожной поверхности — со значениями или без — и ведёт себя как коллайдер без маркера Road. Проверка предупреждает о таком маркере сообщением `'<object>' uses the surface '<surface>', which the game doesn't have, …` и называет поверхность на замену: `asphalt` вместо `default`, `road_icy` вместо `ice_snowy` и `paving_slab` вместо `pavement`. В примере TestMap маркер `Content/workshop_map_main/wall_coll` использует `Road/default` и получает это предупреждение. <!-- src: Assets/Editor/Validation/SceneValidator.cs:265-271,723-728 -->
 
 <a name="values"></a>
 ### Физические значения
@@ -197,7 +199,7 @@
 
 - Каждая сборка экспортирует текущие значения шаблона. После изменения шаблона соберите карту заново; выделять маркеры, которые его используют, не нужно. <!-- src: Assets/Scripts/GameMarkerData.cs:26-34 -->
 - Меню шаблона перечисляет все шаблоны набора, независимо от их поверхности. Поверхность по-прежнему задаёт тип маркера, а шаблон даёт только значения.
-- Создавайте только шаблоны `Road/…`. Меню поверхности набора шаблонов предлагает также **Animation** и **Material**, но шаблоны используют только маркеры Road.
+- Создавайте только шаблоны `Road/…`. Меню поверхности набора шаблонов предлагает также **Animation**, **Material** и **Motion**, но шаблоны используют только маркеры Road.
 - Когда вы удаляете шаблон, маркеры, которые его использовали, экспортируют собственные значения **Custom**, а окно **Inspector** показывает в их меню шаблона **Custom**. <!-- src: Assets/Scripts/GameMarkerData.cs:36-37 -->
 - **Template Config** и шаблон задаются на каждом маркере отдельно. **Select : &lt;type&gt;** их сохраняет, а для типа **Road** сбрасывает значения **Custom** маркера к значениям по умолчанию новой поверхности. Если у всех выделенных маркеров уже эта поверхность, их значения **Custom** остаются.
 
@@ -227,7 +229,7 @@
 | **Initial phase (0..1)** | `0` | С какого места клипа начинается воспроизведение, в долях его длины | Чтобы копии одного объекта двигались несинхронно |
 | **Loop** | Установлен | Повторяет клип | Снимите флажок для клипа, который проигрывается один раз |
 
-Проверка контролирует только то, что у маркера есть Animator с клипами: `Animation marker requires an Animator with animation clips.` Сборка проверяет следующие правила и останавливается с ошибкой в окне **Console**, если одно из них нарушено: <!-- src: Assets/Editor/Validation/SceneValidator.cs:256 -->
+Проверка контролирует только то, что у маркера есть Animator с клипами: `Animation marker requires an Animator with animation clips.` Сборка проверяет следующие правила и останавливается с ошибкой в окне **Console**, если одно из них нарушено: <!-- src: Assets/Editor/Validation/SceneValidator.cs:257 -->
 
 - У каждого Animator один маркер Animation.
 - Анимированные иерархии не пересекаются: отмеченный Animator не может находиться внутри иерархии другого отмеченного Animator.
@@ -235,7 +237,50 @@
 - В иерархии есть хотя бы один включённый MeshRenderer или SkinnedMeshRenderer, у каждого такого рендерера есть меш, и у каждого меша столько материалов, сколько в нём подмешей.
 - Запечённые данные не превышают лимит размера. Иначе сборка сообщает `VAT for '<name>' is too large …`; уменьшите число вершин, клипов или значение **Bake frames per second**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:128 -->
 
-Animator или SkinnedMeshRenderer без маркера Animation не экспортируется, и проверка показывает для него заметку категории Components. Игра проигрывает только запечённые клипы: переходы, параметры, события, скрипты и IK из Animator не воспроизводятся, а формы коллайдеров не деформируются вместе с анимацией. Полное описание возможностей — в разделе [Supported scope](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/VertexAnimation.md#supported-scope) файла VertexAnimation.md в SDK.
+Animator или SkinnedMeshRenderer без маркера Animation не экспортируется, и проверка показывает для него заметку категории Components. Игра проигрывает только запечённые клипы: переходы, параметры, события, скрипты и IK из Animator не воспроизводятся, а формы коллайдеров не деформируются вместе с анимацией. Полное описание возможностей — в разделе [Supported scope](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/VertexAnimation.md#supported-scope) файла VertexAnimation.md в SDK.
+
+<a name="motion"></a>
+## Движение объектов по клипу
+
+Маркер Motion двигает Rigidbody по зацикленному анимационному клипу, например пресс, толкатель или подъёмник. В отличие от вершинной анимации, у которой коллайдеры остаются на месте, коллайдеры движутся вместе с объектом, поэтому машины сталкиваются с ним там, где он находится. Маркер работает в обоих форматах.
+
+Чтобы объект двигался по клипу:
+
+1. В окне **Hierarchy** выберите GameObject, который движется. На нём должны быть Rigidbody и собственные коллайдеры; см. [Динамические объекты (Rigidbody)](scene-setup.md#dynamic).
+1. Добавьте компонент GameMarkerData.
+1. В меню типа выберите **Motion**.
+1. В поле **Clip** назначьте анимационный клип, который анимирует позицию или поворот этого GameObject.
+   Строка под полями показывает длину цикла и то, как машины взаимодействуют с объектом, например `Cycle 1.5 s, dynamic: wheels don't drive on it`.
+1. Задайте остальные поля, описанные в следующей таблице.
+
+Результат: в игре объект повторяет клип по кругу.
+
+У маркера Motion такие поля: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:112-115 -->
+
+| Параметр | По умолчанию | Назначение | Когда менять |
+| --- | --- | --- | --- |
+| **Clip** | Нет | Клип, который двигает объект. Сборка снимает позицию и поворот самого GameObject и игнорирует кривые дочерних объектов, масштаба и других компонентов. | Обязательно |
+| **Bake samples per second** | `60` | Сколько поз на секунду времени клипа запекается, от 10 до 120 | Увеличьте для быстрого или криволинейного движения; уменьшите для длинного клипа |
+| **Playback speed** | `1` | Множитель скорости, от 0,01 до 100. Цикл длится столько, сколько длина клипа, делённая на скорость. | Чтобы замедлить или ускорить движение |
+| **Start phase (0..1)** | `0` | С какого места клипа начинается цикл, в долях его длины | Чтобы копии одного объекта двигались несинхронно |
+
+Клип двигает GameObject в пространстве его родителя, как его проиграл бы Animator на этом GameObject, поэтому создавайте клип, когда GameObject стоит на своём месте в карте. Если вы записываете клип в окне **Animation**, Unity добавляет на GameObject компонент Animator. Проверка не сообщает об этом Animator, а сборка его не экспортирует.
+
+Проверка контролирует следующие правила, и нарушенное правило блокирует сборку: <!-- src: Assets/Editor/Validation/SceneValidator.cs:873-908 -->
+
+- На GameObject есть Rigidbody, а на его родителях Rigidbody нет. Клип снимается в пространстве родителя, и движущийся родитель уводил бы объект с его траектории.
+- Клип назначен, не является гуманоидным и анимирует позицию или поворот самого GameObject.
+- Клип длится больше 0 и не больше 600 с и при значении **Bake samples per second** даёт не больше 72 000 поз. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:21-22 -->
+
+Проверка также предупреждает о клипе, который заканчивается не в той позе, в которой начинается, и о кривых, которые маркер игнорирует.
+
+В игре:
+
+- Объект следует позам клипа, а не своей позе в сцене. Параметры **Use Gravity** и **Constraints** его Rigidbody не действуют; масса, коллайдеры и физические материалы действуют. <!-- src: game -->
+- Динамический Rigidbody, у которого снят флажок **Is Kinematic**, движется как движущиеся объекты самой игры: столкновение может на мгновение сбить его с траектории, затем он возвращается к клипу, а колёса по нему не едут. Кинематический Rigidbody сталкивается как статическая геометрия карты, поэтому по нему можно ездить. <!-- src: game -->
+- Без сети цикл начинается при загрузке карты. В онлайн-комнатах игра берёт время с сервера комнаты, поэтому все игроки видят объект в одной и той же точке цикла, и не синхронизирует объект как динамический. <!-- src: game -->
+- Если объекту пришлось бы двигаться быстрее 200 м/с, например когда перезапускается незацикленный клип, игра сразу переносит его в новую позу. <!-- src: game -->
+- Версии игры без поддержки Motion загружают объект как обычный Rigidbody, который стоит в своей позе из сцены, пока его что-нибудь не толкнёт. В онлайн-комнате с такими версиями игры остальные динамические объекты карты не синхронизируются. <!-- src: game -->
 
 <a name="material"></a>
 ## Замена материалов вариантами render core
@@ -272,7 +317,7 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 | 6 | `Channels` | Раскладка каналов упакованной карты, например `R Roughness · G Metalness · B AO · A —`. |
 
 - Запись без диффузной текстуры отображается белой, и проверка предупреждает об этом. **Export from material** заполняет текстуру.
-- Меню вариантов предлагает 20 вариантов. `MAT_INTERIOR` в нём нет: этому варианту нужен второй набор UV, а меши модов содержат только UV0. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/RenderCore/ModRenderCoreVariantTable.g.cs:207 -->
+- Меню вариантов предлагает 20 вариантов. `MAT_INTERIOR` в нём нет: этому варианту нужен второй набор UV, а меши модов содержат только UV0. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/RenderCore/ModRenderCoreVariantTable.g.cs:209 -->
 - Рендерер LOD, на собственном GameObject которого есть маркер Material, использует этот маркер вместо маркера LODGroup.
 - Маркер меняет только свой объект. Тот же материал на другом объекте, без маркера или с другими настройками, экспортируется отдельно.
 - На объекте внутри иерархии маркера Animation маркер Material игнорируется: анимированные объекты сохраняют свои материалы.
@@ -281,12 +326,12 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 `MAT_LAYERS4` смешивает четыре слоя по цветам вершин меша: RGB — маска слоёв, а A тонирует альбедо. Меш без цветов вершин экспортируется белым и показывает только четвёртый слой. Игра сохраняет цвета вершин меша с `MAT_LAYERS4`, поэтому они умножают и свечение других подмешей этого меша. Вынесите светящиеся части на отдельный GameObject: оптимизация сборки объединяет объекты с `MAT_LAYERS4` только друг с другом, поэтому такой объект остаётся отдельным мешем. Проверка предупреждает о меше без цветов вершин и о меше, в котором сочетаются `MAT_LAYERS4` и свечение.
 
-В файле RenderCoreMaterial.md в SDK варианты alpha test, `MAT_LAYERS4`, свечения и `MAT_INTERIOR` описаны в разделе [Variant notes](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/RenderCoreMaterial.md#variant-notes), а когда запись нужно снова экспортировать кнопкой **Export from material** — в разделе [Revision policy](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/RenderCoreMaterial.md#revision-policy). Как экспортируются материалы Layered Lit, см. в [LayeredPbr.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/LayeredPbr.md).
+В файле RenderCoreMaterial.md в SDK варианты alpha test, `MAT_LAYERS4`, свечения и `MAT_INTERIOR` описаны в разделе [Variant notes](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RenderCoreMaterial.md#variant-notes), а когда запись нужно снова экспортировать кнопкой **Export from material** — в разделе [Revision policy](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RenderCoreMaterial.md#revision-policy). Как экспортируются материалы Layered Lit, см. в [LayeredPbr.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/LayeredPbr.md).
 
 <a name="unsupported"></a>
 ## Удаление неподдерживаемых маркеров
 
-Карты, сделанные в старых версиях MapUploader, могут содержать типы маркеров, которые игра больше не поддерживает: `Ambient`, `TimeObjectActivator` и `NetworkObject`. Для такого маркера окно **Inspector** показывает `Unsupported marker: <type>. Select SpawnPoint, Road, Animation or Material, or remove the component.`, проверка выдаёт предупреждение категории Markers, а экспорт пропускает маркер. <!-- src: Assets/Editor/MarkerDataDrawer.cs:91 -->
+Карты, сделанные в старых версиях MapUploader, могут содержать типы маркеров, которые игра больше не поддерживает: `Ambient`, `TimeObjectActivator` и `NetworkObject`. Для такого маркера окно **Inspector** показывает `Unsupported marker: <type>. Select SpawnPoint, Road, Animation, Material or Motion, or remove the component.`, проверка выдаёт предупреждение категории Markers, а экспорт пропускает маркер. <!-- src: Assets/Editor/MarkerDataDrawer.cs:91 -->
 
 Чтобы удалить неподдерживаемый маркер:
 

@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-Относится к: MapUploader `target/3.0` · Unity 6000.3.19f1 · скриншоты 26.10.2026
+Относится к: MapUploader `target/3.0` · Unity 6000.3.28f1 · скриншоты 26.10.2026
 
 Создавайте карты для CarX Drift Racing Online 2 в Unity, проверяйте их в игре и публикуйте на mod.io.
 
@@ -26,7 +26,7 @@
 
 - Windows 10 или 11, 64-разрядная. Оптимизатор сборки поставляется только для редактора под Windows x64; в другой системе снимите флажок **Оптимизировать сборку** (Optimize build) в настройках **Оптимизация** (Optimization) каждой карты на вкладке **Сборка**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneExportOptimization.cs:127-130 -->
 - Git — чтобы клонировать проект вместе с сабмодулем.
-- Unity Editor 6000.3.19f1, именно эта версия: другая версия при открытии перезапишет файлы проекта под себя. Дополнительные модули платформ не нужны.
+- Unity Editor 6000.3.28f1, именно эта версия: другая версия при открытии перезапишет файлы проекта под себя. Дополнительные модули платформ не нужны.
 - ПК-версия CarX Drift Racing Online 2 версии 0.21.4 или новее, которая загружает локальные карты из своей папки `Mods`, — чтобы проверить карту локально. См. [Проверка загрузки локальных карт в игре](docs/ru/test-in-game.md#check-game).
 - Аккаунт mod.io — только для публикации.
 
@@ -38,7 +38,7 @@
 Чтобы создать, проверить и опубликовать первую карту:
 
 1. В терминале клонируйте репозиторий вместе с сабмодулем на ветке, которую описывает эта документация. Команда и решение на случай, если сабмодуль не загрузился, приведены в разделе [Получение проекта](docs/ru/getting-started.md#clone).
-1. Откройте склонированную папку в Unity 6000.3.19f1 и дождитесь окончания первого импорта. См. [Начало работы](docs/ru/getting-started.md).
+1. Откройте склонированную папку в Unity 6000.3.28f1 и дождитесь окончания первого импорта. См. [Начало работы](docs/ru/getting-started.md).
 1. В окне **Project** создайте папку `Assets/MapResources/<MapName>/`, где `<MapName>` — короткое имя папки, например `MyTrack`, и создайте в ней сцену с тем же именем. Имя сцены должно начинаться с буквы и содержать только буквы, цифры и `_`. См. [Создание папки и сцены карты](docs/ru/scene-setup.md#scene). <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:32-40 -->
 1. В окне **Project** импортируйте модель в ту же папку и перетащите её в окно **Hierarchy**. В окне **Inspector** добавьте коллайдер каждой поверхности, по которой можно ехать. См. [Импорт моделей](docs/ru/scene-setup.md#import) и [Добавление коллайдеров](docs/ru/scene-setup.md#colliders).
 1. В окне **Hierarchy** выберите каждый объект с коллайдером. В окне **Inspector** добавьте компонент GameMarkerData и в его меню типа выберите поверхность в разделе **Road**, например **Road** > **asphalt**. См. [Разметка дорожных поверхностей](docs/ru/markers.md#road).
@@ -99,7 +99,7 @@ flowchart LR
 | Иконка и превью (Preview) | Иконка обязательна, превью — нет. Формат, размер файла и размер в пикселях см. в разделе [Требования к изображениям](docs/ru/minimap-and-images.md#images). |
 | Имя сцены | Начинается с буквы и содержит только буквы, цифры и `_`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:32-45 --> |
 | Размер сборки | Карта ≤ 4096 МБ, метаданные ≤ 24 МБ; размер измеряется по папкам кэша сборки `MapTemp` и `MetaTemp`, а не по `mod.cxmod`. Проверяется только при создании или обновлении публикации. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:25-26 --> |
-| Состав сцены | Ровно 1 Minimap; не меньше 1 SpawnPoint; ≤ 500 источников света (экспортируются только Point и Spot, а в игре они включаются только ночью); ≤ 1000 Rigidbody; ≤ 8 уровней LOD на LODGroup. <!-- src: Assets/Editor/MapSceneRules.cs:11-24; Assets/Editor/Validation/SceneValidator.cs:286-292,827; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:98-100; game --> |
+| Состав сцены | Ровно 1 Minimap; не меньше 1 SpawnPoint; ≤ 500 источников света (экспортируются только Point и Spot, а в игре они включаются только ночью); ≤ 1000 Rigidbody; ≤ 8 уровней LOD на LODGroup. <!-- src: Assets/Editor/MapSceneRules.cs:11-24; Assets/Editor/Validation/SceneValidator.cs:287-293,828; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:99-101; game --> |
 
 Далее: [Справочник](docs/ru/reference.md)
 

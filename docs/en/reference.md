@@ -7,7 +7,7 @@ Look up the budgets, limits, road surfaces, export rules, menus and saved state 
 <a name="budgets"></a>
 ## Supported components and budgets
 
-Validation counts the components of every object in the scene selected in **Scene** on the **Build** tab, including inactive objects and disabled components. It skips objects tagged `Garbage` with their children, and hidden helper objects that aren't saved with the scene. A count outside its range is a Budget error, and errors stop the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:77-121,185-211 -->
+Validation counts the components of every object in the scene selected in **Scene** on the **Build** tab, including inactive objects and disabled components. It skips objects tagged `Garbage` with their children, and hidden helper objects that aren't saved with the scene. A count outside its range is a Budget error, and errors stop the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:78-122,186-212 -->
 
 | Component | Min | Max | Notes |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Validation counts the components of every object in the scene selected in **Scen
 | GameMarkerData | 1 | 10 000 | A [marker](markers.md#types). The map needs at least one, because it needs a spawn point. |
 | Minimap | 1 | 1 | The [minimap](minimap-and-images.md#minimap): exactly one. <!-- src: Assets/Editor/MapSceneRules.cs:24 --> |
 
-Components that aren't in the table are reported as notes, which never stop the build: <!-- src: Assets/Editor/Validation/SceneValidator.cs:123-183 -->
+Components that aren't in the table are reported as notes, which never stop the build: <!-- src: Assets/Editor/Validation/SceneValidator.cs:124-184 -->
 
 - Volume, Reflection Probe and HDAdditionalReflectionData give a Format note. They light only the preview in the editor.
 - Animator and SkinnedMeshRenderer are accepted inside the hierarchy of an Animator that has an [Animation marker](markers.md#animation). Anywhere else they give a Components note and aren't exported.
@@ -36,7 +36,7 @@ Other limits on scene content:
 
 | Rule | Limit | What happens otherwise |
 | --- | --- | --- |
-| Levels in one LOD group | 8 | A Geometry error in validation, which stops the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:827-835 --> |
+| Levels in one LOD group | 8 | A Geometry error in validation, which stops the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:828-836 --> |
 | **Bake frames per second** of an Animation marker | 1–60, default 30 | The **Inspector** slider doesn't go outside the range. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Meta/AnimationMeta.cs:12 --> |
 | Animation markers per Animator | 1 | The build stops with `Animator '<name>' has multiple Animation markers.` in the Console. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:34-35 --> |
 | Marked Animators inside each other | Not allowed | The build stops with `Animation marker hierarchies must not overlap.` in the Console. |
@@ -51,9 +51,9 @@ After a build that includes **Map**, the **Scene contents** panel on the **Build
 <a name="sector-budget"></a>
 ### Sector budget
 
-Validation also gives a Geometry warning for each large static mesh that build optimization won't cut into sectors. These warnings never stop the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:869-899 -->
+Validation also gives a Geometry warning for each large static mesh that build optimization won't cut into sectors. These warnings never stop the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:969-999 -->
 
-- **What is checked.** Each enabled MeshRenderer that has a MeshFilter, and each enabled MeshCollider that isn't a trigger and isn't convex, on an object that optimization processes: an active object that isn't tagged `Garbage` and has no Rigidbody, Animator, Animation, LODGroup or marker other than Road and Material on itself or on a parent. <!-- src: Assets/Editor/Validation/SceneValidator.cs:895-897 -->
+- **What is checked.** Each enabled MeshRenderer that has a MeshFilter, and each enabled MeshCollider that isn't a trigger and isn't convex, on an object that optimization processes: an active object that isn't tagged `Garbage` and has no Rigidbody, Animator, Animation, LODGroup or marker other than Road and Material on itself or on a parent. <!-- src: Assets/Editor/Validation/SceneValidator.cs:995-997 -->
 - **The budget.** A mesh exceeds it when it is larger than **Sector size (m)** in any world dimension, `64` m by default, or has more triangles than **Max triangles per mesh**, `8192` by default. Colliders are measured against the same two values, not against the collider grid.
 - **When the warning appears.** Only for meshes that optimization won't cut into sectors: every such mesh while **Optimize build** is off, MeshColliders while **Partition static colliders** is off, and render meshes while **Partition static render meshes** is off. With the default settings, there are no sector-budget warnings, and the TestMap sample gets none.
 - **What isn't listed.** A renderer or MeshCollider that optimization leaves whole for another reason, for example a transparent renderer or an object with more than one MeshCollider, keeps its size and gets no warning. See [Optimization](build.md#optimization).
@@ -157,7 +157,7 @@ The **Road** submenu of the GameMarkerData type menu offers 27 surfaces, in this
 | 26 | **Road** > **wood** | `Road/wood` | `Earth` |
 | 27 | **Road** > **wood_plank** | `Road/wood_plank` | `Earth` |
 
-The game has no surface named `default`, `ice_snowy` or `pavement`, so a collider with one of them gets no road surface, with values or without. Use `asphalt` instead of `default`, `road_icy` instead of `ice_snowy` and `paving_slab` instead of `pavement`. Validation warns about a marker with one of them; see [Troubleshooting](troubleshooting.md#msg-road-unavailable-surface). <!-- src: Assets/Editor/Validation/SceneValidator.cs:264-270,722-727 -->
+The game has no surface named `default`, `ice_snowy` or `pavement`, so a collider with one of them gets no road surface, with values or without. Use `asphalt` instead of `default`, `road_icy` instead of `ice_snowy` and `paving_slab` instead of `pavement`. Validation warns about a marker with one of them; see [Troubleshooting](troubleshooting.md#msg-road-unavailable-surface). <!-- src: Assets/Editor/Validation/SceneValidator.cs:265-271,723-728 -->
 
 Such a collider behaves like a collider without a Road marker, and the game log, `Player.log`, shows a warning that starts with `Road marker references surface template '<name>'`. In the TestMap sample, `Content/workshop_map_main/wall_coll` has a `Road/default` marker, so it gets no road surface.
 
@@ -174,13 +174,13 @@ The build resolves the values of each marker from its **Template Config** and it
 | --- | --- |
 | No **Template Config** | None: the game uses its own surface. This also applies to a marker whose type you changed with **Select : &lt;type&gt;**, and to values that the **Inspector** or an earlier version saved on the marker. |
 | **Template Config** with a named template | The template's values at the time of the build. After you edit a template, build the map again; its markers don't need to be selected. |
-| **Template Config** with **Custom** | The marker's own values. They start from the surface defaults. When the surface changes, in the type menu of one marker or with **Select : &lt;type&gt;** for several, they reset to the defaults of the new surface. **Select : &lt;type&gt;** keeps them when every selected marker already has that surface. <!-- src: Assets/Editor/MarkerDataDrawer.cs:59-75,208-221 --> |
+| **Template Config** with **Custom** | The marker's own values. They start from the surface defaults. When the surface changes, in the type menu of one marker or with **Select : &lt;type&gt;** for several, they reset to the defaults of the new surface. **Select : &lt;type&gt;** keeps them when every selected marker already has that surface. <!-- src: Assets/Editor/MarkerDataDrawer.cs:59-75,225-238 --> |
 | **Template Config** whose template was removed | The marker's own **Custom** values. The **Inspector** shows **Custom** in its template menu. |
-| Values that are `0` in every field | None: the game uses its own surface. **Friction** `0` would make the surface as slippery as ice. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:555-560 --> |
+| Values that are `0` in every field | None: the game uses its own surface. **Friction** `0` would make the surface as slippery as ice. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:556-561 --> |
 
 The surface defaults are the MapUploader values in `Assets/Resources/DefaultRoadValues/<surface>.asset`, and a new template and a **Custom** marker start from them. Their **Surface Type** matches the game's type for that surface (`Asphalt` for `default` and `pavement`, `Ice` for `ice_snowy`), and their **Water Rate** is `0`, as on every game surface. Their other fields can differ from the game's surface: for example, `grass` has **Bump Min** `0.05`, against `-0.03` in the game, and `wood` has **Friction** `0.85`, against `1`. To keep the game's surface, don't assign a **Template Config**. <!-- src: Assets/Resources/DefaultRoadValues/grass.asset:15-25 -->
 
-The fields appear only after you assign a **Template Config** to the marker. A named template shows its values read-only, and **Custom** gives the marker its own editable values. See [Reuse road values with templates](markers.md#templates). <!-- src: Assets/Editor/MarkerDataDrawer.cs:152-201,223-236 -->
+The fields appear only after you assign a **Template Config** to the marker. A named template shows its values read-only, and **Custom** gives the marker its own editable values. See [Reuse road values with templates](markers.md#templates). <!-- src: Assets/Editor/MarkerDataDrawer.cs:169-218,240-253 -->
 
 <a name="older-values"></a>
 ### Values saved by an earlier version
@@ -220,18 +220,18 @@ Each map stores its build optimization settings in its map config. The **Optimiz
 <a name="lights"></a>
 ## Light export rules
 
-Both formats export lights the same way. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:87-123 -->
+Both formats export lights the same way. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:88-124 -->
 
 | Rule | Detail |
 | --- | --- |
 | Exported types | Point and Spot lights only. Directional, Area and other types are skipped with a Console warning. |
 | Which lights | An enabled Light component on an active GameObject that isn't tagged `Garbage` or inside such an object. |
 | Exported properties | Position, rotation and scale; type; color; intensity; range; spot angle and inner spot angle; shadow type; shadow near plane; whether color temperature is used, and the color temperature. |
-| Intensity | Converted to candela, multiplied by 0.1 and capped at 5000. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:71,78-85 --> |
+| Intensity | Converted to candela, multiplied by 0.1 and capped at 5000. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:72,79-86 --> |
 | Budget | At most 500 Light and 500 HDAdditionalLightData components. Disabled lights and lights on inactive objects count too. |
 | In the game | Exported lights turn on only at night. <!-- src: game --> |
 | Preview only | Directional and Area lights, Volume (sky, fog, exposure) and Reflection Probes light only the preview in the editor. The game supplies its own environment lighting. |
-| Validation | One Lighting note for each enabled Directional light, such as a preview sun. One Lighting warning for each enabled light of another type that isn't a Point or Spot light, such as an Area light. One more warning when the scene has two or more Directional lights, disabled ones included. <!-- src: Assets/Editor/Validation/SceneValidator.cs:729-776 --> |
+| Validation | One Lighting note for each enabled Directional light, such as a preview sun. One Lighting warning for each enabled light of another type that isn't a Point or Spot light, such as an Area light. One more warning when the scene has two or more Directional lights, disabled ones included. <!-- src: Assets/Editor/Validation/SceneValidator.cs:730-777 --> |
 
 For how to set up lights, see [Set up lighting](scene-setup.md#lighting).
 
@@ -290,7 +290,7 @@ The project also adds these entries to **Assets** > **Create**:
 
 `Assets/Resources/MapSkipComponentConfig.asset` lists component type names that validation doesn't report as unsupported. It ships with one entry, `DrawZoneBehaviour`: the gizmo helper on the `SpawnPoint` and `Ambient` example prefabs and on the spawn point and minimap of `TestMap`. <!-- src: Assets/Resources/MapSkipComponentConfig.asset:15-16 -->
 
-- An entry only silences the Components note `'<Type>' on '<object>' is not a supported component and will not be exported. …` The component is still not exported. <!-- src: Assets/Editor/Validation/SceneValidator.cs:169-177 -->
+- An entry only silences the Components note `'<Type>' on '<object>' is not a supported component and will not be exported. …` The component is still not exported. <!-- src: Assets/Editor/Validation/SceneValidator.cs:170-178 -->
 - An entry doesn't silence the Format note of preview components, the note about an Animator or SkinnedMeshRenderer without an Animation marker, or the note about a missing script.
 - An entry is a class name without its namespace, for example `AudioSource`. It must match exactly, including case.
 - The list applies to every map in the project.

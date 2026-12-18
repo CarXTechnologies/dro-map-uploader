@@ -117,13 +117,15 @@ File and object names come from asset ids and content hashes rather than from Ga
 Each scene document has an `id`, which is the scene name, and a `version`, which is the data format `v1.0`. The documents refer to each other by index:
 
 - `prefabs/<Scene>.json` lists `prefabInstances`: each unique combination of `mesh`, `material`, `collider` and `primitiveColliders` (the Box, Sphere and Capsule parameters). `mesh` and `collider` are `models/<mesh id>` and `models/collider_<mesh id>`, the names of objects inside the model files. `material` is `models/<material set>`, the `.mtl` file without its extension. A prop repeated across the map is stored once and costs one transform per copy.
-- `hierarchies/<Scene>.json` lists `staticObjects`: one entry per placed object outside LOD groups, with its `prefabId`, its world transform `localToWorld` and a `rigidbodyId`. An object with a SpawnPoint or Road marker but no exported geometry gets an entry with `prefabId` `-1`. The same file holds the `rigidbodies` records.
+- `hierarchies/<Scene>.json` lists `staticObjects`: one entry per placed object outside LOD groups, with its `prefabId`, its world transform `localToWorld` and a `rigidbodyId`. An object with a SpawnPoint or Road marker but no exported geometry gets an entry with `prefabId` `-1`. The same file holds the `rigidbodies` records and the `motions` records.
 - `lods/<Scene>.json` lists `lodInstances`: the `lodLevels` (each a `prefabId`, a `localOffset` from the LOD group and a `lodIndex`), the world transform, a `rigidbodyId` and the switch distances `LODDistances0` (levels 0–3) and `LODDistances1` (levels 4–7). A switch distance is the group's world size divided by the level's screen-relative transition height. A group with one level stays a LOD group and keeps its cull distance; see [LOD groups](../scene-setup.md#lod).
 - `markers/<Scene>.json` lists `markers`: `staticInstanceId` (an index into `staticObjects`), `head` (`SpawnPoint` or `Road`), `param` and `data`. For a road, `param` is one of the 27 surface presets, for example `Road/asphalt`, and `data` is a JSON string with the surface values: friction, roll friction, bumps, water rate and one of 7 physical surface types. When `data` is empty, the game uses its own values for that surface. For a spawn point, `data` holds the GameObject name. See [Mark road surfaces](../markers.md#road).
-- `lights/<Scene>.json` lists `lights`: the world transform, `type` (Unity's light type: `0` Spot, `2` Point), colour, intensity, range, spot angles, shadow type and near plane, and colour temperature. Intensity is candela × 0.1, at most 5000. See [Light export rules](../reference.md#lights). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:71-85 -->
+- `lights/<Scene>.json` lists `lights`: the world transform, `type` (Unity's light type: `0` Spot, `2` Point), colour, intensity, range, spot angles, shadow type and near plane, and colour temperature. Intensity is candela × 0.1, at most 5000. See [Light export rules](../reference.md#lights). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:72-86 -->
 - `animations/<Scene>.json` holds the baked vertex animation: one asset per distinct baked object, with its position, normal and tangent atlases and its material surfaces, and one instance per Animation marker. Wavefront stores the atlases and surface textures as Base64 text. See [Animate objects](../markers.md#animation).
 
-`rigidbodyId` in `staticObjects`, `lodInstances` and animation `instances` is a 1-based index into `rigidbodies`, and `0` means the object is static.
+`rigidbodyId` in `staticObjects`, `lodInstances`, animation `instances` and `motions` is a 1-based index into `rigidbodies`, and `0` means the object is static.
+
+Each entry in `motions` moves one Rigidbody along the clip of its Motion marker. `duration` is the length of the clip in seconds, `speed` and `phase` are **Playback speed** and **Start phase (0..1)**, and `positions` and `rotations` are the world poses of the Rigidbody, sampled at equal steps from time 0 to `duration`. The list is empty when no Rigidbody has a Motion marker. Game versions without Motion support skip it. See [Move objects along a clip](../markers.md#motion) and the SDK's [RigidbodyMotion.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RigidbodyMotion.md). <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:26-35 -->
 
 <details><summary>Rigidbody record fields</summary>
 
@@ -195,7 +197,7 @@ The PNG files of re-encoded material textures aren't stored. Packing needs both 
 
 ### File layout
 
-All numbers are little-endian. The reference reader is [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/Runtime/Binary/BinaryModArchive.cs) in the CarX.Modding.Creator SDK.
+All numbers are little-endian. The reference reader is [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/Runtime/Binary/BinaryModArchive.cs) in the CarX.Modding.Creator SDK.
 
 | Part | Type | Contents |
 | --- | --- | --- |

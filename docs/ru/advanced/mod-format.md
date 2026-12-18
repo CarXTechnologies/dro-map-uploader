@@ -117,13 +117,15 @@ flowchart LR
 У каждого документа сцены есть `id` — имя сцены — и `version` — формат данных `v1.0`. Документы ссылаются друг на друга по индексам:
 
 - `prefabs/<Scene>.json` содержит список `prefabInstances`: каждое уникальное сочетание `mesh`, `material`, `collider` и `primitiveColliders` (параметров Box, Sphere и Capsule). `mesh` и `collider` — это `models/<mesh id>` и `models/collider_<mesh id>`, имена объектов внутри файлов моделей. `material` — это `models/<material set>`, файл `.mtl` без расширения. Объект, который повторяется по всей карте, хранится один раз, а на каждую копию приходится только её трансформация.
-- `hierarchies/<Scene>.json` содержит список `staticObjects`: по записи на каждый размещённый объект вне групп LOD, с его `prefabId`, мировой трансформацией `localToWorld` и `rigidbodyId`. Объект с маркером SpawnPoint или Road без экспортированной геометрии получает запись с `prefabId`, равным `-1`. В этом же файле хранятся записи `rigidbodies`.
+- `hierarchies/<Scene>.json` содержит список `staticObjects`: по записи на каждый размещённый объект вне групп LOD, с его `prefabId`, мировой трансформацией `localToWorld` и `rigidbodyId`. Объект с маркером SpawnPoint или Road без экспортированной геометрии получает запись с `prefabId`, равным `-1`. В этом же файле хранятся записи `rigidbodies` и `motions`.
 - `lods/<Scene>.json` содержит список `lodInstances`: `lodLevels` (каждый уровень — это `prefabId`, смещение `localOffset` от группы LOD и `lodIndex`), мировую трансформацию, `rigidbodyId` и расстояния переключения `LODDistances0` (уровни 0–3) и `LODDistances1` (уровни 4–7). Расстояние переключения — это мировой размер группы, делённый на высоту перехода уровня относительно экрана. Группа с одним уровнем остаётся группой LOD и сохраняет своё расстояние отсечения; см. [Использование LOD-групп](../scene-setup.md#lod).
 - `markers/<Scene>.json` содержит список `markers`: `staticInstanceId` (индекс в `staticObjects`), `head` (`SpawnPoint` или `Road`), `param` и `data`. Для дороги `param` — один из 27 пресетов поверхности, например `Road/asphalt`, а `data` — строка JSON со значениями поверхности: трение, трение качения, неровности, доля воды и один из 7 физических типов поверхности. Если `data` пустое, игра использует собственные значения для этой поверхности. Для точки появления `data` содержит имя GameObject. См. [Маркеры дорожных поверхностей](../markers.md#road).
-- `lights/<Scene>.json` содержит список `lights`: мировую трансформацию, `type` (тип источника света Unity: `0` — Spot, `2` — Point), цвет, интенсивность, дальность, углы конуса, тип теней и их ближнюю плоскость, а также цветовую температуру. Интенсивность записывается как кандела × 0,1, не больше 5000. См. [Правила экспорта света](../reference.md#lights). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:71-85 -->
+- `lights/<Scene>.json` содержит список `lights`: мировую трансформацию, `type` (тип источника света Unity: `0` — Spot, `2` — Point), цвет, интенсивность, дальность, углы конуса, тип теней и их ближнюю плоскость, а также цветовую температуру. Интенсивность записывается как кандела × 0,1, не больше 5000. См. [Правила экспорта света](../reference.md#lights). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:72-86 -->
 - `animations/<Scene>.json` содержит запечённую вершинную анимацию: по ассету на каждый отдельный запечённый объект, с его атласами позиций, нормалей и касательных и поверхностями материалов, и по экземпляру на каждый маркер Animation. Wavefront хранит атласы и текстуры поверхностей как текст Base64. См. [Анимация объектов с помощью вершинной анимации](../markers.md#animation).
 
-`rigidbodyId` в `staticObjects`, `lodInstances` и `instances` анимации — это индекс в `rigidbodies`, начинающийся с 1, а `0` означает, что объект статический.
+`rigidbodyId` в `staticObjects`, `lodInstances`, `instances` анимации и `motions` — это индекс в `rigidbodies`, начинающийся с 1, а `0` означает, что объект статический.
+
+Каждая запись в `motions` двигает один Rigidbody по клипу его маркера Motion. `duration` — длина клипа в секундах, `speed` и `phase` — значения **Playback speed** и **Start phase (0..1)**, а `positions` и `rotations` — мировые позы Rigidbody, снятые с равным шагом от момента 0 до `duration`. Список пуст, если ни у одного Rigidbody нет маркера Motion. Версии игры без поддержки Motion его пропускают. См. [Движение объектов по клипу](../markers.md#motion) и файл [RigidbodyMotion.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RigidbodyMotion.md) в SDK. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:26-35 -->
 
 <details><summary>Поля записи Rigidbody</summary>
 
@@ -195,7 +197,7 @@ flowchart LR
 
 ### Структура файла
 
-Все числа записаны в порядке little-endian. Эталонная реализация чтения — [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/Runtime/Binary/BinaryModArchive.cs) в SDK CarX.Modding.Creator.
+Все числа записаны в порядке little-endian. Эталонная реализация чтения — [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/Runtime/Binary/BinaryModArchive.cs) в SDK CarX.Modding.Creator.
 
 | Часть | Тип | Содержимое |
 | --- | --- | --- |

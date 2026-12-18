@@ -10,7 +10,7 @@ Get the MapUploader project, open it in the required Unity version and learn you
 - [Git](https://git-scm.com/downloads), to clone the project with its submodule.
 - [Unity Hub](https://unity.com/download), to install the editor and open the project.
 - A Unity account, signed in to Unity Hub, with an active license, such as Unity Personal. The editor doesn't start without a license.
-- Unity Editor 6000.3.19f1, revision `7689f4515d75`, exactly. See [Install Unity 6000.3.19f1](#unity). <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
+- Unity Editor 6000.3.28f1, revision `8f082d2fe476`, exactly. See [Install Unity 6000.3.28f1](#unity). <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
 - A PC copy of CarX Drift Racing Online 2, version 0.21.4 or later, that loads local maps, to test your map locally. The game reads local maps from the `Mods` folder next to its executable. To find out whether your copy does, see [Check that the game loads local maps](test-in-game.md#check-game). <!-- src: game -->
 - A mod.io account, only when you publish. See [Publish to mod.io](publish.md).
 
@@ -61,27 +61,27 @@ Result: `Assets/Plugins/CarX.Modding.Creator` holds the submodule files, and lat
 </details>
 
 <a name="unity"></a>
-## Install Unity 6000.3.19f1
+## Install Unity 6000.3.28f1
 
-The project is pinned to Unity 6000.3.19f1. MapUploader never builds a game player, so you need no platform modules.
+The project is pinned to Unity 6000.3.28f1. MapUploader never builds a game player, so you need no platform modules.
 
 To install the editor:
 
-1. Open the [Unity 6000.3.19f1 release page](https://unity.com/releases/editor/whats-new/6000.3.19f1) and select **Install**.
-   Unity Hub opens the installation for 6000.3.19f1.
+1. Open the [Unity 6000.3.28f1 release page](https://unity.com/releases/editor/whats-new/6000.3.28f1) and select **Install**.
+   Unity Hub opens the installation for 6000.3.28f1.
 1. In Unity Hub, finish the installation without adding any modules.
 
-Result: Unity Hub lists 6000.3.19f1 on its **Installs** page.
+Result: Unity Hub lists 6000.3.28f1 on its **Installs** page.
 
 <details>
 <summary>Install the editor with the offline installer</summary>
 
 To use the offline installer:
 
-1. Download the [Windows installer for Unity 6000.3.19f1](https://download.unity3d.com/download_unity/7689f4515d75/Windows64EditorInstaller/UnitySetup64-6000.3.19f1.exe) and run it.
+1. Download the [Windows installer for Unity 6000.3.28f1](https://download.unity3d.com/download_unity/8f082d2fe476/Windows64EditorInstaller/UnitySetup64-6000.3.28f1.exe) and run it.
 1. In Unity Hub, on **Installs**, select **Locate**, and choose `Unity.exe` in the `Editor` folder of the new installation.
 
-Result: Unity Hub lists 6000.3.19f1 on its **Installs** page.
+Result: Unity Hub lists 6000.3.28f1 on its **Installs** page.
 
 </details>
 
@@ -94,7 +94,7 @@ To open the project:
 
 1. In Unity Hub, on **Projects**, select **Add** > **Add project from disk**.
 1. Select the `dro-map-uploader` folder, the one that contains the `Assets`, `Packages` and `ProjectSettings` folders, then select **Select Folder**.
-   The project appears in the list with the editor version 6000.3.19f1.
+   The project appears in the list with the editor version 6000.3.28f1.
 1. Select the project in the list.
    Unity opens it. The first import takes a while, because Unity imports the whole HDRP project and creates the `Library` folder.
 

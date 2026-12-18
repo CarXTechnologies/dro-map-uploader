@@ -27,7 +27,7 @@ The **Map Validation** window lists these messages after you select **Validate m
 <a name="msg-budget-count"></a>
 #### `'Minimap': the map has 0, at least 1 is required.`
 
-Severity: Error (blocks the build) · Category: Budget <!-- src: Assets/Editor/Validation/SceneValidator.cs:198-199 -->
+Severity: Error (blocks the build) · Category: Budget <!-- src: Assets/Editor/Validation/SceneValidator.cs:199-200 -->
 
 **Cause.** The scene has no Minimap component outside `Garbage`. With two or more, the message is `'Minimap': the map has <n>, at most 1 is allowed.` The same two Budget messages appear for every component type whose count is outside its limit, for example too many Transforms or Rigidbodies.
 
@@ -44,7 +44,7 @@ See also: [Add the minimap](minimap-and-images.md#minimap) · [Supported compone
 
 Message: `'<type>' on '<object>' requires a GameMarkerData Animation marker on the Animator root. This component is skipped; add the marker to export baked vertex animation.`
 
-Severity: Note (doesn't block the build) · Category: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:163-165 -->
+Severity: Note (doesn't block the build) · Category: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:164-166 -->
 
 **Cause.** An Animator or a SkinnedMeshRenderer isn't inside a hierarchy that an Animation marker bakes. Export skips the component: the object doesn't move in the game, and a mesh that only a SkinnedMeshRenderer draws isn't exported at all.
 
@@ -60,7 +60,7 @@ See also: [Animate objects with vertex animation](markers.md#animation)
 
 Message: `'<type>' on '<object>' is not a supported component and will not be exported. It is skipped automatically; supported components on this object are still exported.`
 
-Severity: Note (doesn't block the build) · Category: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:174-176 -->
+Severity: Note (doesn't block the build) · Category: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:175-177 -->
 
 **Cause.** The object carries a component that a map can't store, for example Terrain, TerrainCollider, AudioSource, a Camera or a particle system. Export skips that component and keeps the supported components on the same object.
 
@@ -77,7 +77,7 @@ See also: [Unity Terrain isn't exported](scene-setup.md#before-you-start) · [Ma
 <a name="msg-empty-material-slot"></a>
 #### `'<object>' has an empty material slot; it will render as magenta in game.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:800-801 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:801-802 -->
 
 **Cause.** An element of **Materials** on a MeshRenderer has no material assigned.
 
@@ -93,7 +93,7 @@ See also: [Set up materials](scene-setup.md#materials)
 
 Message: `'<object>' has <n> LOD levels; at most 8 are supported and the whole group is skipped on export. Merge or remove levels.`
 
-Severity: Error (blocks the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:829-832 -->
+Severity: Error (blocks the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:830-833 -->
 
 **Cause.** A LODGroup has more than 8 levels. Export would skip the whole group.
 
@@ -109,7 +109,7 @@ See also: [LOD groups](scene-setup.md#lod)
 
 Message: `Build optimization is off: static meshes and colliders are exported as-is, without sector chunking, collider simplification or LODs. Large maps get more draw calls, heavier physics and longer loading. Enable it in Build > Optimization.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-876 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:974-976 -->
 
 **Cause.** **Optimize build** is turned off for this map. Static meshes and colliders are exported as they are, without sectors or LODs, so a large map draws and loads more slowly in the game.
 
@@ -128,9 +128,9 @@ See also: [Optimization](build.md#optimization)
 
 Message: `'<object>' (<mesh>): static <kind>, <n> triangles, world bounds <x> x <y> x <z> m. Exceeds sector budget (<size> m / <n> triangles). Review Build > Optimization; size alone does not prove a performance issue.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:890-892 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:990-992 -->
 
-**Cause.** A static render mesh, or an enabled MeshCollider that isn't a trigger or convex, is larger than **Sector size (m)** or has more triangles than **Max triangles per mesh**, and the build exports it whole: **Optimize build** is off, or the Partition option for this kind of mesh is off. With the default settings, this warning doesn't appear. For which meshes the check covers, see [Sector budget](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:895 -->
+**Cause.** A static render mesh, or an enabled MeshCollider that isn't a trigger or convex, is larger than **Sector size (m)** or has more triangles than **Max triangles per mesh**, and the build exports it whole: **Optimize build** is off, or the Partition option for this kind of mesh is off. With the default settings, this warning doesn't appear. For which meshes the check covers, see [Sector budget](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:995 -->
 
 **Fix.** On the **Build** tab, under **Optimization**, turn on **Optimize build** and the Partition option for this kind of mesh, then build the map and drive it to check the result. If you keep the option off, split the mesh in your 3D tool.
 
@@ -143,7 +143,7 @@ See also: [Optimization](build.md#optimization)
 
 Message: `'<object>' is a Directional light. It lights the SDK preview only; the game uses its own sun, so it is not exported.`
 
-Severity: Note (doesn't block the build) · Category: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:755-758 -->
+Severity: Note (doesn't block the build) · Category: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:756-759 -->
 
 **Cause.** The scene has an enabled Directional light, usually a preview sun such as `sunlight` from an environment preset. It lights only the scene in the editor, and the game supplies its own sun and sky. With two or more Directional lights, enabled or not, the window also shows the warning `The map has <n> Directional Lights. These affect the SDK preview only; the game supplies its own environment lighting.`
 
@@ -156,7 +156,7 @@ See also: [Set up lighting](scene-setup.md#lighting)
 
 Message: `'<object>' is a <type> light. Wavefront/Binary exports Point and Spot lights only, so this one will not reach the mod.`
 
-Severity: Warning (doesn't block the build) · Category: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:762-765 -->
+Severity: Warning (doesn't block the build) · Category: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:763-766 -->
 
 **Cause.** An enabled light is neither a Point, a Spot nor a Directional light, for example an Area light. Only Point and Spot lights are exported, so this light lights only the scene in the editor.
 
@@ -171,7 +171,7 @@ See also: [Set up lighting](scene-setup.md#lighting)
 
 Message: `'<object>' uses unsupported marker '<head>'. This marker will be skipped during export. Supported types are SpawnPoint, Road, Animation and Material.`
 
-Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:240-242 -->
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:241-243 -->
 
 **Cause.** The GameMarkerData uses a marker type that the game no longer reads: `Ambient`, `TimeObjectActivator` or `NetworkObject`. The **Inspector** shows the same problem as `Unsupported marker: <head>. Select SpawnPoint, Road, Animation or Material, or remove the component.` The example prefab `Assets/ExamplePrefab/Ambient.prefab` and the TestMap sample carry such markers.
 
@@ -187,7 +187,7 @@ See also: [Remove unsupported markers](markers.md#unsupported)
 <a name="msg-animation-no-animator"></a>
 #### `Animation marker requires an Animator with animation clips.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:255-256 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:256-257 -->
 
 **Cause.** An Animation marker has no Animator: neither in its **Animator** field nor on its own GameObject. Or the Animator has no controller, or its controller has no clips.
 
@@ -199,12 +199,81 @@ Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/
 
 See also: [Animate objects with vertex animation](markers.md#animation)
 
+<a name="msg-motion-no-rigidbody"></a>
+#### `'<object>' has a Motion marker but no Rigidbody on the same object. Ad…`
+
+Message: `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.`
+
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:873-874 -->
+
+**Cause.** A Motion marker moves the Rigidbody on its own GameObject, and this GameObject has none. A Rigidbody on a parent or a child doesn't count.
+
+**Fix.**
+
+1. In the **Map Validation** window, select **Select** next to the message.
+1. In the **Inspector**, select **Add Component** and add a Rigidbody.
+1. Make sure that the GameObject has an enabled collider. Without one, the build skips the Rigidbody.
+
+See also: [Move objects along a clip](markers.md#motion)
+
+<a name="msg-motion-nested-body"></a>
+#### `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a…`
+
+Message: `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.`
+
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:881-882 -->
+
+**Cause.** The object with the Motion marker is a child of an object with a Rigidbody. The clip is sampled in the space of the parent, and a parent that moves would carry the object off its path.
+
+**Fix.**
+
+- Move the object out of the parent with the Rigidbody, or remove that Rigidbody. The object can keep a parent without a Rigidbody.
+
+See also: [Move objects along a clip](markers.md#motion)
+
+<a name="msg-motion-clip"></a>
+#### `Motion marker on '<object>': clip '<clip>' does not animate the position…`
+
+Message: `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.`, or another message that starts with `Motion marker on '<object>':`
+
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:908; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
+
+**Cause.** The clip doesn't fit the marker. The messages name the problem: <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:55-83 -->
+
+- `does not animate the position or rotation of the object itself`: the clip animates only children, the scale or other components. The marker uses only curves with an empty path on the Transform.
+- `humanoid clip '<clip>' cannot move a Rigidbody`: the clip is a humanoid clip.
+- `must last more than 0 and at most 600 s`: the clip is empty or longer than 600 s.
+- `<n> samples exceed 72000`: the clip and **Bake samples per second** give too many poses.
+
+**Fix.**
+
+1. In the **Map Validation** window, select **Select** next to the message.
+1. Open the clip in the **Animation** window and fix the problem that the message names. For a humanoid clip, use a generic clip; for too many poses, lower **Bake samples per second** in the Motion marker.
+
+See also: [Move objects along a clip](markers.md#motion)
+
+<a name="msg-motion-loop-seam"></a>
+#### `Clip '<clip>' on '<object>' ends at a different pose than it starts, so…`
+
+Message: `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.`
+
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:920-929 -->
+
+**Cause.** The pose at the end of the clip differs from its first pose by more than 1 cm or 0.5°. In the game, the cycle restarts from the first pose, so the object jumps there.
+
+**Fix.**
+
+1. Open the clip in the **Animation** window.
+1. Copy the first key of each curve to the end of the clip.
+
+See also: [Move objects along a clip](markers.md#motion)
+
 <a name="msg-road-unavailable-surface"></a>
 #### `'<object>' uses the surface '<surface>', which the game doesn't have…`
 
 Message: `'<object>' uses the surface '<surface>', which the game doesn't have, so its collider gets no surface in the game. Use '<replacement>' instead.`
 
-Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:264-270,722-727 -->
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:265-271,723-728 -->
 
 **Cause.** The Road marker uses `Road/default`, `Road/ice_snowy` or `Road/pavement`. The type menu still offers these surfaces, but the game has no surface template with these names, so the collider gets no road surface, with values or without, and behaves like a collider without a Road marker. In the TestMap sample, `Content/workshop_map_main/wall_coll` uses `Road/default`. <!-- src: game -->
 
@@ -222,7 +291,7 @@ See also: [Mark road surfaces](markers.md#road) · [Road surfaces and physics fi
 
 Message: `'<object>' is marked as Road but has no Collider on it or its children, so its surface type will never be used. Add a Mesh/Box/Sphere/Capsule Collider.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:274-276 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:275-277 -->
 
 **Cause.** A GameMarkerData set to a **Road** surface is on an object that has no collider, neither on the object itself nor on a child. A render mesh alone gives the car nothing to drive on.
 
@@ -241,7 +310,7 @@ See also: [Mark road surfaces](markers.md#road)
 
 Message: `The map has no SpawnPoint marker, so there is nowhere for a car to appear. Add an empty object with GameMarkerData set to SpawnPoint.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:289-291 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:290-292 -->
 
 **Cause.** No GameMarkerData component in the scene is set to **SpawnPoint**. Markers inside an object tagged `Garbage` don't count. When the scene has no GameMarkerData at all, the window also shows `The map has no GameMarkerData at all - at minimum it needs a spawn point.` and `'GameMarkerData': the map has 0, at least 1 is required.`
 
@@ -258,7 +327,7 @@ See also: [Add spawn points](markers.md#spawn)
 
 Message: `'<object>': render core material '<material>' (<variant>) was exported from material for revision <n>, but this SDK has revision <n> of the variant. The game uses the fallback material until you re-run Export from material on this entry.`
 
-Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:450-453 -->
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:451-454 -->
 
 **Cause.** A Material marker entry holds values exported for an older revision of its render core variant than the SDK in this project has. Until you export the entry again, the game uses a fallback material instead of the render core variant.
 
@@ -275,7 +344,7 @@ See also: [Replace materials with render core variants](markers.md#material)
 
 Message: `'<object>': render core material '<material>' (<variant>) has no diffuse texture and will render white. Press 'Export from material' or assign the texture.`
 
-Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:383-385 -->
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:384-386 -->
 
 **Cause.** A Material marker entry has no diffuse texture, so the game draws the surface white.
 
@@ -408,7 +477,7 @@ See also: [Run validation](validation.md#run)
 
 Message: `'<object>': Bounds Size is <size>. Set it to the size of the map in world units, or the minimap collapses to a point in game.`
 
-Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:916-918 -->
+Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1016-1018 -->
 
 **Cause.** The X or the Y value of **Bounds Size** on the Minimap component is zero. Without a size, the minimap collapses to a point in the game.
 
@@ -426,7 +495,7 @@ See also: [Create the Minimap and frame its area](minimap-and-images.md#frame-ar
 
 Message: `'<object>': no textures assigned. Add at least one entry with a Main Texture.`
 
-Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:924-925 -->
+Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1024-1025 -->
 
 **Cause.** The **Textures** list of the Minimap component is empty. Two related errors have the same fix: `'<object>': Textures element <i> has no Main Texture assigned.` and `'<object>': Textures element <i> is a <type>. Only Texture2D can be exported.`
 
@@ -444,7 +513,7 @@ See also: [Assign the minimap image](minimap-and-images.md#assign-minimap) · [C
 
 Message: `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.`
 
-Severity: Error (blocks the build) · Category: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:861-863 -->
+Severity: Error (blocks the build) · Category: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:961-963 -->
 
 **Cause.** A MeshCollider with **Convex** cleared is on a Rigidbody's object or inside it, and the Rigidbody has **Is Kinematic** cleared. The game's physics can't move a non-convex mesh collider.
 
@@ -489,6 +558,8 @@ The following table lists every error that stops a build during export, or an ex
 | `Rigidbody '<name>': MeshCollider has no mesh.` | An enabled MeshCollider of a dynamic object has no **Mesh**. | Assign a mesh to the MeshCollider, or remove the collider. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyExporter.cs:75 --> |
 | `Rigidbody '<name>': a dynamic MeshCollider must be Convex.` | A Rigidbody with **Is Kinematic** cleared has a MeshCollider with **Convex** cleared. | Select **Convex** on the MeshCollider. [Details](#msg-rigidbody-convex) |
 | `Put Rigidbody on the Animator root or above it; a baked animation cannot contain independent moving bodies.` | A Rigidbody is inside the hierarchy of an Animator that an Animation marker bakes. | Move the Rigidbody to the Animator's object or to one of its parents. [Details](#msg-rigidbody-in-animation) |
+| `Motion marker on '<name>': a moving Rigidbody cannot be inside another Rigidbody.` | A Rigidbody with a Motion marker is a child of an object with a Rigidbody. Validation reports it first. | Move the object out of the parent with the Rigidbody. [Details](#msg-motion-nested-body) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:603 --> |
+| `Motion marker on '<name>': clip '<clip>' does not animate the position or rotation of the object itself.`, or another message that starts with `Motion marker on '<name>':` | The clip of a Motion marker doesn't fit it. Validation reports it first. | Fix what the message names. [Details](#msg-motion-clip) |
 | `Animation marker '<name>' needs an Animator inside the exported map.` | The marker's Animator, from its **Animator** field or its own object, is tagged `Garbage`, is inside an object tagged `Garbage`, or isn't in the map scene. Validation doesn't check this. | Assign an Animator from the map scene, outside any `Garbage` subtree. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:31-33 --> |
 | `Animator '<name>' has multiple Animation markers.` | Two or more Animation markers use the same Animator. | Keep one Animation marker for each Animator. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:34-35 --> |
 | `Animation marker hierarchies must not overlap.` or `VAT '<name>': nested Animators must be exported as separate animation objects.` | The hierarchy of an animated Animator contains another Animator, with or without its own Animation marker. | Move the inner animated object out of the outer Animator's hierarchy, or remove the inner Animator. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:36-38,92-93 --> |
@@ -515,7 +586,7 @@ The following table lists every error that stops a build during export, or an ex
 | `Binary map requires both Meta and Binary Map staging data. Rebuild Map and Meta.`, or another message from packing, such as `Missing map texture: <path>` | When you export or publish a Binary map, packing finds the build cache incomplete. | Set **Rebuild targets** to `Everything`, select the **Build map** button, then export or publish again. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:59-61 --> |
 | Any other exception during a build | An internal error of the exporter. | Select the **Build map** button again. If the error repeats, open an issue in the [issue tracker](https://github.com/CarXTechnologies/dro-map-uploader/issues) with the full Console text. |
 
-Export also logs the following warnings in the Console. They don't stop the build, but the map in the game differs from the scene. A warning that repeats a validation error, such as `LODGroup has more than 8 LOD - Not supported`, doesn't appear, because the error stops the build before export. <!-- src: Assets/Editor/MapBuilder.cs:138; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:137-141 -->
+Export also logs the following warnings in the Console. They don't stop the build, but the map in the game differs from the scene. A warning that repeats a validation error, such as `LODGroup has more than 8 LOD - Not supported`, doesn't appear, because the error stops the build before export. <!-- src: Assets/Editor/MapBuilder.cs:138; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:138-142 -->
 
 | Message | Cause | Fix |
 | --- | --- | --- |
@@ -525,7 +596,7 @@ Export also logs the following warnings in the Console. They don't stop the buil
 | `[ObjExporter] Material '<material>' property '<property>' holds a <type>, only Texture2D can be exported. Skipped.` | A texture slot of a material holds a cubemap, a Render Texture or another texture that isn't a Texture2D. Export leaves the slot empty. | Assign an imported image (Texture2D) to the slot, or clear it. [Details](#materials-wrong) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:387 --> |
 | `Layered Lit '<material>': transparent blending mode <mode> is not supported by the mod material format, exported as Alpha.` | A transparent Layered Lit material uses the **Additive** or **Premultiply** **Blending Mode**; `<mode>` is `1` or `4`. The game blends it by alpha. | In the material's **Inspector**, set **Blending Mode** to **Alpha**, so that the editor shows the material as the game does. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/LayeredPbrWriter.cs:105-118 --> |
 | `Optimization skipped '<name>': mesh must be readable and use triangle topology. Original export is retained.` | With **Optimize build** on, the mesh of a static renderer or MeshCollider isn't readable or has a submesh that isn't made of triangles. The build turns on **Read/Write** for imported models itself, so this concerns a mesh saved as a Unity asset, or a mesh of quads, lines or points. The object keeps its own mesh and isn't cut into sectors. | Nothing is required. To have the object optimized, export the mesh with triangles from your 3D tool and import it as a model. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneExportOptimization.cs:297-305; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyExporter.cs:11-33 --> |
-| `Light '<name>' of type <type> is not supported - only Point and Spot lights are exported` | An enabled light isn't a Point or Spot light, for example the Directional light of the preview lighting. Validation reports the same light as a note or a warning. | Nothing for a Directional light: the game uses its own sun. Replace a light of another type with a Point or Spot light. See [Set up lighting](scene-setup.md#lighting). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:90-101 --> |
+| `Light '<name>' of type <type> is not supported - only Point and Spot lights are exported` | An enabled light isn't a Point or Spot light, for example the Directional light of the preview lighting. Validation reports the same light as a note or a warning. | Nothing for a Directional light: the game uses its own sun. Replace a light of another type with a Point or Spot light. See [Set up lighting](scene-setup.md#lighting). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:91-102 --> |
 | `Material '<material>': its render core values were exported from material for revision <n> of <variant>, the current revision is <n>. The game uses the fallback material until you re-run Export from material on its Material marker.` | A Material marker entry holds values exported for an older revision of its render core variant. Validation shows the same problem as a Markers warning. | In the Material marker, select **Export from material** for that entry, then build the map again. [Details](#msg-render-core-revision) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RenderCoreMaterialWriter.cs:33-38 --> |
 | `[ModExport] Previous export did not restore import settings of <n> textures and <n> models; they will be restored at the end of this export.` | The previous build ended before it restored the import settings it had changed, for example because Unity closed during the build. A build turns on **Read/Write** and turns off compression for the textures and models it exports, and restores them at the end. | Nothing: this build restores them. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:181-194 --> |
 
@@ -754,7 +825,7 @@ See also: [Remove the local copy after you publish](test-in-game.md#after-publis
 
 **Cause.** One of these:
 
-- The surface has a render mesh but no supported collider. Only a MeshCollider with a mesh, and enabled BoxCollider, SphereCollider and CapsuleCollider components that aren't triggers, are exported. A MeshCollider is exported even when it is disabled or a trigger. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:304-307,339 -->
+- The surface has a render mesh but no supported collider. Only a MeshCollider with a mesh, and enabled BoxCollider, SphereCollider and CapsuleCollider components that aren't triggers, are exported. A MeshCollider is exported even when it is disabled or a trigger. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:305-308,340 -->
 - The surface is a Unity Terrain. Terrain and TerrainCollider aren't exported, even when a Road marker on the terrain passes validation.
 - A MeshCollider has no mesh. Validation warns: `'<object>' has a MeshCollider with no mesh assigned, so it collides with nothing.`
 - The surface is inside an object tagged `Garbage`, which leaves it out of the export.

@@ -103,7 +103,7 @@ Give the image the same proportions as **Bounds Size** X : Y, because the game s
 
 ### What validation checks
 
-**Validate map** reports these errors for the minimap. The first two are in the Budget category, the rest in the Minimap category. <!-- src: Assets/Editor/Validation/SceneValidator.cs:901-950 -->
+**Validate map** reports these errors for the minimap. The first two are in the Budget category, the rest in the Minimap category. <!-- src: Assets/Editor/Validation/SceneValidator.cs:1001-1050 -->
 
 ```text
 'Minimap': the map has 0, at least 1 is required.
