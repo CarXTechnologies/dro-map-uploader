@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fcbec40bef0404b8fe17c79016a66fb, type: 3}
+  m_Name: PolygonConfig
+  m_EditorClassIdentifier: MapUploader.Runtime::MapMetaConfig
+  id: 62df83f5539433349a30c5a58b24d961
+  mapMetaConfigValue:
+    mapName: Polygon
+    mapVersion: 1.0
+    summary: 'The CarX test polygon: surfaces, ramps, bumps, walls, physics props
+      and a 3 km runway.'
+    mapDescription: 'The test polygon from the CarX developer builds.
+
+
+      - Surface
+      pads: asphalt, wet snowy asphalt, grass, sand, dirt, gravel, brick, metal and
+      wood.
+
+      - Walls of brick, metal, plastic, wood and snow.
+
+      - Ramps,
+      trampolines, a bridge, platforms, cylinders and a field of bumps.
+
+      -
+      Physics props: a plastic cube tower, movable cubes and columns.
+
+      - A
+      3 km straight runway for top speed runs.
+
+
+      Spawn points: Start, Surfaces
+      and Runway.'
+    icon: {fileID: 2800000, guid: 686c5f3d8044f1e43b9cebf848aaada1, type: 3}
+    largeIcon: {fileID: 2800000, guid: 6f3eb594c314750458341763aca9edba, type: 3}
+    authors:
+    - CarX Technologies
+    url: 
+  optimization:
+    enabled: 1
+    sectorColliders: 1
+    sectorRenderMeshes: 1
+    mergeCompatibleMeshes: 1
+    sectorSize: 64
+    maxTriangles: 8192
+    colliderSectorSize: 128
+    colliderMaxTriangles: 32768
+    minSectorTriangles: 128
+    simplifyColliders: 0
+    colliderTriangleRatio: 0.5
+    colliderErrorMeters: 0.01
+    generateSectorLods: 1
+    lodLevels: 2
+    lodTriangleRatio: 0.5
+    lodErrorMeters: 0.05
