@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Modio.API;
 using Modio.API.SchemaDefinitions;
@@ -7,12 +8,15 @@ using Modio.Extensions;
 namespace Modio.Mods
 {
     public class GameData
-    {   
-
+    {
         public GameTagCategory[] Categories;
+        public GameTagCategory[] CollectionCategories;
         public string CurrencyName;
         public GameCommunityOptions CommunityOptions;
+        public GameDependencyOptions DependencyOption;
         public GameMonetizationOptions MonetizationOptions;
+        public ModioAPI.Platform[] Platforms;
+        public ModioFeaturedContent[] FeaturedContent;
 
         bool _hasFetchedWeb;
 
@@ -70,11 +74,22 @@ namespace Modio.Mods
             gameData.CurrencyName = gameObject.Value.TokenName;
             gameData.CommunityOptions = (GameCommunityOptions)gameObject.Value.CommunityOptions;
             gameData.MonetizationOptions = (GameMonetizationOptions)gameObject.Value.MonetizationOptions;
+            gameData.DependencyOption = (GameDependencyOptions)gameObject.Value.DependencyOption;
+
+            gameData.Platforms = gameObject.Value.Platforms
+                                           .Select(platform => ModioAPI.PlatformFromHeader(platform.Platform))
+                                           .ToArray();
+
+            if (gameData.DependencyOption > 0)
+                gameData.CommunityOptions |= GameCommunityOptions.AllowDependencies;
+            
+            
+            gameData.FeaturedContent = gameObject.Value.Placements?.Select(placement => new ModioFeaturedContent(placement)).OrderBy(p=> p.DisplayPosition).ToArray() ?? Array.Empty<ModioFeaturedContent>();
             
             gameData._hasFetchedWeb = true;
 
             SetGameData(gameData).ForgetTaskSafely();
-            
+
             return (Error.None, gameData);
         }
 
@@ -118,20 +133,20 @@ namespace Modio.Mods
         /// <remarks> This will write the cached game data to disk, and if a write is already in progress, it will wait for it to finish before writing again if necessary.</remarks>
         internal static async Task<Error> StoreGameDataToDisk() => await SetGameData(_cachedGameData);
 
-        public static async Task<Error> SetGameTags(GameTagCategory[] tags)
+        public static async Task<Error> SetGameTags(GameTagCategory[] tags, bool collectionTags)
         {
             (Error error, GameData gameData) = await GetGameDataFromDisk();
 
             if (error)
-            {
-                if (_cachedGameData != null)
-                    _cachedGameData.Categories = tags;
-
                 return error;
-            }
+
+            if(collectionTags)
+                gameData.CollectionCategories = tags;
+            else
+                gameData.Categories = tags;
             
-            gameData.Categories = tags;
             return await SetGameData(gameData);
         }
+
     }
 }

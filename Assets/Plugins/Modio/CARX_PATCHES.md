@@ -3,6 +3,9 @@
 `Assets/Plugins/Modio` is a third-party SDK checked into this repository. Everything in it is upstream code except
 the changes listed here.
 
+**Upstream version:** [v2026.12](https://github.com/modio/modio-unity/releases/tag/v2026.12), taken from its
+`modio-core.unitypackage`. None of the patches below is fixed upstream in that version.
+
 **Every change is marked in the source with a `CARX PATCH` comment**, so the full set can be found with:
 
 ```bash
@@ -13,6 +16,15 @@ grep -rn "CARX PATCH" Assets/Plugins/Modio
 
 Replacing the folder with a newer release **silently drops these changes**. After any update, re-run the grep above:
 if it returns nothing, re-apply the list below, then delete any entry that upstream has since fixed.
+
+- Merge the changed files three ways (`git merge-file`: patched file, the same file from the old upstream release, the
+  same file from the new one) rather than copying the patched files over the new ones: upstream edits them too.
+- Keep the guid of every `.meta` that already exists. Upstream sometimes regenerates them; v2026.12 did so for 10 files
+  (the `Additional Packages` folders, the bundled `.unitypackage` files and `EmbeddableModHubConfigurationObject.cs`),
+  and this copy keeps the old ones.
+- Leave out the `.meta` files of folders that the release doesn't contain, such as `Modio/Platforms/GOG.meta`.
+- The documentation cites lines of the SDK in `src` comments. `docs/_tools/check_docs.py` reports only some of the
+  references that moved, so compare every `src: Assets/Plugins/Modio/...` line by hand.
 
 The SDK compiles against patch 2 behind a scripting define: if it is not re-applied, the project stops compiling until
 that define is removed, see [Used by](#used-by) in section 2.
@@ -112,7 +124,10 @@ Every occurrence, marked `CARX PATCH`:
   the new static method `ReportUploadProgress` after it.
 
 Limits: only `ModioAPIUnityClient` reports request progress; with `ModioAPIHttpClient` the stage goes from
-`Uploading` 0 straight to `Processing`. `RetryAddMultipartModfile`, unused upstream, maps its parts but reports no
+`Uploading` 0 straight to `Processing`. Since v2026.12 an expired email session is refreshed inside the request that
+was refused, so the refresh request falls between `BeginRequest` and `EndRequest` and can move the progress to the end
+of the current part (or to `Processing` for a single request) while the zip bytes are sent again. Only the displayed
+progress is affected. `RetryAddMultipartModfile`, unused upstream, maps its parts but reports no
 `Processing`.
 
 ### Used by

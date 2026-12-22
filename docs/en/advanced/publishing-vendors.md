@@ -299,7 +299,7 @@ The two vendors disagree in the places listed in the following table. The shared
 | Status in the publications list | `Public`, `Friends only`, `Private`, `Banned` or `Awaiting agreement`. | Only `File uploaded` or `No file uploaded`. See [mod.io doesn't report a mod's status](#modio-status). |
 | Local install | Yes: `<game install folder>/<Local Mods Folder>/<item id>`, which adds the **Local install** option under **Build destination**. | No. |
 | Tags | Always sends `map_2.0`, and lists items tagged `map_2.0` or `Map`. | Only with **Apply Content Tags** selected; the tags must be registered on mod.io first. |
-| Deleting an entry | `SteamUGC.DeleteFileAsync`. Only the item's owner can delete it. | `DELETE /games/{game-id}/mods/{mod-id}`, through the plugin's `ArchiveMod`. MapBuilder's confirmation calls the delete permanent; the plugin's own documentation says that the call archives the mod and that only the mod.io website deletes a mod permanently. Either way, the mod drops out of the list. <!-- src: Assets/Plugins/Modio/Modio/Mods/Builder/ModBuilder.cs:757-761 --> |
+| Deleting an entry | `SteamUGC.DeleteFileAsync`. Only the item's owner can delete it. | `DELETE /games/{game-id}/mods/{mod-id}`, through the plugin's `ArchiveMod`. MapBuilder's confirmation calls the delete permanent; the plugin's own documentation says that the call archives the mod and that only the mod.io website deletes a mod permanently. Either way, the mod drops out of the list. <!-- src: Assets/Plugins/Modio/Modio/Mods/Builder/ModBuilder.cs:1032-1036 --> |
 | Where the entry id is | In the item URL, after `?id=`. | On the mod's own page on mod.io. The `Item id` prompt of **Delete publication** says where. |
 
 <a name="modio-status"></a>
@@ -311,11 +311,11 @@ So the publications list shows only what can be established honestly: whether a 
 
 ### `INVALID_JSON` usually means something else
 
-`ModioAPIUnityClient` turns any response that it can't parse into `ErrorCode.INVALID_JSON`. The message that comes with it, `You have used the input_json parameter with semantically incorrect JSON.`, describes a request problem that is almost never the cause. In MapBuilder, it typically shows in the Console as `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
+`ModioAPIUnityClient` turns any response that it can't parse into `ErrorCode.INVALID_JSON`. The message that comes with it, `You have used the input_json parameter with semantically incorrect JSON.`, describes a request problem that is almost never the cause. In MapBuilder, it typically shows in the Console as `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:519 -->
 
 Before you look for a cause, read the lines that the Console or the Editor log shows right before it:
 
-- `HTTP Code: [502] Unexpected error from server instead of JSON: <html>…` means that the server answered with an error page, and nothing in the request is wrong. If every call about your account fails this way at once, suspect the session: a token issued by another endpoint, such as the deprecated `api.mod.io`, signs in but fails on the calls that matter. Sign out and sign in again. <!-- src: Assets/Plugins/Modio/Unity/ModioApiUnityClient.cs:469 -->
+- `HTTP Code: [502] Unexpected error from server instead of JSON: <html>…` means that the server answered with an error page, and nothing in the request is wrong. If every call about your account fails this way at once, suspect the session: a token issued by another endpoint, such as the deprecated `api.mod.io`, signs in but fails on the calls that matter. Sign out and sign in again. <!-- src: Assets/Plugins/Modio/Unity/ModioApiUnityClient.cs:524 -->
 - If nothing is logged right before it, the response failed to deserialize. The plugin logs that exception only at the `Verbose` level, so set **Log Level** on `ModIoConfig` to `Verbose` and repeat the action. One known case is described in the next section.
 
 ### A mod.io mod without a file breaks the whole list
@@ -333,7 +333,7 @@ A mod without a file can still come from elsewhere, for example from the mod.io 
 
 `User.GetUserCreations` reads through `ModCache`, and nothing clears that cache when a mod is created. An empty result fetched before your first mod existed would be replayed for the rest of the editor session.
 
-So `ModIoPublisher` calls `User.SyncUserCreations()`, which goes to the API, refreshes `User.ModRepository`, and reads the list from there. The request is limited to the configured game and leaves out deleted mods. `User.Sync()` would also clear the cache, but it also fetches collections, the wallet and entitlements, which this tool doesn't use and which log errors whenever their endpoints fail. <!-- src: Assets/Plugins/Modio/Modio/Users/User.cs:662-668 -->
+So `ModIoPublisher` calls `User.SyncUserCreations()`, which goes to the API, refreshes `User.ModRepository`, and reads the list from there. The request is limited to the configured game and leaves out deleted mods. `User.Sync()` would also clear the cache, but it also fetches collections, the wallet and entitlements, which this tool doesn't use and which log errors whenever their endpoints fail. <!-- src: Assets/Plugins/Modio/Modio/Users/User.cs:766-772 -->
 
 ## Next steps
 

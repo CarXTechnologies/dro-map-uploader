@@ -31,6 +31,8 @@ namespace Modio.FileIO
         protected string Root;
         protected string UserRoot;
 
+        const int SHUTDOWN_WAIT_TIMEOUT_SECONDS = 30;
+
         protected int OngoingTaskCount;
         protected CancellationTokenSource ShutdownTokenSource;
         protected CancellationToken ShutdownToken;
@@ -88,8 +90,19 @@ namespace Modio.FileIO
             IsShuttingDown = true;
             ShutdownTokenSource?.Cancel();
 
-            while (OngoingTaskCount > 0) 
+            while (OngoingTaskCount > 0)
+            {
+                if (shutdownTimer.Elapsed.TotalSeconds > SHUTDOWN_WAIT_TIMEOUT_SECONDS)
+                {
+                    ModioLog.Error?.Log(
+                        $"{typeof(BaseDataStorage)} timed out after {SHUTDOWN_WAIT_TIMEOUT_SECONDS}s waiting for "
+                        + $"{OngoingTaskCount} ongoing task(s); continuing shutdown"
+                    );
+                    break;
+                }
+
                 await Task.Yield();
+            }
 
             if (_deleteDataOnShutdown)
             {
@@ -125,6 +138,9 @@ namespace Modio.FileIO
 
         protected virtual async Task<(Error error, T result)> ReadData<T>(string filePath)
         {
+            if (!Initialized)
+                return (new Error(ErrorCode.NOT_INITIALIZED), default(T));
+            
             (Error error, string json) = await ReadTextFile(filePath);
 
             if (error)
@@ -153,6 +169,9 @@ namespace Modio.FileIO
 
         protected virtual async Task<Error> WriteData<T>(T data, string filePath)
         {
+            if (!Initialized)
+                return new Error(ErrorCode.NOT_INITIALIZED);
+            
             if (data == null) return new Error(ErrorCode.BAD_PARAMETER);
 
             string json = JsonConvert.SerializeObject(data, Formatting.Indented);
@@ -166,8 +185,11 @@ namespace Modio.FileIO
         }
 
 
-        async Task<Error> DeleteData(string filePath)
+        protected async Task<Error> DeleteData(string filePath)
         {
+            if (!Initialized)
+                return new Error(ErrorCode.NOT_INITIALIZED);
+            
             if (ActiveFileHandlesDictionary.TryGetValue(filePath, out TaskCompletionSource<Error> task))
                 await task.Task;
             
@@ -218,6 +240,9 @@ namespace Modio.FileIO
 
         public virtual async Task<(Error error, UserSaveObject[] results)> ReadAllSavedUserData()
         {
+            if (!Initialized)
+                return (new Error(ErrorCode.NOT_INITIALIZED), Array.Empty<UserSaveObject>());
+            
             Error error = Error.None;
             var output = new List<UserSaveObject>();
 
@@ -420,12 +445,12 @@ namespace Modio.FileIO
 
                 foreach (string path in allFiles)
                 {
-                    if (!path.Contains("_modfile")) continue;
+                    if (!path.EndsWith("_modfile.zip")) continue;
 
                     string fileName = Path.GetFileName(path);
                     string[] nameComponents = fileName.Split('_');
 
-                    if (nameComponents.Length == 2 &&
+                    if (nameComponents.Length == 3 && // "{modId}_{modfileId}_modfile.zip"
                         long.TryParse(nameComponents[0], out long modId) &&
                         long.TryParse(nameComponents[1], out long modfileId))
                         validPaths.Add((modId, modfileId));
@@ -524,13 +549,11 @@ namespace Modio.FileIO
             catch (TaskCanceledException)
             {
                 error = LogTaskCancelAndCleanup();
-
                 return error;
             }
             catch (OperationCanceledException)
             {
                 error = LogTaskCancelAndCleanup();
-
                 return error;
             }
             catch ( AggregateException aggregateException)
@@ -628,10 +651,14 @@ namespace Modio.FileIO
 
             var writtenEntries = new Dictionary<string, ZipEntry>();
 
+            long declaredLimit = GetDeclaredExtractionLimit(mod);
+            long freeSpace = GetAvailableFreeSpace();
+            zipStream.MaxDecompressedBytes = freeSpace > 0 ? Math.Min(declaredLimit, freeSpace) : declaredLimit;
+
             // Run the extraction on a background thread
             // Note this isn't just an optimisation; this extract can lock the thread
             // which will freeze unityWebRequest downloads if on the main thread
-            Error error = await Task.Run(async () =>
+            Error error = await CatchDecompressedSizeLimit(mod, declaredLimit, () => Task.Run(async () =>
             {
                 while (zipStream.GetNextEntryWithBackTrack() is { } entry)
                 {
@@ -642,15 +669,27 @@ namespace Modio.FileIO
 
                     if (string.IsNullOrEmpty(entry.Name))
                         continue;
-                    long crc;
+
+                    string entryFilePath = $@"{temporaryDirectoryPath}{entry.Name}";
+                    long crc = 0;
                     Error extractFileError;
-                    (extractFileError, crc) = await ExtractFileFromZipStream(
-                        zipStream,
-                        entry,
-                        $@"{temporaryDirectoryPath}{entry.Name}",
-                        tracker,
-                        token
-                    );
+
+                    // Validate here rather than only in ExtractFileFromZipStream, so platform overrides of that
+                    // method can't skip the check.
+                    if (ZipEntryPathValidator.IsSafeEntryName(entry.Name)
+                        && ZipEntryPathValidator.IsPathInsideDirectory(temporaryDirectoryPath, entryFilePath))
+                        (extractFileError, crc) = await ExtractFileFromZipStream(
+                            zipStream,
+                            entry,
+                            entryFilePath,
+                            tracker,
+                            token
+                        );
+                    else
+                    {
+                        ModioLog.Error?.Log($"Invalid file path detected in zip entry: {entry.Name}");
+                        extractFileError = new Error(ErrorCode.BAD_PARAMETER);
+                    }
 
                     if (extractFileError)
                     {
@@ -671,13 +710,13 @@ namespace Modio.FileIO
                 }
 
                 return Error.None;
-            });
+            }));
 
             if (error)
                 return error;
 
             await zipStream.ReadUntilEndAsync(token);
-            string rawMd5Hash = await md5Stream.GetMD5HashAsync();
+            string rawMd5Hash = await md5Stream.GetMD5HashAsync(token);
             string actualMd5Hash = rawMd5Hash.Replace("-", "").ToLowerInvariant();
 
             if (actualMd5Hash != md5Hash && !string.IsNullOrEmpty(md5Hash))
@@ -692,6 +731,49 @@ namespace Modio.FileIO
                 error = await ValidateZipEntries(zipStream, writtenEntries.Values.ToList(), temporaryDirectoryPath);
 
             return error;
+        }
+
+        /// <summary>
+        /// The most bytes a modfile may extract to, before free space is considered. Mods are extracted while they
+        /// download, so the archive's central directory isn't available yet; the size the mod.io API declares for
+        /// the modfile is used instead, with some slack. Returns <see cref="long.MaxValue"/> when no size is declared.
+        /// </summary>
+        protected virtual long GetDeclaredExtractionLimit(Mod mod) => GetDeclaredExtractionLimit(mod.File?.FileSize ?? 0);
+
+        internal static long GetDeclaredExtractionLimit(long declared)
+        {
+            const long MIN_SLACK_BYTES = 1024 * 1024;
+
+            if (declared <= 0)
+                return long.MaxValue;
+
+            long slack = Math.Max(declared / 100, MIN_SLACK_BYTES);
+
+            return declared > long.MaxValue - slack ? long.MaxValue : declared + slack;
+        }
+
+        /// <summary>
+        /// Turns a <see cref="DecompressedSizeLimitException"/> from <paramref name="extract"/> into an
+        /// <see cref="Error"/>: out of space when free space was the tighter limit, otherwise a corrupt archive.
+        /// </summary>
+        static async Task<Error> CatchDecompressedSizeLimit(Mod mod, long declaredLimit, Func<Task<Error>> extract)
+        {
+            try
+            {
+                return await extract();
+            }
+            catch (DecompressedSizeLimitException exception)
+            {
+                bool outOfSpace = !exception.IsEntryLimit && exception.Limit < declaredLimit;
+
+                string reason = outOfSpace ? "not enough free space to extract"
+                    : exception.IsEntryLimit ? "an entry is larger than its local header size"
+                    : "archive is larger than its declared size";
+
+                ModioLog.Error?.Log($"Error installing mod {mod.Id}: {reason} (limit {exception.Limit} bytes)");
+
+                return new Error(outOfSpace ? ErrorCode.INSUFFICIENT_SPACE : ErrorCode.CRCDOES_NOT_MATCH);
+            }
         }
 
         /// <summary>
@@ -780,7 +862,7 @@ namespace Modio.FileIO
             CancellationToken token
         )
         {
-            if(entry.Name.Contains("../") || entry.Name.Contains("..\\"))
+            if (!ZipEntryPathValidator.IsSafeEntryName(entry.Name))
             {
                 ModioLog.Error?.Log($"Invalid file path detected in zip entry: {entry.Name}");
                 return (new Error(ErrorCode.BAD_PARAMETER),0);
@@ -805,6 +887,7 @@ namespace Modio.FileIO
             await using (crcStream)
                 while (true)
                 {
+                    token.ThrowIfCancellationRequested();
                     int readSize = await zipStream.ReadAsync(buffer, 0, buffer.Length, token);
                     progressTracker?.Update();
 
@@ -994,6 +1077,7 @@ namespace Modio.FileIO
 
             while (stream.GetNextEntry() is { } entry)
                 if (entry.Size == -1)
+                    // Extraction caps the bytes actually written, so an unknown size can't overrun the disk
                     ModioLog.Verbose?.Log($"Size unknown for file in zip: [{entry.Name}]");
                 else
                     uncompressedSize += entry.Size;
@@ -1124,7 +1208,7 @@ namespace Modio.FileIO
 
 #region File Read/Write
 
-        protected virtual async Task<Error> WriteFile(string path, byte[] data, int bytesToWrite)
+        public virtual async Task<Error> WriteFile(string path, byte[] data, int bytesToWrite)
         {
             if (IsShuttingDown)
                 return new Error(ErrorCode.SHUTTING_DOWN);
@@ -1145,25 +1229,29 @@ namespace Modio.FileIO
             
             ActiveFileHandlesDictionary[path] = handleTcs;
 
-            Error error = CreateDirectory(path);
-            if (error) return error;
+            Error error = Error.None;
 
+            // Every exit must release the handle and decrement OngoingTaskCount, or Shutdown waits forever
+            // and later reads/writes of this path block on the abandoned handle
             try
             {
+                error = CreateDirectory(path);
+                if (error) return error;
+
                 await using FileStream fileStream = File.Open(path, FileMode.Create);
                 fileStream.Position = 0;
                 await fileStream.WriteAsync(data, 0, bytesToWrite, CancellationToken.None);
-
-                error = Error.None;
             }
             catch (Exception exception)
             {
                 error = new ErrorException(exception);
             }
-
-            ActiveFileHandlesDictionary.Remove(path);
-            handleTcs.SetResult(error);
-            OngoingTaskCount--;
+            finally
+            {
+                ActiveFileHandlesDictionary.Remove(path);
+                handleTcs.TrySetResult(error);
+                OngoingTaskCount--;
+            }
 
             return error;
         }
@@ -1203,10 +1291,12 @@ namespace Modio.FileIO
             {
                 error = new ErrorException(exception);
             }
-
-            ActiveFileHandlesDictionary.Remove(path);
-            handleTcs.SetResult(error);
-            OngoingTaskCount--;
+            finally
+            {
+                ActiveFileHandlesDictionary.Remove(path);
+                handleTcs.TrySetResult(error);
+                OngoingTaskCount--;
+            }
 
             return (error, output);
         }

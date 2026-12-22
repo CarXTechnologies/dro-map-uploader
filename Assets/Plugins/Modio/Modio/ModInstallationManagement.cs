@@ -33,6 +33,8 @@ namespace Modio
 
         internal static ModIndex _index;
 
+        const int SHUTDOWN_WAIT_TIMEOUT_SECONDS = 30;
+
         static Job _currentOperation;
         static bool _isRunning;
 
@@ -105,7 +107,7 @@ namespace Modio
 
                 if (mod.File?.State is ModFileState.FileOperationFailed or ModFileState.Queued or ModFileState.None)
                     continue;
-                
+
                 _unverifiedMods.Add(mod);
             }
 
@@ -114,7 +116,9 @@ namespace Modio
             var settings = ModioServices.Resolve<ModioSettings>();
             
             // We want to check this if the settings are present, but if not ignore
-            if (!settings.TryGetPlatformSettings(out ModInstallationManagementSettings managementSettings))
+            if (!settings.TryGetPlatformSettings(out ModInstallationManagementSettings managementSettings)
+                // Mild hack for editor tooling
+                && !ModioServices.TryResolve(out managementSettings))
                 Activate();
             else if (managementSettings.AutoActivate)
                 Activate();
@@ -133,7 +137,21 @@ namespace Modio
             _operationQueue.Clear();
             _currentOperation?.Cancel();
 
-            while (_currentOperation != null) await Task.Yield();
+            var shutdownTimer = System.Diagnostics.Stopwatch.StartNew();
+
+            while (_currentOperation is { } operation)
+            {
+                if (shutdownTimer.Elapsed.TotalSeconds > SHUTDOWN_WAIT_TIMEOUT_SECONDS)
+                {
+                    ModioLog.Error?.Log(
+                        $"{nameof(ModInstallationManagement)} timed out after {SHUTDOWN_WAIT_TIMEOUT_SECONDS}s waiting for "
+                        + $"the {operation.Type} operation on mod {operation.Mod?.Id} to cancel; continuing shutdown"
+                    );
+                    break;
+                }
+
+                await Task.Yield();
+            }
 
             _index?.Shutdown();
             _index = null;
@@ -277,7 +295,19 @@ namespace Modio
 
                             ModioLog.Verbose?.Log($"Executing MIM operation: {_currentOperation}");
                             
-                            Error error = await _currentOperation.Run();
+                            Error error;
+
+                            // A throwing job (or a throwing Mod change listener invoked by one) must not kill this
+                            // async void loop, otherwise the remaining queue is stranded until the next WakeUp
+                            try
+                            {
+                                error = await _currentOperation.Run();
+                            }
+                            catch (Exception exception)
+                            {
+                                error = new ErrorException(exception);
+                                MarkJobFailedAfterException(_currentOperation, error);
+                            }
 
                             if (error)
                                 if (error.IsSilent)
@@ -314,26 +344,65 @@ namespace Modio
             }
         }
 
+        /// <summary>
+        /// Marks a job's mod as failed after its job threw, so <see cref="EnqueueJobs"/> treats it like any other
+        /// failed file operation rather than retrying it in a hot loop.
+        /// </summary>
+        static void MarkJobFailedAfterException(Job job, Error error)
+        {
+            Mod mod = job?.Mod;
+            if (mod?.File == null) return;
+
+            mod.File.State = ModFileState.FileOperationFailed;
+            mod.File.FileStateErrorCause = error;
+
+            try
+            {
+                mod.InvokeModUpdated(ModChangeType.FileState);
+            }
+            catch (Exception exception)
+            {
+                ModioLog.Error?.Log($"Exception notifying listeners of failed {job.Type} job for mod {mod}: {exception}");
+            }
+        }
+
         static Task EnqueueJobs()
         {
             _operationQueue.Clear();
 
-            // If we have an unauthenticated user, only validate the existing state
-            // Don't attempt to modify it
+            // If we have an unauthenticated user, we don't know their subscriptions yet, so we must not modify
+            // subscriber lists or act on subscriptions. Temp mods don't depend on a user, so we still process them
             if (!User.Current.IsAuthenticated)
             {
-                ModioLog.Message?.Log("MIM is only validating existing mods, as we don't have subscriptions");
+                ModioLog.Message?.Log("MIM unauthenticated: processing temp mods only, leaving subscriptions untouched");
                 if(!_isDeactivated)
                     foreach (KeyValuePair<long, ModIndex.IndexEntry> entry in _index.Index)
                     {
-                        Mod mod = GetModRespectingIndexCache(entry.Key);
-                        if (_unverifiedMods.Contains(mod) && mod.File != null)
+                        var modId = new ModioId(entry.Key);
+                        Mod mod = GetModRespectingIndexCache(modId);
+
+                        if (mod.File == null) continue;
+
+                        //don't retry a failed file operation without external input
+                        if (mod.File.State == ModFileState.FileOperationFailed) continue;
+
+                        bool tempModIsValid = entry.Value.ExpiresAfter > DateTime.Today.ToUniversalTime() ||
+                                              _currentSessionMods.Contains(modId);
+
+                        // The persisted subscriber list protects any mod a local user is subscribed to
+                        bool hasSubscribers = entry.Value.Subscribers.Count > 0;
+
+                        if ((!tempModIsValid && !hasSubscribers) || _modsToUninstall.Contains(mod))
+                            _operationQueue.Enqueue(new UninstallJob(mod));
+                        else if (tempModIsValid)
+                            EnqueueJobsIfNeeded(entry.Value, mod);
+                        else if (_unverifiedMods.Contains(mod))
                             _operationQueue.Enqueue(new ValidateJob(mod));
                     }
 
                 if(!_hasScannedMissingMods)
                     _operationQueue.Enqueue(new ScanMissingInstallsJob());
-                
+
                 return Task.CompletedTask;
             }
             
@@ -522,7 +591,7 @@ namespace Modio
 
             List<long> longIds = tempMods.Select(modId => (long)modId).ToList();
 
-            (Error error, ICollection<Mod> mods) = await Mod.GetMods(longIds);
+            (Error error, IReadOnlyList<Mod> mods) = await Mod.GetMods(longIds);
 
             if (error) return error;
             
@@ -719,7 +788,7 @@ namespace Modio
 
 #region Jobs
 
-        abstract class Job
+        public abstract class Job
         {
             readonly CancellationTokenSource _cancellationTokenSource;
             public Func<Task<Error>> Operation;
@@ -729,7 +798,7 @@ namespace Modio
             protected OperationPhase Phase;
             public virtual bool IsVisible => true;
 
-            protected Job(Mod mod, OperationType type)
+            public Job(Mod mod, OperationType type)
             {
                 Type = type;
                 Mod = mod;
@@ -866,6 +935,7 @@ namespace Modio
                 _index.GetEntry(Mod).FileState = ModFileState.Downloaded;
                 _index.GetEntry(Mod).DownloadedModfileId = modfileId;
                 await SaveIndex();
+                Mod.File.FileStateProgress = 0f;
 
                 PostEvent(OperationPhase.Completed, ModFileState.Downloaded);
 
@@ -998,8 +1068,10 @@ namespace Modio
                 _index.GetEntry(Mod).FileState = ModFileState.Installed;
                 _index.GetEntry(Mod).InstalledModfileId = Mod.File.Id;
                 await SaveIndex();
+                Mod.File.FileStateProgress = 0f;
 
                 PostEvent(OperationPhase.Completed, ModFileState.Installed);
+
                 return Error.None;
             }
 
@@ -1026,7 +1098,7 @@ namespace Modio
             }
         }
 
-        class DownloadAndExtractJob : Job
+        public class DownloadAndExtractJob : Job
         {
             bool IsUpdateJob => Type == OperationType.Update;
 
@@ -1157,8 +1229,10 @@ namespace Modio
                 _index.GetEntry(Mod).FileState = ModFileState.Installed;
                 _index.GetEntry(Mod).InstalledModfileId = Mod.File.Id;
                 await SaveIndex();
-
+                Mod.File.FileStateProgress = 0f;
+                
                 PostEvent(OperationPhase.Completed, ModFileState.Installed);
+                
                 return Error.None;
             }
 
@@ -1197,6 +1271,7 @@ namespace Modio
 
                 _index.RemoveEntry(Mod);
                 await SaveIndex();
+                Mod.File.FileStateProgress = 0f;
                 PostEvent(OperationPhase.Completed, ModFileState.None);
                 _unverifiedMods.Remove(Mod);
 
@@ -1447,8 +1522,11 @@ namespace Modio
             );
         }
 
-        internal static string GetDebugString()
+        public static string GetDebugString()
         {
+            if (_currentOperation == null)
+                return "Current operation: None";
+            
             string debugString = $"Current operation: {_currentOperation}";
             foreach (Job job in _operationQueue)
             {

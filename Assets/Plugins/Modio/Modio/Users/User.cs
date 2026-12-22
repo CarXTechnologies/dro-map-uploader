@@ -12,7 +12,7 @@ using Modio.Extensions;
 using Modio.FileIO;
 using Modio.Mods;
 using Modio.Monetization;
-using Plugins.Modio.Modio.Ratings;
+using Modio.Ratings;
 
 namespace Modio.Users
 {
@@ -56,16 +56,18 @@ namespace Modio.Users
         public ModRepository ModRepository { get; private set; }
         public ModCollectionRepository ModCollectionRepository { get; private set; }
         public ModioAPI.Portal AuthenticatedPortal { get; private set; }
+        public Task DelayedSyncTasks { get; private set; } = Task.CompletedTask;
 
         readonly Authentication _authentication;
         bool _needsSavingToDisk;
+        List<UserProfile> _muted = new List<UserProfile>();
         List<UserProfile> _followed = new List<UserProfile>();
-        Dictionary<ModioId, ModioRating> _modRatings = new Dictionary<ModioId, ModioRating>();
-        Dictionary<ModioId, ModioRating> _collectionRatings = new Dictionary<ModioId, ModioRating>();
+        readonly Dictionary<ModioId, (ModioRating rating, long timestamp)> _collectionRatings = new Dictionary<ModioId, (ModioRating rating, long timestamp)>();
         
         List<CachedEntitlement> _cachedEntitlements;
         
         TaskCompletionSource<Error> _writeTcs;
+        TaskCompletionSource<Error> _syncEntitlementsTcs;
 
         public static async Task InitializeNewUser()
         {
@@ -78,7 +80,8 @@ namespace Modio.Users
             Current.IsUpdating = true;
 
             Current.LocalUserId = await ModioServices.Resolve<IGetActiveUserIdentifier>().GetActiveUserIdentifier();
-
+            
+            
             if (string.IsNullOrEmpty(Current.LocalUserId))
             {
                 Current.IsUpdating = false;
@@ -87,9 +90,15 @@ namespace Modio.Users
             
             (Error error, UserSaveObject userObject) = await ModioClient.DataStorage.ReadUserData(Current.LocalUserId);
 
+
             if (!error)
             {
                 Current.ApplyDetailsFromSaveObject(userObject);
+
+                if (ModioServices.TryResolve(out IModioAuthService authService) &&
+                    authService is IRequireReAuthOnReOpen)
+                        await authService.Authenticate(false);
+
                 Current.IsAuthenticated = true;
                 Current.HasAcceptedTermsOfUse = true;
                 InternalOnUserChanged?.Invoke();
@@ -166,24 +175,27 @@ namespace Modio.Users
                     ModCollection mod = ModCollection.Get(collection);
                     mod.UpdateLocalFollowStatus(true);
                 }
-            
+
+            if (userObject.MutedUsers != null)
+                foreach (long mutedUser in userObject.MutedUsers)
+                {
+                    var mutedUserProfile = new UserProfile { UserId = mutedUser, };
+                    _muted.Add(mutedUserProfile);
+                }
+
             //For now just store the OAuthToken, we'll clarify if we're actually authenticated in Sync()
             _authentication.OAuthToken = userObject.AuthToken;
+            _authentication.RefreshToken = userObject.RefreshToken;
 
             OnUserChanged?.Invoke(this);
         }
 
-        internal void OnAcceptedTermsOfUse()
-        {
-            HasAcceptedTermsOfUse = true;
-        }
+        public Task ApplyAuthenticationAsync(string oAuthToken, bool sync)
+            => ApplyAuthenticationAsync(oAuthToken, null, sync);
 
-        public void OnAuthenticated(string oAuthToken, long dateExpires, bool sync = true)
-        {
-            ApplyAuthenticationAsync(oAuthToken, sync).ForgetTaskSafely();
-        }
-
-        public async Task ApplyAuthenticationAsync(string oAuthToken, bool sync)
+        /// <param name="refreshToken">Only provided by auth flows that support refreshing, ie; email. Any other
+        /// flow clears it, as a stored refresh token belongs to the session being replaced.</param>
+        internal async Task ApplyAuthenticationAsync(string oAuthToken, string refreshToken, bool sync)
         {
             IsUpdating = true;
             // At this point a local account had definitely been chosen, so we're best off rechecking if a user file
@@ -199,10 +211,11 @@ namespace Modio.Users
             }
             
             _authentication.OAuthToken = oAuthToken;
+            _authentication.RefreshToken = refreshToken;
             HasAcceptedTermsOfUse = true;
             bool hasAuthenticated = IsAuthenticated;
             IsAuthenticated = true;
-            AuthenticatedPortal = ModioAPI.CurrentPortal;
+            AuthenticatedPortal = ModioServices.Resolve<IModioAuthService>().Portal;
 
             await SaveUserData();
             
@@ -224,7 +237,67 @@ namespace Modio.Users
         }
 
         internal string GetAuthToken() => _authentication.OAuthToken;
-        
+
+        /// <summary>
+        /// Exchanges the stored refresh token for a new access token, extending the session without the user
+        /// re-authenticating. Only email authentication issues refresh tokens.
+        /// </summary>
+        /// <param name="rejectedAuthToken">The access token the server rejected. If it has already been replaced,
+        /// another request refreshed the session first, so we don't spend the new single-use refresh token.</param>
+        /// <returns><see cref="Error.None"/> if the caller can retry its request with the current access token.</returns>
+        internal async Task<Error> RefreshAuthentication(string rejectedAuthToken)
+        {
+            if (rejectedAuthToken != _authentication.OAuthToken)
+                return Error.None;
+
+            if (string.IsNullOrEmpty(_authentication.RefreshToken))
+                return new Error(ErrorCode.USER_NOT_AUTHENTICATED);
+
+            ModioLog.Verbose?.Log($"Refreshing access token for {LocalUserId}");
+
+            string sentRefreshToken = _authentication.RefreshToken;
+
+            (Error error, OAuthTokenObject? tokenObject) = await ModioAPI.Authentication.RefreshAccessToken(
+                new RefreshAccessTokenRequest(sentRefreshToken)
+            );
+
+            // The user logged out or authenticated again while we waited, so this result belongs to a replaced session
+            if (Current != this
+                || _authentication.RefreshToken != sentRefreshToken
+                || _authentication.OAuthToken != rejectedAuthToken)
+                return Error.None;
+
+            if (error)
+            {
+                // Only a rejection from the server means the refresh token will never work. Anything else, ie; a
+                // dropped connection, a gateway error page or rate limiting, leaves it usable for a later attempt
+                if (!IsRefreshTokenRejection(error))
+                    return error;
+
+                ModioLog.Warning?.Log($"Refresh token rejected, user must authenticate again: {error}");
+
+                _authentication.RefreshToken = null;
+                await SaveUserData();
+
+                return error;
+            }
+
+            _authentication.OAuthToken = tokenObject.Value.AccessToken;
+            _authentication.RefreshToken = tokenObject.Value.RefreshToken;
+
+            await SaveUserData();
+
+            return Error.None;
+        }
+
+        /// <summary>
+        /// <c>POST /oauth/token</c> rejects a refresh token with either an OAuth error or a mod.io error object, ie;
+        /// 401 <see cref="ErrorCode.EXPIRED_OR_REVOKED_ACCESS_TOKEN"/> when it's expired or revoked.
+        /// </summary>
+        static bool IsRefreshTokenRejection(Error error)
+            => error is OAuthError
+               || error.Code is ErrorCode.EXPIRED_OR_REVOKED_ACCESS_TOKEN or ErrorCode.TOKEN_NOT_REFRESHABLE;
+
         /// <summary>
         /// Syncs the user profile, subscriptions, purchases, wallet, ratings and entitlements with changes made from the Web Interface.
         /// </summary>
@@ -241,13 +314,19 @@ namespace Modio.Users
             Task<Error> profileTask = SyncProfile();
             Task<Error> subscriptionTask = SyncSubscriptions();
             Task<Error> purchaseTask = SyncPurchases();
-            
-            SyncModRatings().ForgetTaskSafely();
-            SyncCollectionRatings().ForgetTaskSafely();
-            SyncEntitlements().ForgetTaskSafely();
-            SyncCollections().ForgetTaskSafely();
-            SyncUsersFollowing().ForgetTaskSafely();
-            SyncUserCreations().ForgetTaskSafely();
+
+            Task delayedTasks = Task.WhenAll(
+                SyncModRatings(),
+                SyncCollectionRatings(),
+                SyncEntitlements(),
+                SyncCollections(),
+                SyncUsersFollowing(),
+                SyncUserCreations(),
+                SyncMutedUsers()
+            );
+
+            DelayedSyncTasks = delayedTasks;
+            DelayedSyncTasks.ForgetTaskSafely();
 
             if (ModioClient.Settings.TryGetPlatformSettings(out MonetizationSettings settings)
                 && settings.MonetizationType == ModioMonetizationType.UsdMarketplace
@@ -255,6 +334,7 @@ namespace Modio.Users
                 await usdCurrencyProvider.UpdateSkuCache();
 
             Error[] errors = await Task.WhenAll(profileTask, subscriptionTask, purchaseTask);
+            
 
             IsUpdating = false;
 
@@ -290,6 +370,7 @@ namespace Modio.Users
                 IsUpdating = false;
                 IsAuthenticated = false;
                 _authentication.OAuthToken = null;
+                _authentication.RefreshToken = null;
 
                 await SaveUserData();
                 
@@ -475,6 +556,12 @@ namespace Modio.Users
         /// </returns>
         public async Task<Error> SyncEntitlements()
         {
+            if (_syncEntitlementsTcs is not null)
+                return await _syncEntitlementsTcs.Task;
+
+            // Sync entitlement endpoints have a lock on the API, so we respect the lock by not syncing twice 
+            _syncEntitlementsTcs = new TaskCompletionSource<Error>();
+            
             ModioLog.Verbose?.Log($"Syncing Entitlements {UserId}");
 
             var settings = ModioServices.Resolve<ModioSettings>();
@@ -484,6 +571,8 @@ namespace Modio.Users
                 || (!gameDataError && data.MonetizationOptions == 0))
             {
                 ModioLog.Message?.Log($"No {typeof(MonetizationSettings)} settings found, skipping SyncEntitlements");
+                _syncEntitlementsTcs.SetResult(Error.None);
+                _syncEntitlementsTcs = null;
                 return Error.None;
             }
 
@@ -499,6 +588,11 @@ namespace Modio.Users
                 
                 if (error && !error.IsSilent) 
                     ModioLog.Error?.Log($"Error Fetching SKU Cache for {UserId}: {error}");
+                
+                _syncEntitlementsTcs.SetResult(error);
+                _syncEntitlementsTcs = null;
+
+                return error;
             }
             
             if (ModioServices.TryResolve(out IModioEntitlementService entitlementPlatform))
@@ -510,6 +604,8 @@ namespace Modio.Users
             ModioLog.Verbose?.Log($"Finished Syncing Entitlements {LocalUserId} with result: {Error.None}");
 
             await SyncWallet();
+            _syncEntitlementsTcs.SetResult(error);
+            _syncEntitlementsTcs = null;
             return error;
         }
 
@@ -581,12 +677,10 @@ namespace Modio.Users
             
             foreach (RatingObject ratingObject in ratedMods)
             {
-                _modRatings[ratingObject.ModId] = (ModioRating)ratingObject.Rating;
-                
-                if (!ModCache.TryGetMod(ratingObject.ModId, out Mod mod))
-                    continue;
+                ModRepository.SetUserRatingFromObject(ratingObject);
 
-                mod.SetCurrentUserRating((ModioRating)ratingObject.Rating);
+                if (ModCache.TryGetMod(ratingObject.ModId, out Mod mod))
+                    mod.SetCurrentUserRating((ModioRating)ratingObject.Rating);
             }
             
             ModioLog.Verbose?.Log($"Finished Syncing Ratings for {LocalUserId} with result: {error}");
@@ -620,12 +714,10 @@ namespace Modio.Users
             
             foreach (RatingObject ratingObject in ratedMods)
             {
-                _collectionRatings[ratingObject.ModId] = (ModioRating)ratingObject.Rating;
-                
-                if (!ModCollectionCache.TryGetCachedStatic(ratingObject.ModId, out ModCollection collection))
-                    continue;
+                ModCollectionRepository.SetUserRatingFromObject(ratingObject);
 
-                collection.SetCurrentUserRating((ModioRating)ratingObject.Rating);
+                if (ModCollectionCache.TryGetCachedStatic(ratingObject.ModId, out ModCollection collection))
+                    collection.SetCurrentUserRating((ModioRating)ratingObject.Rating);
             }
 
             ModioLog.Verbose?.Log($"Finished Syncing Ratings for {LocalUserId} with result: {error}");
@@ -633,6 +725,19 @@ namespace Modio.Users
             return Error.None;
         }
 
+        async Task<Error> SyncMutedUsers()
+        {
+            (Error error, IReadOnlyList<UserProfile> mutedUsers) = await GetMutedUsers();
+            
+            if (error)
+                return error;
+
+            if (!new HashSet<UserProfile>(_muted).SetEquals(mutedUsers))
+                ModCache.ClearModSearchCache();
+
+            _muted = mutedUsers.ToList();
+            return Error.None;
+        }
         /// <summary>Gets all users muted by the currently authenticated User from the API.</summary>
         /// <returns>
         /// <p>An asynchronous task that returns a tuple (<see cref="Error"/> error, <see cref="IReadOnlyList{UserProfile}"/> results), where:</p>
@@ -653,7 +758,6 @@ namespace Modio.Users
             }
 
             List<UserProfile> output = userObjects.Value.Data.Select(UserProfile.Get).ToList();
-
             return (Error.None, output);
         }
 
@@ -870,12 +974,16 @@ namespace Modio.Users
         }
 
         public bool TryGetRating(ModioId id, ModioResourceType resourceType, out ModioRating rating)
-            => resourceType switch
+        {
+            return resourceType switch
             {
-                ModioResourceType.Mod => _modRatings.TryGetValue(id, out rating),
-                ModioResourceType.Collection => _collectionRatings.TryGetValue(id, out rating),
+                ModioResourceType.Mod => ModRepository.TryGetRating(id, out rating),
+                ModioResourceType.Collection => ModCollectionRepository.TryGetRating(id, out rating),
                 _ => throw new ArgumentOutOfRangeException(nameof(resourceType), resourceType, null),
             };
+        }
+
+        public IEnumerable<(ModioId id, long timestamp)> GetAllRatedModCollectionIds() => _collectionRatings.Select(pair => (pair.Key, pair.Value.timestamp));
 
         /// <summary>Removes the <see cref="User"/> and associated authentication and caches from this device.</summary>
         [ModioDebugMenu(ShowInBrowserMenu = false, ShowInSettingsMenu = true)]
@@ -964,11 +1072,13 @@ namespace Modio.Users
                 Username = Profile.Username,
                 UserId = Profile.UserId,
                 AuthToken = _authentication.OAuthToken,
+                RefreshToken = _authentication.RefreshToken,
                 SubscribedMods = ModRepository.GetSubscribed().Select(mod => (long)mod.Id).ToList(),
                 DisabledMods = ModRepository.GetDisabled().Select(mod => (long)mod.Id).ToList(),
                 PurchasedMods = ModRepository.GetPurchased().Select(mod => (long)mod.Id).ToList(),
                 FollowedCollections = ModCollectionRepository.GetFollowed().Select(collection => (long)collection.Id).ToList(),
                 UserPortal = (int)AuthenticatedPortal,
+                MutedUsers = _muted.Select(user => (long)user.UserId).ToList(),
             };
 
         /// <summary>
@@ -1038,7 +1148,8 @@ namespace Modio.Users
             if (error)
                 return (error,null);
 
-            if(entitlements == null || entitlements.Count == 0)
+            if(entitlements == null || entitlements.Count == 0
+                || !DoesUserHaveEntitlement(mod.PortalSku.Sku))
             {
                 error = await service.OpenPurchaseFlow(mod.PortalSku);
 
@@ -1072,6 +1183,8 @@ namespace Modio.Users
             return (Error.None, payObject);
         }
 
+        bool DoesUserHaveEntitlement(string sku) => _cachedEntitlements.Any(entitlement => entitlement.SkuId == sku);
+
         internal async Task<(Error error, PayObject? payObject)> PurchaseModWithVirtualCurrency(Mod mod, bool subscribeOnPurchase)
         {
             var idempotent = $"{mod.Id}";
@@ -1090,6 +1203,40 @@ namespace Modio.Users
             ApplyWalletFromPurchase(payObject.Value);
 
             return (Error.None, payObject);
+        }
+
+        public async Task<Error> MuteUser(UserProfile userProfile)
+        {
+            (Error error, Response204? _) = await ModioAPI.Users.MuteAUser(userProfile.UserId);
+
+            if (error)
+            {
+                if (!error.IsSilent)
+                    ModioLog.Error?.Log($"Error muting user {userProfile.Username}: {error}");
+
+                return error;
+            }
+            
+            _muted.Add(userProfile);
+            ModCache.ClearModSearchCache();
+            return error;
+        }
+
+        public async Task<Error> UnmuteUser(UserProfile userProfile)
+        {
+            (Error error, Response204? _) = await ModioAPI.Users.UnmuteAUser(userProfile.UserId);
+
+            if (error)
+            {
+                if (!error.IsSilent)
+                    ModioLog.Error?.Log($"Error unmuting user {userProfile.Username}: {error}");
+
+                return error;
+            }
+
+            _muted.Remove(userProfile);
+            ModCache.ClearModSearchCache();
+            return error;
         }
     }
 
@@ -1112,10 +1259,12 @@ namespace Modio.Users
         public string Username;
         public long UserId;
         public string AuthToken;
+        public string RefreshToken;
         public List<long> SubscribedMods;
         public List<long> DisabledMods;
         public List<long> PurchasedMods;
         public List<long> FollowedCollections;
+        public List<long> MutedUsers;
         public int UserPortal;
     }
 }

@@ -15,15 +15,17 @@ namespace Modio.Unity
                                                   && settings.TryGetPlatformSettings(out ModioComponentUISettings cuiSettings)
                                                   && cuiSettings.EnableAuthSelection;
 
-        public ModioUnityMultiplatformAuthResolver() : base()
+        public ModioUnityMultiplatformAuthResolver() : this(SERVICE_BINDING_PRIORITY) { }
+
+        public ModioUnityMultiplatformAuthResolver(ModioServicePriority servicePriority) : base(servicePriority)
         {
             ModioServices.Bind<IExternalAvatarProviderService<Texture2D>>()
-                         .FromInstance(this, SERVICE_BINDING_PRIORITY);
+                         .FromInstance(this, servicePriority);
         }
 
         public Task<(Error error, Texture2D image)> TryGetAvatarImage()
             => Get<IModioAuthService>() is IExternalAvatarProviderService<Texture2D> service
                 ? service.TryGetAvatarImage()
-                : Task.FromResult<(Error error, Texture2D image)>((Error.None, null));
+                : Task.FromResult<(Error error, Texture2D image)>((Error.Unknown, null));
     }
 }

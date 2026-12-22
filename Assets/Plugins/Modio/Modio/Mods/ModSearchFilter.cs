@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Modio.API;
+using Modio.Search;
 using Modio.Users;
 
 namespace Modio.Mods
@@ -20,6 +21,8 @@ namespace Modio.Mods
         Downloads,
         Subscribers,
         DateSubmitted,
+        DateUpdated,
+        DateLive,
     }
     public enum RevenueType
     {
@@ -32,6 +35,17 @@ namespace Modio.Mods
         None = 0,
         PendingOnly = 1,
         LiveAndPending = 2,
+    }
+    [Flags]
+    public enum MatureContentFilter
+    {
+        ShowAll = -1,
+        NoMature = 0,
+        Alcohol = 1,
+        Drugs = 2,
+        Violent = 4,
+        Explicit = 8,
+        
     }
     [Serializable]
     public class ModSearchFilter
@@ -52,19 +66,24 @@ namespace Modio.Mods
         List<UserProfile> _users;
         string _collectionCategory;
         
-        public bool ShowMatureContent { get; set; }
+        public MatureContentFilter MatureContentFilter { get; set; } = MatureContentFilter.ShowAll;
+        
         public SearchFilterPlatformStatus PlatformStatus  { get; set; } = SearchFilterPlatformStatus.None;
         
         public SortModsBy SortBy { get; set; } = SortModsBy.DateSubmitted;
         public bool IsSortAscending { get; set; } = true;
 
         public RevenueType RevenueType { get; set; } = RevenueType.Free;
+
+        public ModCommunityOptions CommunityOptions { get; set; } = ModCommunityOptions.None;
         //public bool ShowSoldOut;
         
         int _pageSize;
         int _pageIndex;
+        ModioAPI.Mods.GetModsFilter _getModsFilter;
+        IReadOnlyDictionary<string, string> _unknownFilters;
 
-        #endregion
+#endregion
 
         /// <param name="pageIndex">The search will skip <c>pageIndex * pageSize</c> results and return (up to) the following <see cref="PageSize"/> results.</param>
         /// <param name="pageSize">
@@ -85,7 +104,7 @@ namespace Modio.Mods
         public void AddSearchPhrase(string phrase, Filtering filtering = Filtering.Like)
         {
             //Don't add a search phrase if it's empty as the server will ignore it anyway
-            if(string.IsNullOrEmpty(phrase))
+            if (string.IsNullOrEmpty(phrase))
                 return;
 
             _searchPhrases ??= new Dictionary<Filtering, List<string>>();
@@ -126,6 +145,12 @@ namespace Modio.Mods
             if (_searchPhrases != null && _searchPhrases.TryGetValue(filtering, out List<string> value)) return value;
             return Array.Empty<string>();
         }
+
+        /// <summary>
+        /// Use this to add other filter options not normally exposed by the <see cref="ModSearchFilter"/>. Helpful when
+        /// needing more fine-grained filtering options alongside the functionality of <see cref="ModioSearch"/>
+        /// </summary>
+        public void AddGetModsFilter(ModioAPI.Mods.GetModsFilter filter) => _getModsFilter = filter;
 
         /// <summary>
         /// Adds a tag to be used in filtering mods for a request.
@@ -203,6 +228,11 @@ namespace Modio.Mods
 
         public IReadOnlyList<UserProfile> GetUsers() => _users ?? (IReadOnlyList<UserProfile>)Array.Empty<UserProfile>();
         
+        internal void SetUnknownFilters(IReadOnlyDictionary<string, string> unknownFilters)
+        {
+            _unknownFilters = unknownFilters;
+        }
+        
         public ModioAPI.Mods.GetModsFilter GetModsFilter()
         {
             var filter = ModioAPI.Mods.FilterGetMods(PageIndex, PageSize);
@@ -212,7 +242,13 @@ namespace Modio.Mods
                 IList<string> searchPhrases = GetSearchPhrase(filtering);
                 if (searchPhrases.Count > 0) filter.Name($"*{searchPhrases[0]}*", filtering);
             }
-            
+
+            if (_getModsFilter != null)
+            {
+                foreach (KeyValuePair<string, object> kvp in _getModsFilter.Parameters)
+                    filter.Parameters[kvp.Key] = kvp.Value;
+            }
+
             if (_tags != null && _tags.Count > 0) filter.Tags(_tags.Select(t => t.ApiName).ToArray());
             
             if(_users != null && _users.Count > 0) filter.SubmittedBy(_users.Select(u => u.UserId).ToArray());
@@ -220,8 +256,11 @@ namespace Modio.Mods
             if(_collectionCategory != null)
                 filter.CollectionCategory(_collectionCategory);
 
-            filter.MaturityOption(ShowMatureContent ? 0b1111 : 0b0000,
-                ShowMatureContent ? Filtering.BitwiseAnd : Filtering.None);
+            if (MatureContentFilter >= 0)
+                filter.MaturityOption((int)MatureContentFilter, Filtering.BitwiseAnd);
+
+            if (CommunityOptions != ModCommunityOptions.None)
+                filter.CommunityOptions((long)CommunityOptions, Filtering.BitwiseAnd);
 
             string platformStatusFilter = PlatformStatus switch
             {
@@ -242,6 +281,8 @@ namespace Modio.Mods
                 SortModsBy.Downloads     => "downloads_total",
                 SortModsBy.Subscribers   => "subscribers_total",
                 SortModsBy.DateSubmitted => "id",
+                SortModsBy.DateUpdated   => "date_updated",
+                SortModsBy.DateLive      => "date_live",
                 _                        => throw new ArgumentOutOfRangeException()
             };
             filter.SortByStringType(sortBy, IsSortAscending);
@@ -249,6 +290,10 @@ namespace Modio.Mods
             filter.RevenueType((long)RevenueType);
             //filter.Stock(ShowSoldOut ? 0 : 1);
             
+            if (_unknownFilters != null)
+                foreach ((string key, string value) in _unknownFilters)
+                    filter.Parameters[key] = value;
+
             return filter;
         }
 
@@ -259,6 +304,15 @@ namespace Modio.Mods
             if (_searchPhrases != null) clone._searchPhrases = new Dictionary<Filtering, List<string>>(_searchPhrases);
             if (_tags != null) clone._tags = new List<ModTag>(_tags);
             if (_users != null) clone._users = new List<UserProfile>(_users);
+            if (_getModsFilter != null)
+            {
+                var clonedFilter = new ModioAPI.Mods.GetModsFilter(_getModsFilter.PageIndex, _getModsFilter.PageSize);
+
+                foreach (KeyValuePair<string, object> kvp in _getModsFilter.Parameters)
+                    clonedFilter.Parameters[kvp.Key] = kvp.Value;
+
+                clone._getModsFilter = clonedFilter;
+            }
             
             return clone;
         }

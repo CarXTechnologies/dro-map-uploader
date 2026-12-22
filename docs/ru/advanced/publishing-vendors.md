@@ -299,7 +299,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | Статус в списке публикаций | `Public`, `Friends only`, `Private`, `Banned` или `Awaiting agreement`. | Только `File uploaded` или `No file uploaded`. См. [mod.io не сообщает статус мода](#modio-status). |
 | Локальная установка | Да: `<папка установки игры>/<Local Mods Folder>/<item id>`, поэтому в разделе **Куда отправить сборку** появляется вариант **Локальная установка**. | Нет. |
 | Теги | Всегда отправляет `map_2.0` и показывает элементы с тегом `map_2.0` или `Map`. | Только с установленным флажком **Apply Content Tags**; теги сначала нужно зарегистрировать на mod.io. |
-| Удаление записи | `SteamUGC.DeleteFileAsync`. Удалить элемент может только его владелец. | `DELETE /games/{game-id}/mods/{mod-id}` через `ArchiveMod` плагина. Подтверждение в MapBuilder называет удаление безвозвратным, а собственная документация плагина говорит, что вызов архивирует мод и что безвозвратно удалить мод можно только на сайте mod.io. В любом случае мод пропадает из списка. <!-- src: Assets/Plugins/Modio/Modio/Mods/Builder/ModBuilder.cs:757-761 --> |
+| Удаление записи | `SteamUGC.DeleteFileAsync`. Удалить элемент может только его владелец. | `DELETE /games/{game-id}/mods/{mod-id}` через `ArchiveMod` плагина. Подтверждение в MapBuilder называет удаление безвозвратным, а собственная документация плагина говорит, что вызов архивирует мод и что безвозвратно удалить мод можно только на сайте mod.io. В любом случае мод пропадает из списка. <!-- src: Assets/Plugins/Modio/Modio/Mods/Builder/ModBuilder.cs:1032-1036 --> |
 | Где найти ID записи | В URL элемента, после `?id=`. | На странице мода на mod.io. Где именно, подсказывает запрос `Item id` кнопки **Удалить публикацию** (Delete publication). |
 
 <a name="modio-status"></a>
@@ -311,11 +311,11 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 
 ### `INVALID_JSON` обычно означает другое
 
-`ModioAPIUnityClient` превращает любой ответ, который не удалось разобрать, в `ErrorCode.INVALID_JSON`. Сопровождающее его сообщение `You have used the input_json parameter with semantically incorrect JSON.` описывает ошибку запроса, которая почти никогда не бывает настоящей причиной. В MapBuilder оно обычно появляется в Console как `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
+`ModioAPIUnityClient` превращает любой ответ, который не удалось разобрать, в `ErrorCode.INVALID_JSON`. Сопровождающее его сообщение `You have used the input_json parameter with semantically incorrect JSON.` описывает ошибку запроса, которая почти никогда не бывает настоящей причиной. В MapBuilder оно обычно появляется в Console как `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:519 -->
 
 Прежде чем искать причину, прочитайте строки, которые Console или лог редактора (Editor log) показывает прямо перед ним:
 
-- `HTTP Code: [502] Unexpected error from server instead of JSON: <html>…` означает, что сервер ответил страницей ошибки, а с запросом всё в порядке. Если так разом падают все вызовы, связанные с вашим аккаунтом, подозревайте сессию: токен, выданный другим адресом API, например устаревшим `api.mod.io`, позволяет войти, но не работает в нужных вызовах. Выйдите и войдите снова. <!-- src: Assets/Plugins/Modio/Unity/ModioApiUnityClient.cs:469 -->
+- `HTTP Code: [502] Unexpected error from server instead of JSON: <html>…` означает, что сервер ответил страницей ошибки, а с запросом всё в порядке. Если так разом падают все вызовы, связанные с вашим аккаунтом, подозревайте сессию: токен, выданный другим адресом API, например устаревшим `api.mod.io`, позволяет войти, но не работает в нужных вызовах. Выйдите и войдите снова. <!-- src: Assets/Plugins/Modio/Unity/ModioApiUnityClient.cs:524 -->
 - Если прямо перед ним ничего не выведено, ответ не удалось десериализовать. Плагин записывает это исключение в лог только на уровне `Verbose`, поэтому установите в `ModIoConfig` для **Log Level** значение `Verbose` и повторите действие. Один известный случай описан в следующем разделе.
 
 ### Мод mod.io без файла ломает весь список
@@ -333,7 +333,7 @@ MapUploader не создаёт таких модов:
 
 `User.GetUserCreations` читает через `ModCache`, и при создании мода этот кэш ничто не очищает. Пустой результат, полученный до появления вашего первого мода, повторялся бы до конца сессии редактора.
 
-Поэтому `ModIoPublisher` вызывает `User.SyncUserCreations()`, который обращается к API, обновляет `User.ModRepository` и читает список оттуда. Запрос ограничен настроенной игрой и не включает удалённые моды. `User.Sync()` тоже очистил бы кэш, но он вдобавок загружает коллекции, кошелёк и права доступа (entitlements), которые этому инструменту не нужны и которые выводят ошибки всякий раз, когда их адреса API недоступны. <!-- src: Assets/Plugins/Modio/Modio/Users/User.cs:662-668 -->
+Поэтому `ModIoPublisher` вызывает `User.SyncUserCreations()`, который обращается к API, обновляет `User.ModRepository` и читает список оттуда. Запрос ограничен настроенной игрой и не включает удалённые моды. `User.Sync()` тоже очистил бы кэш, но он вдобавок загружает коллекции, кошелёк и права доступа (entitlements), которые этому инструменту не нужны и которые выводят ошибки всякий раз, когда их адреса API недоступны. <!-- src: Assets/Plugins/Modio/Modio/Users/User.cs:766-772 -->
 
 ## Дальнейшие шаги
 

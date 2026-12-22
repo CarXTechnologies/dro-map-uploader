@@ -41,6 +41,8 @@ namespace Modio.Errors
         CANNOT_VERIFY_EXTERNAL_CREDENTIALS = ErrorCode.CANNOT_VERIFY_EXTERNAL_CREDENTIALS,
         /// <inheritdoc cref="ErrorCode.USER_NO_ACCEPT_TERMS_OF_USE" />
         USER_NO_ACCEPT_TERMS_OF_USE = ErrorCode.USER_NO_ACCEPT_TERMS_OF_USE,
+        /// <inheritdoc cref="ErrorCode.TOKEN_NOT_REFRESHABLE" />
+        TOKEN_NOT_REFRESHABLE = ErrorCode.TOKEN_NOT_REFRESHABLE,
         /// <inheritdoc cref="ErrorCode.OPEN_IDNOT_CONFIGURED" />
         OPEN_IDNOT_CONFIGURED = ErrorCode.OPEN_IDNOT_CONFIGURED,
         /// <inheritdoc cref="ErrorCode.BINARY_FILE_CORRUPTED" />
@@ -101,6 +103,8 @@ namespace Modio.Errors
         MATURE_MODS_NOT_ALLOWED = ErrorCode.MATURE_MODS_NOT_ALLOWED,
         /// <inheritdoc cref="ErrorCode.MUTE_USER_NOT_FOUND" />
         MUTE_USER_NOT_FOUND = ErrorCode.MUTE_USER_NOT_FOUND,
+        /// <inheritdoc cref="ErrorCode.USER_CANT_DO_ACTION_SPAM_DETECTED" />
+        USER_CANT_DO_ACTION_SPAM_DETECTED = ErrorCode.USER_CANT_DO_ACTION_SPAM_DETECTED,
         /// <inheritdoc cref="ErrorCode.CANNOT_MUTE_YOURSELF" />
         CANNOT_MUTE_YOURSELF = ErrorCode.CANNOT_MUTE_YOURSELF,
         /// <inheritdoc cref="ErrorCode.REQUESTED_USER_NOT_FOUND" />
