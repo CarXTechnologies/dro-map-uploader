@@ -255,6 +255,8 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 Результат: в игре объект повторяет клип по кругу.
 
+Рабочий пример — сцена `Assets/MapResources/Polygon/Polygon.unity`. Выберите в ней один из трёх объектов с маркером Motion: `Time` — это пресс, `Cube` и `Pusher` — толкатели. Их клипы лежат в папке `Assets/MapResources/Polygon/Animations`.
+
 У маркера Motion такие поля: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:112-115 -->
 
 | Параметр | По умолчанию | Назначение | Когда менять |

@@ -255,6 +255,8 @@ To move an object:
 
 Result: in the game, the object repeats the clip in a loop.
 
+For a working example, open the scene `Assets/MapResources/Polygon/Polygon.unity` and select one of its three objects with a Motion marker: `Time` is a press, and `Cube` and `Pusher` are pushers. Their clips are in `Assets/MapResources/Polygon/Animations`.
+
 The Motion marker has these fields: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:112-115 -->
 
 | Option | Default | What it does | When to change |

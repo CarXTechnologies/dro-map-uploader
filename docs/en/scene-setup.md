@@ -7,7 +7,7 @@ Build the Unity scene that MapBuilder turns into a map: the map folder and scene
 <a name="before-you-start"></a>
 ## Before you start
 
-- The MapUploader project open in Unity 6000.3.19f1. See [Get started](getting-started.md).
+- The MapUploader project open in Unity 6000.3.28f1. See [Get started](getting-started.md).
 - A 3D model of the map in a format that Unity imports, such as FBX, with the ground modelled as a mesh. Unity Terrain isn't exported: validation lists Terrain and TerrainCollider only as Components notes, the build skips them, and a Road marker on a Terrain passes validation but gives no collision in the game. The ground of the TestMap sample is a mesh named `terrain`.
 
 <a name="scene"></a>

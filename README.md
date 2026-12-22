@@ -71,13 +71,26 @@ flowchart LR
 
 You set up a Unity scene with markers and images, validate and build it, export the build to the game's `Mods` folder to test it, and publish the same build to mod.io.
 
+## Animate objects
+
+Objects on a map can move. You make an animation clip in Unity and add a GameMarkerData marker, and the build bakes the clip into the map. The marker type depends on what moves:
+
+| Marker type | Use it for | Colliders |
+| --- | --- | --- |
+| **Animation** | An Animator with ordinary or skinned meshes, such as a flag or a character | Stay in place |
+| **Motion** | A Rigidbody that repeats a clip, such as a press, a pusher or a lift | Move with the object, so cars collide with it where it is |
+
+The Polygon map in `Assets/MapResources/Polygon` is a working example of **Motion**. A Motion object moves only in game versions that support it; in the others, it stays at its scene pose until something pushes it. <!-- src: game -->
+
+See [Animate objects with vertex animation](docs/en/markers.md#animation) and [Move objects along a clip](docs/en/markers.md#motion).
+
 ## Documentation
 
 | Page | What you do there |
 | --- | --- |
 | [Get started](docs/en/getting-started.md) | Clone the project, install Unity, open MapBuilder and choose its interface language. |
 | [Set up the scene](docs/en/scene-setup.md) | Create the map folder and scene, and set up models, materials, colliders, dynamic objects, LOD groups and lighting. |
-| [Add markers](docs/en/markers.md) | Place spawn points, mark road surfaces, animate objects and replace materials with render core variants. |
+| [Add markers](docs/en/markers.md) | Place spawn points, mark road surfaces, animate objects, move them along a clip and replace materials with render core variants. |
 | [Minimap, icon and preview](docs/en/minimap-and-images.md) | Add the minimap, capture images with CaptureCamera and check the image requirements. |
 | [Fill in the map settings](docs/en/map-settings.md) | Create a map config and fill in the **Map** tab. |
 | [Build the map](docs/en/build.md) | Choose the scene and format, build the map, tune optimization and find the build cache. |

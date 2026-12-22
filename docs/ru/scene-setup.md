@@ -7,7 +7,7 @@
 <a name="before-you-start"></a>
 ## Перед началом работы
 
-- Проект MapUploader, открытый в Unity 6000.3.19f1. См. [Начало работы](getting-started.md).
+- Проект MapUploader, открытый в Unity 6000.3.28f1. См. [Начало работы](getting-started.md).
 - 3D-модель карты, в которой земля сделана мешем, в формате, который импортирует Unity, например FBX. Unity Terrain не экспортируется: проверка выводит для Terrain и TerrainCollider только заметки категории Components, сборка их пропускает, а маркер Road на Terrain проходит проверку, но в игре столкновений не даёт. Земля в примере TestMap — меш с именем `terrain`.
 
 <a name="scene"></a>

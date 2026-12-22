@@ -1069,20 +1069,20 @@ See also: [Get the project](getting-started.md#clone) · [Update an existing clo
 <a name="unity-version"></a>
 ### The project opens in a different Unity version
 
-**Cause.** The project is pinned to Unity 6000.3.19f1, revision 7689f4515d75. Opening it in another version upgrades the project files in place. <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
+**Cause.** The project is pinned to Unity 6000.3.28f1, revision 8f082d2fe476. Opening it in another version upgrades the project files in place. <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
 
 **Fix.**
 
 1. Close the Unity Editor.
-1. Install Unity 6000.3.19f1 through Unity Hub.
-1. In Unity Hub, open the project with 6000.3.19f1.
+1. Install Unity 6000.3.28f1 through Unity Hub.
+1. In Unity Hub, open the project with 6000.3.28f1.
 
 If the other version already opened the project, it changed files such as `ProjectSettings/ProjectVersion.txt`. Before you open the project again, run `git status` in the project folder, and restore each changed file that you didn't edit yourself with `git restore <path>`.
 
 > [!CAUTION]
 > `git restore <path>` discards every local change in that file. Don't run it on your own map files.
 
-See also: [Install Unity 6000.3.19f1](getting-started.md#unity)
+See also: [Install Unity 6000.3.28f1](getting-started.md#unity)
 
 <a name="scene-empty"></a>
 ### The Scene dropdown is empty

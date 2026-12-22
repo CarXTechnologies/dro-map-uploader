@@ -210,6 +210,8 @@ To update the project:
 
    If the submodule was never downloaded, this command downloads it.
 
+1. If the update changed the project's Unity version, install the new version before you open the project. See [Install Unity 6000.3.28f1](#unity).
+
 Result: `git branch --show-current` prints the branch from the `git switch` command, and `git submodule status` prints the submodule commit with no `-` or `+` prefix. When you open the project again, Unity imports the changes.
 
 If `git pull` or `git switch` stops with `Your local changes to the following files would be overwritten`, restore the listed files that MapUploader rewrites, then run the command again:
