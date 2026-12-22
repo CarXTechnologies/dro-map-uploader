@@ -124,11 +124,19 @@ Every occurrence, marked `CARX PATCH`:
   the new static method `ReportUploadProgress` after it.
 
 Limits: only `ModioAPIUnityClient` reports request progress; with `ModioAPIHttpClient` the stage goes from
-`Uploading` 0 straight to `Processing`. Since v2026.12 an expired email session is refreshed inside the request that
-was refused, so the refresh request falls between `BeginRequest` and `EndRequest` and can move the progress to the end
-of the current part (or to `Processing` for a single request) while the zip bytes are sent again. Only the displayed
-progress is affected. `RetryAddMultipartModfile`, unused upstream, maps its parts but reports no
+`Uploading` 0 straight to `Processing`. `RetryAddMultipartModfile`, unused upstream, maps its parts but reports no
 `Processing`.
+
+Since v2026.12 an expired email session is refreshed inside the request that was refused, between `BeginRequest` and
+`EndRequest`, and the request is then sent again. If that happens to the upload itself:
+
+- A multipart part (zip over 100 MiB) is sent again from its `byte[]`. Only the displayed progress is affected: it can
+  reach the end of the part too early.
+- The single request (zip up to 100 MiB) fails. This is upstream behavior, not caused by the patch: building the request
+  body closes the zip stream, so building it again throws `ObjectDisposedException`, and `GetJson` returns
+  `ErrorCode.INVALID_JSON` ("semantically incorrect JSON"). An update leaves the publication without the new file; when
+  creating a publication, `ModIoPublisher` deletes the entry it has just created. The session is already refreshed by
+  then, so publishing again works. Before v2026.12 the same upload failed with `USER_NOT_AUTHENTICATED`.
 
 ### Used by
 
