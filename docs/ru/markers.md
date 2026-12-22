@@ -237,7 +237,7 @@
 - В иерархии есть хотя бы один включённый MeshRenderer или SkinnedMeshRenderer, у каждого такого рендерера есть меш, и у каждого меша столько материалов, сколько в нём подмешей.
 - Запечённые данные не превышают лимит размера. Иначе сборка сообщает `VAT for '<name>' is too large …`; уменьшите число вершин, клипов или значение **Bake frames per second**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:128 -->
 
-Animator или SkinnedMeshRenderer без маркера Animation не экспортируется, и проверка показывает для него заметку категории Components. Игра проигрывает только запечённые клипы: переходы, параметры, события, скрипты и IK из Animator не воспроизводятся, а формы коллайдеров не деформируются вместе с анимацией. Полное описание возможностей — в разделе [Supported scope](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/VertexAnimation.md#supported-scope) файла VertexAnimation.md в SDK.
+Animator или SkinnedMeshRenderer без маркера Animation не экспортируется, и проверка показывает для него заметку категории Components. Игра проигрывает только запечённые клипы: переходы, параметры, события, скрипты и IK из Animator не воспроизводятся, а формы коллайдеров не деформируются вместе с анимацией. Полное описание возможностей — в разделе [Supported scope](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/VertexAnimation.md#supported-scope) файла VertexAnimation.md в SDK.
 
 <a name="motion"></a>
 ## Движение объектов по клипу
@@ -257,7 +257,7 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 Рабочий пример — сцена `Assets/MapResources/Polygon/Polygon.unity`. Выберите в ней один из трёх объектов с маркером Motion: `Time` — это пресс, `Cube` и `Pusher` — толкатели. Их клипы лежат в папке `Assets/MapResources/Polygon/Animations`.
 
-У маркера Motion такие поля: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:112-115 -->
+У маркера Motion такие поля: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionMarkerSettings.cs:13-22 -->
 
 | Параметр | По умолчанию | Назначение | Когда менять |
 | --- | --- | --- | --- |
@@ -268,11 +268,12 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 Клип двигает GameObject в пространстве его родителя, как его проиграл бы Animator на этом GameObject, поэтому создавайте клип, когда GameObject стоит на своём месте в карте. Если вы записываете клип в окне **Animation**, Unity добавляет на GameObject компонент Animator. Проверка не сообщает об этом Animator, а сборка его не экспортирует.
 
-Проверка контролирует следующие правила, и нарушенное правило блокирует сборку: <!-- src: Assets/Editor/Validation/SceneValidator.cs:873-908 -->
+Проверка контролирует следующие правила, и нарушенное правило блокирует сборку: <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-917 -->
 
-- На GameObject есть Rigidbody, а на его родителях Rigidbody нет. Клип снимается в пространстве родителя, и движущийся родитель уводил бы объект с его траектории.
+- На GameObject есть Rigidbody хотя бы с одним включённым коллайдером (box, sphere, capsule или mesh), а на его родителях Rigidbody нет. Клип снимается в пространстве родителя, и движущийся родитель уводил бы объект с его траектории.
 - Клип назначен, не является гуманоидным и анимирует позицию или поворот самого GameObject.
-- Клип длится больше 0 и не больше 600 с и при значении **Bake samples per second** даёт не больше 72 000 поз. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:21-22 -->
+- Клип длится больше 0 и не больше 600 с. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:25 -->
+- Все маркеры Motion карты вместе дают не больше 1 000 000 поз. Один маркер даёт длину клипа в секундах, умноженную на **Bake samples per second**, плюс одну позу. <!-- src: Assets/Editor/Validation/SceneValidator.cs:945-950; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:24 -->
 
 Проверка также предупреждает о клипе, который заканчивается не в той позе, в которой начинается, и о кривых, которые маркер игнорирует.
 
@@ -280,8 +281,8 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 - Объект следует позам клипа, а не своей позе в сцене. Параметры **Use Gravity** и **Constraints** его Rigidbody не действуют; масса, коллайдеры и физические материалы действуют. <!-- src: game -->
 - Динамический Rigidbody, у которого снят флажок **Is Kinematic**, движется как движущиеся объекты самой игры: толкает машины и другие динамические объекты, столкновение может на мгновение сбить его с траектории, но не может развернуть, затем он возвращается к клипу, а колёса по нему не едут. Сквозь статические коллайдеры и кинематические Rigidbody карты он проходит, поэтому деталь, которая заходит в стену или стоит в ней с начала, не застревает. Кинематический Rigidbody сталкивается как статическая геометрия карты, поэтому по нему можно ездить. <!-- src: game -->
-- Без сети цикл начинается при загрузке карты. В онлайн-комнатах игра берёт время с сервера комнаты, поэтому все игроки видят объект в одной и той же точке цикла, и не синхронизирует объект как динамический. <!-- src: game -->
-- Если объекту пришлось бы двигаться быстрее 200 м/с, например когда перезапускается незацикленный клип, игра сразу переносит его в новую позу. <!-- src: game -->
+- Без сети игра ведёт цикл по собственным часам. В онлайн-комнатах игра берёт время с сервера комнаты, поэтому все игроки видят объект в одной и той же точке цикла, и не синхронизирует объект как динамический. <!-- src: game -->
+- Когда заново начинается цикл клипа, который заканчивается не в той позе, в которой начинается, или когда объекту пришлось бы двигаться быстрее 200 м/с, игра сразу переносит его в новую позу и не толкает то, что стоит на пути. <!-- src: game -->
 - Версии игры без поддержки Motion загружают объект как обычный Rigidbody, который стоит в своей позе из сцены, пока его что-нибудь не толкнёт. В онлайн-комнате с такими версиями игры остальные динамические объекты карты не синхронизируются. <!-- src: game -->
 
 <a name="material"></a>
@@ -328,7 +329,7 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 `MAT_LAYERS4` смешивает четыре слоя по цветам вершин меша: RGB — маска слоёв, а A тонирует альбедо. Меш без цветов вершин экспортируется белым и показывает только четвёртый слой. Игра сохраняет цвета вершин меша с `MAT_LAYERS4`, поэтому они умножают и свечение других подмешей этого меша. Вынесите светящиеся части на отдельный GameObject: оптимизация сборки объединяет объекты с `MAT_LAYERS4` только друг с другом, поэтому такой объект остаётся отдельным мешем. Проверка предупреждает о меше без цветов вершин и о меше, в котором сочетаются `MAT_LAYERS4` и свечение.
 
-В файле RenderCoreMaterial.md в SDK варианты alpha test, `MAT_LAYERS4`, свечения и `MAT_INTERIOR` описаны в разделе [Variant notes](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RenderCoreMaterial.md#variant-notes), а когда запись нужно снова экспортировать кнопкой **Export from material** — в разделе [Revision policy](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RenderCoreMaterial.md#revision-policy). Как экспортируются материалы Layered Lit, см. в [LayeredPbr.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/LayeredPbr.md).
+В файле RenderCoreMaterial.md в SDK варианты alpha test, `MAT_LAYERS4`, свечения и `MAT_INTERIOR` описаны в разделе [Variant notes](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/RenderCoreMaterial.md#variant-notes), а когда запись нужно снова экспортировать кнопкой **Export from material** — в разделе [Revision policy](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/RenderCoreMaterial.md#revision-policy). Как экспортируются материалы Layered Lit, см. в [LayeredPbr.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/LayeredPbr.md).
 
 <a name="unsupported"></a>
 ## Удаление неподдерживаемых маркеров

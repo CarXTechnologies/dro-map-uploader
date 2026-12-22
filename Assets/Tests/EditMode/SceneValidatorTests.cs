@@ -790,6 +790,72 @@ namespace MapUploader.Tests
 		}
 
 		[Test]
+		public void RejectsAMotionMarkerWithoutColliders()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+			mover.GetComponent<BoxCollider>().enabled = false;
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, "'Press' has a Motion marker but no enabled collider"));
+		}
+
+		[Test]
+		public void RejectsMoreMotionPosesThanTheGameLoads()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			for (var i = 0; i < 14; i++)
+			{
+				NewLongMover(root);
+			}
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, "have 1008014 poses together"));
+		}
+
+		[Test]
+		public void ExportStopsWhereTheGameWouldRejectMotion()
+		{
+			var root = NewObject("Track");
+			for (var i = 0; i < 13; i++)
+			{
+				NewLongMover(root);
+			}
+
+			Assert.DoesNotThrow(() => Export(root));
+
+			var last = NewLongMover(root);
+			Assert.Throws<InvalidOperationException>(() => Export(root));
+
+			last.transform.SetParent(null);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+			mover.GetComponent<BoxCollider>().enabled = false;
+			UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, "Rigidbody 'Press' was skipped: no enabled supported colliders. Geometry and animation will still be exported.");
+			var exception = Assert.Throws<InvalidOperationException>(() => Export(root));
+			StringAssert.Contains("Motion marker on 'Press'", exception.Message);
+		}
+
+		private static void Export(GameObject root)
+		{
+			new CarX.Modding.Creator.Editor.SceneFormatCollector(root.transform, "Motion", "Garbage")
+				.CollectModResults(new CarX.Modding.Creator.Editor.EditorCollectionProvider(), ModdingVersion.GetDefaultFullVersionFormat());
+		}
+
+		/// <summary>The longest clip at the highest bake rate: 72 001 poses.</summary>
+		private GameObject NewLongMover(GameObject root)
+		{
+			var clip = NewAsset(new AnimationClip { name = "Long" });
+			clip.SetCurve(string.Empty, typeof(Transform), "m_LocalPosition.y", AnimationCurve.Linear(0, 0, RigidbodyMotionInstance.MaxDuration, 0));
+			var mover = NewMover("Mover", root, clip);
+			((RigidbodyMotionMarkerSettings)mover.GetComponent<GameMarkerData>().markerData.value).samplesPerSecond = 120;
+			return mover;
+		}
+
+		[Test]
 		public void RejectsAMotionMarkerInsideAnotherRigidbody()
 		{
 			var root = NewObject("Track");

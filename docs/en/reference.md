@@ -51,9 +51,9 @@ After a build that includes **Map**, the **Scene contents** panel on the **Build
 <a name="sector-budget"></a>
 ### Sector budget
 
-Validation also gives a Geometry warning for each large static mesh that build optimization won't cut into sectors. These warnings never stop the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:969-999 -->
+Validation also gives a Geometry warning for each large static mesh that build optimization won't cut into sectors. These warnings never stop the build. <!-- src: Assets/Editor/Validation/SceneValidator.cs:983-1013 -->
 
-- **What is checked.** Each enabled MeshRenderer that has a MeshFilter, and each enabled MeshCollider that isn't a trigger and isn't convex, on an object that optimization processes: an active object that isn't tagged `Garbage` and has no Rigidbody, Animator, Animation, LODGroup or marker other than Road and Material on itself or on a parent. <!-- src: Assets/Editor/Validation/SceneValidator.cs:995-997 -->
+- **What is checked.** Each enabled MeshRenderer that has a MeshFilter, and each enabled MeshCollider that isn't a trigger and isn't convex, on an object that optimization processes: an active object that isn't tagged `Garbage` and has no Rigidbody, Animator, Animation, LODGroup or marker other than Road and Material on itself or on a parent. <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009-1011 -->
 - **The budget.** A mesh exceeds it when it is larger than **Sector size (m)** in any world dimension, `64` m by default, or has more triangles than **Max triangles per mesh**, `8192` by default. Colliders are measured against the same two values, not against the collider grid.
 - **When the warning appears.** Only for meshes that optimization won't cut into sectors: every such mesh while **Optimize build** is off, MeshColliders while **Partition static colliders** is off, and render meshes while **Partition static render meshes** is off. With the default settings, there are no sector-budget warnings, and the TestMap sample gets none.
 - **What isn't listed.** A renderer or MeshCollider that optimization leaves whole for another reason, for example a transparent renderer or an object with more than one MeshCollider, keeps its size and gets no warning. See [Optimization](build.md#optimization).

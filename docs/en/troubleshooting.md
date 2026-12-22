@@ -109,7 +109,7 @@ See also: [LOD groups](scene-setup.md#lod)
 
 Message: `Build optimization is off: static meshes and colliders are exported as-is, without sector chunking, collider simplification or LODs. Large maps get more draw calls, heavier physics and longer loading. Enable it in Build > Optimization.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:974-976 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:988-990 -->
 
 **Cause.** **Optimize build** is turned off for this map. Static meshes and colliders are exported as they are, without sectors or LODs, so a large map draws and loads more slowly in the game.
 
@@ -128,9 +128,9 @@ See also: [Optimization](build.md#optimization)
 
 Message: `'<object>' (<mesh>): static <kind>, <n> triangles, world bounds <x> x <y> x <z> m. Exceeds sector budget (<size> m / <n> triangles). Review Build > Optimization; size alone does not prove a performance issue.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:990-992 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1004-1006 -->
 
-**Cause.** A static render mesh, or an enabled MeshCollider that isn't a trigger or convex, is larger than **Sector size (m)** or has more triangles than **Max triangles per mesh**, and the build exports it whole: **Optimize build** is off, or the Partition option for this kind of mesh is off. With the default settings, this warning doesn't appear. For which meshes the check covers, see [Sector budget](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:995 -->
+**Cause.** A static render mesh, or an enabled MeshCollider that isn't a trigger or convex, is larger than **Sector size (m)** or has more triangles than **Max triangles per mesh**, and the build exports it whole: **Optimize build** is off, or the Partition option for this kind of mesh is off. With the default settings, this warning doesn't appear. For which meshes the check covers, see [Sector budget](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009 -->
 
 **Fix.** On the **Build** tab, under **Optimization**, turn on **Optimize build** and the Partition option for this kind of mesh, then build the map and drive it to check the result. If you keep the option off, split the mesh in your 3D tool.
 
@@ -202,17 +202,17 @@ See also: [Animate objects with vertex animation](markers.md#animation)
 <a name="msg-motion-no-rigidbody"></a>
 #### `'<object>' has a Motion marker but no Rigidbody on the same object. Ad…`
 
-Message: `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.`
+Message: `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.` or `'<object>' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. Add a box, sphere, capsule or mesh collider to it.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:873-874 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-875 -->
 
-**Cause.** A Motion marker moves the Rigidbody on its own GameObject, and this GameObject has none. A Rigidbody on a parent or a child doesn't count.
+**Cause.** A Motion marker moves the Rigidbody on its own GameObject, and this GameObject has none. A Rigidbody on a parent or a child doesn't count. In the second message, the Rigidbody has no enabled box, sphere, capsule or mesh collider, and the build exports only a Rigidbody with a collider.
 
 **Fix.**
 
 1. In the **Map Validation** window, select **Select** next to the message.
-1. In the **Inspector**, select **Add Component** and add a Rigidbody.
-1. Make sure that the GameObject has an enabled collider. Without one, the build skips the Rigidbody.
+1. In the **Inspector**, if the GameObject has no Rigidbody, select **Add Component** and add one.
+1. Make sure that the GameObject or its child has an enabled collider.
 
 See also: [Move objects along a clip](markers.md#motion)
 
@@ -221,7 +221,7 @@ See also: [Move objects along a clip](markers.md#motion)
 
 Message: `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:881-882 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:890-891 -->
 
 **Cause.** The object with the Motion marker is a child of an object with a Rigidbody. The clip is sampled in the space of the parent, and a parent that moves would carry the object off its path.
 
@@ -236,14 +236,13 @@ See also: [Move objects along a clip](markers.md#motion)
 
 Message: `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.`, or another message that starts with `Motion marker on '<object>':`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:908; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:917; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
 
 **Cause.** The clip doesn't fit the marker. The messages name the problem: <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:55-83 -->
 
 - `does not animate the position or rotation of the object itself`: the clip animates only children, the scale or other components. The marker uses only curves with an empty path on the Transform.
 - `humanoid clip '<clip>' cannot move a Rigidbody`: the clip is a humanoid clip.
 - `must last more than 0 and at most 600 s`: the clip is empty or longer than 600 s.
-- `<n> samples exceed 72000`: the clip and **Bake samples per second** give too many poses.
 
 **Fix.**
 
@@ -257,7 +256,7 @@ See also: [Move objects along a clip](markers.md#motion)
 
 Message: `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.`
 
-Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:920-929 -->
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:930-936 -->
 
 **Cause.** The pose at the end of the clip differs from its first pose by more than 1 cm or 0.5°. In the game, the cycle restarts from the first pose, so the object jumps there.
 
@@ -477,7 +476,7 @@ See also: [Run validation](validation.md#run)
 
 Message: `'<object>': Bounds Size is <size>. Set it to the size of the map in world units, or the minimap collapses to a point in game.`
 
-Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1016-1018 -->
+Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1030-1032 -->
 
 **Cause.** The X or the Y value of **Bounds Size** on the Minimap component is zero. Without a size, the minimap collapses to a point in the game.
 
@@ -495,7 +494,7 @@ See also: [Create the Minimap and frame its area](minimap-and-images.md#frame-ar
 
 Message: `'<object>': no textures assigned. Add at least one entry with a Main Texture.`
 
-Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1024-1025 -->
+Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1038-1039 -->
 
 **Cause.** The **Textures** list of the Minimap component is empty. Two related errors have the same fix: `'<object>': Textures element <i> has no Main Texture assigned.` and `'<object>': Textures element <i> is a <type>. Only Texture2D can be exported.`
 
@@ -513,7 +512,7 @@ See also: [Assign the minimap image](minimap-and-images.md#assign-minimap) · [C
 
 Message: `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.`
 
-Severity: Error (blocks the build) · Category: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:961-963 -->
+Severity: Error (blocks the build) · Category: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:975-977 -->
 
 **Cause.** A MeshCollider with **Convex** cleared is on a Rigidbody's object or inside it, and the Rigidbody has **Is Kinematic** cleared. The game's physics can't move a non-convex mesh collider.
 
@@ -558,7 +557,9 @@ The following table lists every error that stops a build during export, or an ex
 | `Rigidbody '<name>': MeshCollider has no mesh.` | An enabled MeshCollider of a dynamic object has no **Mesh**. | Assign a mesh to the MeshCollider, or remove the collider. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyExporter.cs:75 --> |
 | `Rigidbody '<name>': a dynamic MeshCollider must be Convex.` | A Rigidbody with **Is Kinematic** cleared has a MeshCollider with **Convex** cleared. | Select **Convex** on the MeshCollider. [Details](#msg-rigidbody-convex) |
 | `Put Rigidbody on the Animator root or above it; a baked animation cannot contain independent moving bodies.` | A Rigidbody is inside the hierarchy of an Animator that an Animation marker bakes. | Move the Rigidbody to the Animator's object or to one of its parents. [Details](#msg-rigidbody-in-animation) |
-| `Motion marker on '<name>': a moving Rigidbody cannot be inside another Rigidbody.` | A Rigidbody with a Motion marker is a child of an object with a Rigidbody. Validation reports it first. | Move the object out of the parent with the Rigidbody. [Details](#msg-motion-nested-body) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:603 --> |
+| `Motion marker on '<name>': a moving Rigidbody cannot be inside another Rigidbody.` | A Rigidbody with a Motion marker is a child of an object with a Rigidbody. Validation reports it first. | Move the object out of the parent with the Rigidbody. [Details](#msg-motion-nested-body) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:614 --> |
+| `Motion marker on '<name>': the Rigidbody has no enabled supported colliders, so it is not exported and cannot move.` | A Rigidbody with a Motion marker has no enabled box, sphere, capsule or mesh collider. Validation reports it first. | Add a collider to the object, or enable the one it has. [Details](#msg-motion-no-rigidbody) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:604-607 --> |
+| `Motion markers have more than 1000000 samples together. Lower Samples Per Second or shorten the clips.` | The clips of all Motion markers together give more poses than the game loads. Validation reports it first. | Lower **Bake samples per second** of the longest clips, or shorten them. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:619-622 --> |
 | `Motion marker on '<name>': clip '<clip>' does not animate the position or rotation of the object itself.`, or another message that starts with `Motion marker on '<name>':` | The clip of a Motion marker doesn't fit it. Validation reports it first. | Fix what the message names. [Details](#msg-motion-clip) |
 | `Animation marker '<name>' needs an Animator inside the exported map.` | The marker's Animator, from its **Animator** field or its own object, is tagged `Garbage`, is inside an object tagged `Garbage`, or isn't in the map scene. Validation doesn't check this. | Assign an Animator from the map scene, outside any `Garbage` subtree. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:31-33 --> |
 | `Animator '<name>' has multiple Animation markers.` | Two or more Animation markers use the same Animator. | Keep one Animation marker for each Animator. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:34-35 --> |

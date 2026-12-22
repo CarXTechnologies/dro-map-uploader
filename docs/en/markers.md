@@ -237,7 +237,7 @@ Validation checks only that the marker has an Animator with clips: `Animation ma
 - The hierarchy has at least one enabled MeshRenderer or SkinnedMeshRenderer, every such renderer has a mesh, and each mesh has as many materials as submeshes.
 - The baked data stays within its size limit. Otherwise the build reports `VAT for '<name>' is too large …`; reduce the vertices, the clips or **Bake frames per second**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:128 -->
 
-An Animator or SkinnedMeshRenderer without an Animation marker isn't exported, and validation shows a Components note for it. The game plays the baked clips only: Animator transitions, parameters, events, scripts and IK aren't reproduced, and collider shapes don't deform with the animation. For the full scope, see [Supported scope](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/VertexAnimation.md#supported-scope) in the SDK's VertexAnimation.md.
+An Animator or SkinnedMeshRenderer without an Animation marker isn't exported, and validation shows a Components note for it. The game plays the baked clips only: Animator transitions, parameters, events, scripts and IK aren't reproduced, and collider shapes don't deform with the animation. For the full scope, see [Supported scope](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/VertexAnimation.md#supported-scope) in the SDK's VertexAnimation.md.
 
 <a name="motion"></a>
 ## Move objects along a clip
@@ -257,7 +257,7 @@ Result: in the game, the object repeats the clip in a loop.
 
 For a working example, open the scene `Assets/MapResources/Polygon/Polygon.unity` and select one of its three objects with a Motion marker: `Time` is a press, and `Cube` and `Pusher` are pushers. Their clips are in `Assets/MapResources/Polygon/Animations`.
 
-The Motion marker has these fields: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:112-115 -->
+The Motion marker has these fields: <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionMarkerSettings.cs:13-22 -->
 
 | Option | Default | What it does | When to change |
 | --- | --- | --- | --- |
@@ -268,11 +268,12 @@ The Motion marker has these fields: <!-- src: Assets/Plugins/CarX.Modding.Creato
 
 The clip moves the GameObject in the space of its parent, as an Animator on the GameObject would play it, so make the clip with the GameObject in its place in the map. If you record the clip in the **Animation** window, Unity adds an Animator to the GameObject. Validation doesn't report that Animator, and the build doesn't export it.
 
-Validation checks the following rules, and a failed rule blocks the build: <!-- src: Assets/Editor/Validation/SceneValidator.cs:873-908 -->
+Validation checks the following rules, and a failed rule blocks the build: <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-917 -->
 
-- The GameObject has a Rigidbody, and no Rigidbody is on its parents. The clip is sampled in the space of the parent, and a parent that moves would carry the object off its path.
+- The GameObject has a Rigidbody with at least one enabled box, sphere, capsule or mesh collider, and no Rigidbody is on its parents. The clip is sampled in the space of the parent, and a parent that moves would carry the object off its path.
 - The clip is assigned, isn't humanoid and animates the position or rotation of the GameObject itself.
-- The clip lasts more than 0 and at most 600 s, and at **Bake samples per second** gives at most 72 000 poses. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:21-22 -->
+- The clip lasts more than 0 and at most 600 s. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:25 -->
+- All Motion markers of the map together give at most 1 000 000 poses. A marker gives the length of its clip in seconds multiplied by **Bake samples per second**, plus one. <!-- src: Assets/Editor/Validation/SceneValidator.cs:945-950; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:24 -->
 
 Validation also warns about a clip that ends at a different pose than it starts, and about curves that the marker ignores.
 
@@ -280,8 +281,8 @@ In the game:
 
 - The object follows the poses of the clip, not its scene pose. **Use Gravity** and **Constraints** of its Rigidbody don't apply; its mass, colliders and physics materials do. <!-- src: game -->
 - A dynamic Rigidbody, with **Is Kinematic** cleared, moves like the game's own moving props: it pushes cars and other dynamic objects, a collision can push it off its path for a moment but can't turn it, it then returns to the clip, and the wheels don't drive on it. It passes through the map's static colliders and kinematic Rigidbodies, so a part that slides into a wall or starts inside one doesn't get stuck. A kinematic Rigidbody collides like the map's static geometry, so cars can drive on it. <!-- src: game -->
-- Offline, the cycle starts when the map loads. In online rooms, the game takes the time from the room's server, so every player sees the object at the same point of its cycle, and doesn't sync the object as a dynamic object. <!-- src: game -->
-- When the object would have to move faster than 200 m/s, for example when a clip that doesn't loop restarts, the game moves it to its new pose at once. <!-- src: game -->
+- Offline, the game runs the cycle on its own clock. In online rooms, the game takes the time from the room's server, so every player sees the object at the same point of its cycle, and doesn't sync the object as a dynamic object. <!-- src: game -->
+- When a clip that ends at a different pose than it starts begins its cycle again, or the object would have to move faster than 200 m/s, the game moves it to its new pose at once, without pushing what is on the way. <!-- src: game -->
 - Game versions without Motion support load the object as an ordinary Rigidbody that stays at its scene pose until something pushes it. In an online room with such game versions, the other dynamic objects of the map aren't kept in sync. <!-- src: game -->
 
 <a name="material"></a>
@@ -328,7 +329,7 @@ The following screenshot shows a Material marker on a LODGroup object, with its 
 
 `MAT_LAYERS4` blends four layers by the mesh's vertex colors: RGB is the layer mask and A tints the albedo. A mesh without vertex colors is exported white and shows only the fourth layer. The game keeps the vertex colors of a mesh with `MAT_LAYERS4`, so they also multiply the emission of the mesh's other submeshes. Put emissive parts on a separate GameObject: build optimization merges objects with `MAT_LAYERS4` only with each other, so that object stays a separate mesh. Validation warns about a mesh without vertex colors and about a mesh that mixes `MAT_LAYERS4` and emission.
 
-The SDK's RenderCoreMaterial.md describes the alpha-test, `MAT_LAYERS4`, emission and `MAT_INTERIOR` variants in [Variant notes](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RenderCoreMaterial.md#variant-notes), and when an entry needs **Export from material** again in [Revision policy](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/RenderCoreMaterial.md#revision-policy). For how Layered Lit materials are exported, see [LayeredPbr.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/9350f21292514618b3909dfe8c6f9011db9cb3ea/LayeredPbr.md).
+The SDK's RenderCoreMaterial.md describes the alpha-test, `MAT_LAYERS4`, emission and `MAT_INTERIOR` variants in [Variant notes](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/RenderCoreMaterial.md#variant-notes), and when an entry needs **Export from material** again in [Revision policy](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/RenderCoreMaterial.md#revision-policy). For how Layered Lit materials are exported, see [LayeredPbr.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/LayeredPbr.md).
 
 <a name="unsupported"></a>
 ## Remove unsupported markers

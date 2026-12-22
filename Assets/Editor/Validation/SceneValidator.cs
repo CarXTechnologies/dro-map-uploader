@@ -851,6 +851,7 @@ namespace Editor.Validation
 		private static void CheckMotionMarkers(MapValidationReport report, List<Transform> transforms)
 		{
 			var moving = 0;
+			var samples = 0;
 			foreach (var transform in transforms)
 			{
 				var markers = transform.GetComponents<GameMarkerData>().Where(m => m.markerData?.head == MarkerData.MotionHead).ToArray();
@@ -873,6 +874,14 @@ namespace Editor.Validation
 					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-rigidbody",
 						$"'{name}' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.", marker);
 					continue;
+				}
+
+				if (!body.GetComponentsInChildren<Collider>(false).Any(collider => collider.enabled && collider.attachedRigidbody == body &&
+					collider is BoxCollider or SphereCollider or CapsuleCollider or MeshCollider))
+				{
+					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-collider",
+						$"'{name}' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. " +
+						"Add a box, sphere, capsule or mesh collider to it.", marker);
 				}
 
 				var parentBody = transform.parent != null ? transform.parent.GetComponentInParent<Rigidbody>() : null;
@@ -910,6 +919,7 @@ namespace Editor.Validation
 				}
 
 				moving++;
+				samples += motion.positions.Length;
 				var ignored = RigidbodyMotionBaker.GetIgnoredBindings(clip).Count();
 				if (ignored > 0)
 				{
@@ -918,10 +928,7 @@ namespace Editor.Validation
 						"components. Only the position and rotation of the object itself are exported.", marker);
 				}
 
-				var first = 0;
-				var last = motion.positions.Length - 1;
-				if (Vector3.Distance(motion.positions[first], motion.positions[last]) > 0.01f ||
-					Quaternion.Angle(motion.rotations[first], motion.rotations[last]) > 0.5f)
+				if (!motion.isLoopClosed)
 				{
 					report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-loop-seam",
 						$"Clip '{clip.name}' on '{name}' ends at a different pose than it starts, so the body jumps back when the cycle " +
@@ -933,6 +940,13 @@ namespace Editor.Validation
 					report.AddCapped(MapValidationSeverity.Info, CategoryPhysics, "motion-ignored-settings",
 						$"'{name}' moves along its clip: its Use Gravity and Constraints settings don't apply in the game.", body);
 				}
+			}
+
+			if (samples > RigidbodyMotionInstance.MaxTotalSampleCount)
+			{
+				report.Error(CategoryMarkers,
+					$"The Motion markers of the map have {samples} poses together, and the game loads at most {RigidbodyMotionInstance.MaxTotalSampleCount}. " +
+					"Lower Bake samples per second or shorten the clips.");
 			}
 
 			if (moving > 0)
