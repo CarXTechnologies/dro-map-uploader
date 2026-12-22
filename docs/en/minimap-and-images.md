@@ -135,13 +135,13 @@ To capture an image:
 1. Optional: For a smoother image, in **Samples**, enter a supersampling factor, for example `4`. The default is 1. <!-- src: Assets/Scripts/CaptureCamera.cs:9 -->
 1. Optional: For a transparent background, select **Clip Background**.
 1. Select **Capture**.
-   Unity renders the image and opens the `Save Capture` dialog in the project's `Assets` folder. <!-- src: Assets/Editor/CaptureCameraEditor.cs:86 -->
+   Unity renders the image and opens the `Save Capture` dialog in the project's `Assets` folder. <!-- src: Assets/Editor/CaptureCameraEditor.cs:28 -->
 1. In the dialog, open a folder inside `Assets`, for example `Assets/MapResources/<MapName>/`, enter a file name, and select **Save**.
    If you cancel the dialog, nothing is saved.
 
-Result: the PNG appears in the **Project** window with **Read/Write** on and **Non-Power of 2** set to **None**. It passes the Read/Write check for the Icon and the Preview, and Unity doesn't resize it when its sides aren't powers of two, such as 1920 × 1080. With **Clip Background**, **Alpha Is Transparency** is on too. The file must still stay within the size limits in [Image requirements](#images). <!-- src: Assets/Editor/CaptureCameraEditor.cs:111-114 -->
+Result: the PNG appears in the **Project** window with **Read/Write** on and **Non-Power of 2** set to **None**. It passes the Read/Write check for the Icon and the Preview, and Unity doesn't resize it when its sides aren't powers of two, such as 1920 × 1080. With **Clip Background**, **Alpha Is Transparency** is on too. The file must still stay within the size limits in [Image requirements](#images). <!-- src: Assets/Editor/CaptureCameraEditor.cs:43-46 -->
 
-Save inside `Assets` to use the image in the map. Saved anywhere else, the PNG file is written without these import settings, and the Console shows `Capture saved outside the project: <path>. Copy it into Assets to use it as an icon, preview or minimap.` A copy that you put into `Assets` later gets Unity's default import settings, so set them as described in [Set the import settings](#import-settings). <!-- src: Assets/Editor/CaptureCameraEditor.cs:120 -->
+Save inside `Assets` to use the image in the map. Saved anywhere else, the PNG file is written without these import settings, and the Console shows `Capture saved outside the project: <path>. Copy it into Assets to use it as an icon, preview or minimap.` A copy that you put into `Assets` later gets Unity's default import settings, so set them as described in [Set the import settings](#import-settings). <!-- src: Assets/Editor/CaptureCameraEditor.cs:52 -->
 
 Each CaptureCamera component has its own **Capture** button, so one camera can produce several images. The TestMap camera `Screen/PreviewScreen` has two components, one for the Preview and one for the Icon:
 
@@ -192,6 +192,7 @@ After you capture the image, assign it to **Main Texture** on the Minimap compon
 
 - Without **Clip Background**, Capture renders the camera's view as the camera is set up. A camera whose **Background Type** is **Sky** captures the sky.
 - With **Clip Background**, Capture renders the view twice, on black and on white, and computes the transparency from the difference. Post-processing, such as tonemapping and bloom, and anti-aliasing are off for these two renders, so the image can look slightly different from the **Game** view.
+- With **Clip Background**, Capture first lets the camera settle on its exposure as the camera is set up, then holds that exposure for both renders. Without this, automatic exposure would change between the two renders, and the difference would come out as transparency over the whole image. If Capture can't read the exposure, the Console shows a warning that starts with `Capture: could not read the camera exposure`; set **Exposure** to **Fixed** in the scene's volume and capture again. <!-- src: Assets/Editor/CaptureCameraEditor.cs:91,268 -->
 - Capture turns off **Occlusion Culling** on the camera while it renders. Afterwards it restores **Occlusion Culling** and the other camera settings that it changes.
 
 <a name="images"></a>
@@ -219,7 +220,7 @@ Validation checks the Icon and the Preview that you assign on the **Map** tab, a
 <a name="import-settings"></a>
 ### Set the import settings
 
-CaptureCamera sets **Read/Write** and **Non-Power of 2** itself for a capture that you save inside `Assets`. Set them by hand for any other image: one made in an image editor, or a capture that you copied into `Assets` later. <!-- src: Assets/Editor/CaptureCameraEditor.cs:114 -->
+CaptureCamera sets **Read/Write** and **Non-Power of 2** itself for a capture that you save inside `Assets`. Set them by hand for any other image: one made in an image editor, or a capture that you copied into `Assets` later. <!-- src: Assets/Editor/CaptureCameraEditor.cs:46 -->
 
 **Read/Write** is required only for the Icon and the Preview, but the size settings matter for all three images. By default, Unity resizes an image whose sides aren't powers of two, for example 1920 × 1080 to 2048 × 1024. The minimap is stretched to its rectangle anyway, but a resized Icon or Preview shows in the game with the wrong proportions.
 
