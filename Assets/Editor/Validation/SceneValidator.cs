@@ -854,91 +854,17 @@ namespace Editor.Validation
 			var samples = 0;
 			foreach (var transform in transforms)
 			{
-				var markers = transform.GetComponents<GameMarkerData>().Where(m => m.markerData?.head == MarkerData.MotionHead).ToArray();
-				if (markers.Length == 0)
+				// The exporter takes only active Rigidbodies, so an inactive marker isn't an error.
+				if (!transform.gameObject.activeInHierarchy)
 				{
 					continue;
 				}
 
-				var marker = markers[0];
-				var name = transform.name;
-				if (markers.Length > 1)
+				var markerSamples = CheckMotionMarker(report, transform);
+				if (markerSamples > 0)
 				{
-					report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-duplicate",
-						$"'{name}' has {markers.Length} Motion markers. Only the first one is exported; remove the others.", markers[1]);
-				}
-
-				var body = transform.GetComponent<Rigidbody>();
-				if (body == null)
-				{
-					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-rigidbody",
-						$"'{name}' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.", marker);
-					continue;
-				}
-
-				if (!body.GetComponentsInChildren<Collider>(false).Any(collider => collider.enabled && collider.attachedRigidbody == body &&
-					collider is BoxCollider or SphereCollider or CapsuleCollider or MeshCollider))
-				{
-					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-collider",
-						$"'{name}' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. " +
-						"Add a box, sphere, capsule or mesh collider to it.", marker);
-				}
-
-				var parentBody = transform.parent != null ? transform.parent.GetComponentInParent<Rigidbody>() : null;
-				if (parentBody != null)
-				{
-					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-nested-body",
-						$"'{name}' moves inside the Rigidbody '{parentBody.name}'. A Rigidbody with a Motion marker can't have a Rigidbody above it.", marker);
-				}
-
-				var settings = marker.markerData.value as RigidbodyMotionMarkerSettings;
-				var clip = settings?.clip;
-				if (clip == null)
-				{
-					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-clip",
-						$"The Motion marker on '{name}' has no clip. Assign an animation clip that moves this object.", marker);
-					continue;
-				}
-
-				if (settings.speed <= 0 || settings.speed > RigidbodyMotionInstance.MaxSpeed || !float.IsFinite(settings.speed))
-				{
-					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-speed",
-						$"The Motion marker on '{name}' has a playback speed of {settings.speed}. Set a speed above 0 and at most {RigidbodyMotionInstance.MaxSpeed}.", marker);
-					continue;
-				}
-
-				RigidbodyMotionInstance motion;
-				try
-				{
-					motion = RigidbodyMotionBaker.Bake(body, settings, 1);
-				}
-				catch (InvalidOperationException exception)
-				{
-					report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-clip", exception.Message, marker);
-					continue;
-				}
-
-				moving++;
-				samples += motion.positions.Length;
-				var ignored = RigidbodyMotionBaker.GetIgnoredBindings(clip).Count();
-				if (ignored > 0)
-				{
-					report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-ignored-curves",
-						$"Clip '{clip.name}' on '{name}' has {ignored} curves that a moving Rigidbody ignores: other objects, scale or other " +
-						"components. Only the position and rotation of the object itself are exported.", marker);
-				}
-
-				if (!motion.isLoopClosed)
-				{
-					report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-loop-seam",
-						$"Clip '{clip.name}' on '{name}' ends at a different pose than it starts, so the body jumps back when the cycle " +
-						"restarts. Make the last key match the first one.", marker);
-				}
-
-				if (!body.isKinematic && (body.useGravity || body.constraints != RigidbodyConstraints.None))
-				{
-					report.AddCapped(MapValidationSeverity.Info, CategoryPhysics, "motion-ignored-settings",
-						$"'{name}' moves along its clip: its Use Gravity and Constraints settings don't apply in the game.", body);
+					moving++;
+					samples += markerSamples;
 				}
 			}
 
@@ -955,6 +881,101 @@ namespace Editor.Validation
 					$"{moving} Rigidbod{(moving == 1 ? "y moves" : "ies move")} along clips. Game versions without Motion support load them as " +
 					"ordinary Rigidbodies that stay at their scene pose until something pushes them.");
 			}
+		}
+
+		/// <summary>
+		/// Checks the Motion marker of one object and returns the number of poses it exports, or 0 when the object doesn't move.
+		/// </summary>
+		private static int CheckMotionMarker(MapValidationReport report, Transform transform)
+		{
+			var markers = transform.GetComponents<GameMarkerData>().Where(m => m.markerData?.head == MarkerData.MotionHead).ToArray();
+			if (markers.Length == 0)
+			{
+				return 0;
+			}
+
+			var marker = markers[0];
+			var name = transform.name;
+			if (markers.Length > 1)
+			{
+				report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-duplicate",
+					$"'{name}' has {markers.Length} Motion markers. Only the first one is exported; remove the others.", markers[1]);
+			}
+
+			var body = transform.GetComponent<Rigidbody>();
+			if (body == null)
+			{
+				report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-rigidbody",
+					$"'{name}' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.", marker);
+				return 0;
+			}
+
+			var hasCollider = body.GetComponentsInChildren<Collider>(false).Any(collider =>
+				collider.enabled && collider.attachedRigidbody == body && !IsExcluded(collider.transform) &&
+				collider is BoxCollider or SphereCollider or CapsuleCollider or MeshCollider);
+			if (!hasCollider)
+			{
+				report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-collider",
+					$"'{name}' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. " +
+					"Add a box, sphere, capsule or mesh collider to it.", marker);
+			}
+
+			var parentBody = transform.parent != null ? transform.parent.GetComponentInParent<Rigidbody>() : null;
+			if (parentBody != null)
+			{
+				report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-nested-body",
+					$"'{name}' moves inside the Rigidbody '{parentBody.name}'. A Rigidbody with a Motion marker can't have a Rigidbody above it.", marker);
+			}
+
+			var settings = marker.markerData.value as RigidbodyMotionMarkerSettings;
+			var clip = settings?.clip;
+			if (clip == null)
+			{
+				report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-no-clip",
+					$"The Motion marker on '{name}' has no clip. Assign an animation clip that moves this object.", marker);
+				return 0;
+			}
+
+			if (settings.speed <= 0 || settings.speed > RigidbodyMotionInstance.MaxSpeed || !float.IsFinite(settings.speed))
+			{
+				report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-speed",
+					$"The Motion marker on '{name}' has a playback speed of {settings.speed}. Set a speed above 0 and at most {RigidbodyMotionInstance.MaxSpeed}.", marker);
+				return 0;
+			}
+
+			RigidbodyMotionInstance motion;
+			try
+			{
+				motion = RigidbodyMotionBaker.Bake(body, settings, 1);
+			}
+			catch (InvalidOperationException exception)
+			{
+				report.AddCapped(MapValidationSeverity.Error, CategoryMarkers, "motion-clip", exception.Message, marker);
+				return 0;
+			}
+
+			var ignored = RigidbodyMotionBaker.GetIgnoredBindings(clip).Count();
+			if (ignored > 0)
+			{
+				report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-ignored-curves",
+					$"Clip '{clip.name}' on '{name}' has {ignored} curves that a moving Rigidbody ignores: other objects, scale or other " +
+					"components. Only the position and rotation of the object itself are exported.", marker);
+			}
+
+			if (!motion.isLoopClosed)
+			{
+				report.AddCapped(MapValidationSeverity.Warning, CategoryMarkers, "motion-loop-seam",
+					$"Clip '{clip.name}' on '{name}' ends at a different pose than it starts, so the body jumps back when the cycle " +
+					"restarts. Make the last key match the first one.", marker);
+			}
+
+			if (!body.isKinematic && (body.useGravity || body.constraints != RigidbodyConstraints.None))
+			{
+				report.AddCapped(MapValidationSeverity.Info, CategoryPhysics, "motion-ignored-settings",
+					$"'{name}' moves along its clip: its Use Gravity and Constraints settings don't apply in the game.", body);
+			}
+
+			return motion.positions.Length;
 		}
 
 		private static void CheckPhysics(MapValidationReport report, List<Transform> transforms)

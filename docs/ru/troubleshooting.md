@@ -109,7 +109,7 @@
 
 Сообщение: `Build optimization is off: static meshes and colliders are exported as-is, without sector chunking, collider simplification or LODs. Large maps get more draw calls, heavier physics and longer loading. Enable it in Build > Optimization.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:988-990 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009-1011 -->
 
 **Причина.** Для этой карты снят флажок **Оптимизировать сборку** (Optimize build). Статические меши и коллайдеры экспортируются как есть, без секторов и LOD, поэтому большая карта в игре рисуется и загружается медленнее.
 
@@ -128,9 +128,9 @@
 
 Сообщение: `'<object>' (<mesh>): static <kind>, <n> triangles, world bounds <x> x <y> x <z> m. Exceeds sector budget (<size> m / <n> triangles). Review Build > Optimization; size alone does not prove a performance issue.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1004-1006 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1025-1027 -->
 
-**Причина.** Статический меш для рендера или включённый MeshCollider, который не является триггером и не выпуклый, больше, чем **Размер сектора (м)** (Sector size (m)), или содержит больше треугольников, чем **Треугольников на меш** (Max triangles per mesh), а сборка экспортирует его целиком: снят флажок **Оптимизировать сборку** или флажок разбиения для этого вида мешей. При стандартных настройках это предупреждение не появляется. Какие меши охватывает проверка, см. в разделе [Бюджет сектора](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009 -->
+**Причина.** Статический меш для рендера или включённый MeshCollider, который не является триггером и не выпуклый, больше, чем **Размер сектора (м)** (Sector size (m)), или содержит больше треугольников, чем **Треугольников на меш** (Max triangles per mesh), а сборка экспортирует его целиком: снят флажок **Оптимизировать сборку** или флажок разбиения для этого вида мешей. При стандартных настройках это предупреждение не появляется. Какие меши охватывает проверка, см. в разделе [Бюджет сектора](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1030 -->
 
 **Исправление.** На вкладке **Сборка**, в разделе **Оптимизация**, установите флажок **Оптимизировать сборку** и флажок разбиения для этого вида мешей, затем соберите карту и прокатитесь по ней, чтобы проверить результат. Если флажок должен остаться снятым, разделите меш в своём 3D-редакторе.
 
@@ -204,15 +204,15 @@
 
 Сообщение: `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.` или `'<object>' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. Add a box, sphere, capsule or mesh collider to it.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-875 -->
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:908-909 -->
 
-**Причина.** Маркер Motion двигает Rigidbody на своём GameObject, а на этом GameObject его нет. Rigidbody на родителе или дочернем объекте не считается. Во втором сообщении у Rigidbody нет включённого коллайдера (box, sphere, capsule или mesh), а сборка экспортирует только Rigidbody с коллайдером.
+**Причина.** Маркер Motion двигает Rigidbody на своём GameObject, а на этом GameObject его нет. Rigidbody на родителе или дочернем объекте не считается. Во втором сообщении у Rigidbody нет включённого коллайдера (box, sphere, capsule или mesh), а сборка экспортирует только Rigidbody с коллайдером. Коллайдер на неактивном объекте или под тегом `Garbage` не считается.
 
 **Исправление.**
 
 1. В окне **Map Validation** нажмите **Select** рядом с сообщением.
 1. Если на GameObject нет Rigidbody, в окне **Inspector** нажмите **Add Component** и добавьте его.
-1. Убедитесь, что на GameObject или его дочернем объекте есть включённый коллайдер.
+1. Убедитесь, что на GameObject или его дочернем объекте есть включённый коллайдер, а объект с коллайдером активен и не помечен тегом `Garbage`.
 
 См. также: [Движение объектов по клипу](markers.md#motion)
 
@@ -221,7 +221,7 @@
 
 Сообщение: `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:890-891 -->
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:926-927 -->
 
 **Причина.** Объект с маркером Motion — дочерний объект объекта с Rigidbody. Клип снимается в пространстве родителя, и движущийся родитель уводил бы объект с его траектории.
 
@@ -236,7 +236,7 @@
 
 Сообщение: `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.` или другое сообщение, которое начинается с `Motion marker on '<object>':`
 
-Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:917; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:953; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
 
 **Причина.** Клип не подходит маркеру. Сообщения называют проблему: <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:55-83 -->
 
@@ -256,7 +256,7 @@
 
 Сообщение: `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:930-936 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:964-970 -->
 
 **Причина.** Поза в конце клипа отличается от первой позы больше чем на 1 см или 0,5°. В игре цикл начинается заново с первой позы, и объект прыгает в неё.
 
@@ -476,7 +476,7 @@
 
 Сообщение: `'<object>': Bounds Size is <size>. Set it to the size of the map in world units, or the minimap collapses to a point in game.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1030-1032 -->
+Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1051-1053 -->
 
 **Причина.** Значение X или Y поля **Bounds Size** компонента Minimap равно нулю. Без размера мини-карта в игре сжимается в точку.
 
@@ -494,7 +494,7 @@
 
 Сообщение: `'<object>': no textures assigned. Add at least one entry with a Main Texture.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1038-1039 -->
+Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1059-1060 -->
 
 **Причина.** Список **Textures** компонента Minimap пуст. Две связанные ошибки исправляются так же: `'<object>': Textures element <i> has no Main Texture assigned.` и `'<object>': Textures element <i> is a <type>. Only Texture2D can be exported.`
 
@@ -512,7 +512,7 @@
 
 Сообщение: `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:975-977 -->
+Уровень: ошибка (блокирует сборку) · Категория: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:996-998 -->
 
 **Причина.** MeshCollider со снятым флажком **Convex** находится на объекте Rigidbody или внутри него, а у Rigidbody снят флажок **Is Kinematic**. Физика игры не может двигать невыпуклый меш-коллайдер.
 

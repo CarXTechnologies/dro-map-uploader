@@ -103,7 +103,7 @@ DrawZoneBehaviour не экспортируется, и проверка его 
 
 ### Что проверяется
 
-**Проверить карту** сообщает о следующих ошибках мини-карты. Первые две относятся к категории Budget, остальные — к категории Minimap. <!-- src: Assets/Editor/Validation/SceneValidator.cs:1015-1064 -->
+**Проверить карту** сообщает о следующих ошибках мини-карты. Первые две относятся к категории Budget, остальные — к категории Minimap. <!-- src: Assets/Editor/Validation/SceneValidator.cs:1036-1085 -->
 
 ```text
 'Minimap': the map has 0, at least 1 is required.

@@ -803,6 +803,44 @@ namespace MapUploader.Tests
 		}
 
 		[Test]
+		public void RejectsAMotionMarkerWhoseOnlyColliderIsGarbage()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+			mover.GetComponent<BoxCollider>().enabled = false;
+			var helper = NewObject("Helper");
+			helper.transform.SetParent(mover.transform, false);
+			helper.AddComponent<BoxCollider>();
+
+			Assert.IsFalse(HasIssue(Validate(FormatBuild.Binary, root), MapValidationSeverity.Error, "no enabled collider"));
+
+			helper.tag = "Garbage";
+
+			Assert.IsTrue(HasIssue(Validate(FormatBuild.Binary, root), MapValidationSeverity.Error, "'Press' has a Motion marker but no enabled collider"));
+		}
+
+		[Test]
+		public void SkipsInactiveMotionMarkersLikeTheExport()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero)).SetActive(false);
+			NewMover("NoClip", root, null).SetActive(false);
+			var group = NewObject("Group");
+			group.transform.SetParent(root.transform, false);
+			NewMarker("NoBody", MarkerData.MotionHead, group);
+			group.SetActive(false);
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsFalse(HasIssue(report, MapValidationSeverity.Error, "Motion marker"),
+				string.Join("\n", report.Issues.Select(issue => issue.message)));
+			Assert.IsFalse(HasIssue(report, MapValidationSeverity.Info, "along clips"));
+			Assert.DoesNotThrow(() => Export(root));
+		}
+
+		[Test]
 		public void RejectsMoreMotionPosesThanTheGameLoads()
 		{
 			var root = NewObject("Track");

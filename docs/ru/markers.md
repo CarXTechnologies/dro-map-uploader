@@ -268,14 +268,14 @@ Animator или SkinnedMeshRenderer без маркера Animation не экс�
 
 Клип двигает GameObject в пространстве его родителя, как его проиграл бы Animator на этом GameObject, поэтому создавайте клип, когда GameObject стоит на своём месте в карте. Если вы записываете клип в окне **Animation**, Unity добавляет на GameObject компонент Animator. Проверка не сообщает об этом Animator, а сборка его не экспортирует.
 
-Проверка контролирует следующие правила, и нарушенное правило блокирует сборку: <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-917 -->
+Проверка контролирует следующие правила, и нарушенное правило блокирует сборку: <!-- src: Assets/Editor/Validation/SceneValidator.cs:908-953 -->
 
 - На GameObject есть Rigidbody хотя бы с одним включённым коллайдером (box, sphere, capsule или mesh), а на его родителях Rigidbody нет. Клип снимается в пространстве родителя, и движущийся родитель уводил бы объект с его траектории.
 - Клип назначен, не является гуманоидным и анимирует позицию или поворот самого GameObject.
 - Клип длится больше 0 и не больше 600 с. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:25 -->
-- Все маркеры Motion карты вместе дают не больше 1 000 000 поз. Один маркер даёт длину клипа в секундах, умноженную на **Bake samples per second**, плюс одну позу. <!-- src: Assets/Editor/Validation/SceneValidator.cs:945-950; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:24 -->
+- Все маркеры Motion карты вместе дают не больше 1 000 000 поз. Один маркер даёт длину клипа в секундах, умноженную на **Bake samples per second**, плюс одну позу. <!-- src: Assets/Editor/Validation/SceneValidator.cs:871-876; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:24 -->
 
-Проверка также предупреждает о клипе, который заканчивается не в той позе, в которой начинается, и о кривых, которые маркер игнорирует.
+Проверка также предупреждает о клипе, который заканчивается не в той позе, в которой начинается, и о кривых, которые маркер игнорирует. Маркер Motion на неактивном GameObject она не проверяет, потому что сборка не экспортирует его Rigidbody.
 
 В игре:
 

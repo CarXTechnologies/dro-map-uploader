@@ -268,14 +268,14 @@ The Motion marker has these fields: <!-- src: Assets/Plugins/CarX.Modding.Creato
 
 The clip moves the GameObject in the space of its parent, as an Animator on the GameObject would play it, so make the clip with the GameObject in its place in the map. If you record the clip in the **Animation** window, Unity adds an Animator to the GameObject. Validation doesn't report that Animator, and the build doesn't export it.
 
-Validation checks the following rules, and a failed rule blocks the build: <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-917 -->
+Validation checks the following rules, and a failed rule blocks the build: <!-- src: Assets/Editor/Validation/SceneValidator.cs:908-953 -->
 
 - The GameObject has a Rigidbody with at least one enabled box, sphere, capsule or mesh collider, and no Rigidbody is on its parents. The clip is sampled in the space of the parent, and a parent that moves would carry the object off its path.
 - The clip is assigned, isn't humanoid and animates the position or rotation of the GameObject itself.
 - The clip lasts more than 0 and at most 600 s. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:25 -->
-- All Motion markers of the map together give at most 1 000 000 poses. A marker gives the length of its clip in seconds multiplied by **Bake samples per second**, plus one. <!-- src: Assets/Editor/Validation/SceneValidator.cs:945-950; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:24 -->
+- All Motion markers of the map together give at most 1 000 000 poses. A marker gives the length of its clip in seconds multiplied by **Bake samples per second**, plus one. <!-- src: Assets/Editor/Validation/SceneValidator.cs:871-876; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:24 -->
 
-Validation also warns about a clip that ends at a different pose than it starts, and about curves that the marker ignores.
+Validation also warns about a clip that ends at a different pose than it starts, and about curves that the marker ignores. It doesn't check a Motion marker on an inactive GameObject, because the build doesn't export its Rigidbody.
 
 In the game:
 

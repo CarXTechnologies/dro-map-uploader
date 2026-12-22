@@ -109,7 +109,7 @@ See also: [LOD groups](scene-setup.md#lod)
 
 Message: `Build optimization is off: static meshes and colliders are exported as-is, without sector chunking, collider simplification or LODs. Large maps get more draw calls, heavier physics and longer loading. Enable it in Build > Optimization.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:988-990 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009-1011 -->
 
 **Cause.** **Optimize build** is turned off for this map. Static meshes and colliders are exported as they are, without sectors or LODs, so a large map draws and loads more slowly in the game.
 
@@ -128,9 +128,9 @@ See also: [Optimization](build.md#optimization)
 
 Message: `'<object>' (<mesh>): static <kind>, <n> triangles, world bounds <x> x <y> x <z> m. Exceeds sector budget (<size> m / <n> triangles). Review Build > Optimization; size alone does not prove a performance issue.`
 
-Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1004-1006 -->
+Severity: Warning (doesn't block the build) · Category: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1025-1027 -->
 
-**Cause.** A static render mesh, or an enabled MeshCollider that isn't a trigger or convex, is larger than **Sector size (m)** or has more triangles than **Max triangles per mesh**, and the build exports it whole: **Optimize build** is off, or the Partition option for this kind of mesh is off. With the default settings, this warning doesn't appear. For which meshes the check covers, see [Sector budget](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009 -->
+**Cause.** A static render mesh, or an enabled MeshCollider that isn't a trigger or convex, is larger than **Sector size (m)** or has more triangles than **Max triangles per mesh**, and the build exports it whole: **Optimize build** is off, or the Partition option for this kind of mesh is off. With the default settings, this warning doesn't appear. For which meshes the check covers, see [Sector budget](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1030 -->
 
 **Fix.** On the **Build** tab, under **Optimization**, turn on **Optimize build** and the Partition option for this kind of mesh, then build the map and drive it to check the result. If you keep the option off, split the mesh in your 3D tool.
 
@@ -204,15 +204,15 @@ See also: [Animate objects with vertex animation](markers.md#animation)
 
 Message: `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.` or `'<object>' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. Add a box, sphere, capsule or mesh collider to it.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-875 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:908-909 -->
 
-**Cause.** A Motion marker moves the Rigidbody on its own GameObject, and this GameObject has none. A Rigidbody on a parent or a child doesn't count. In the second message, the Rigidbody has no enabled box, sphere, capsule or mesh collider, and the build exports only a Rigidbody with a collider.
+**Cause.** A Motion marker moves the Rigidbody on its own GameObject, and this GameObject has none. A Rigidbody on a parent or a child doesn't count. In the second message, the Rigidbody has no enabled box, sphere, capsule or mesh collider, and the build exports only a Rigidbody with a collider. A collider on an inactive object or under the `Garbage` tag doesn't count.
 
 **Fix.**
 
 1. In the **Map Validation** window, select **Select** next to the message.
 1. In the **Inspector**, if the GameObject has no Rigidbody, select **Add Component** and add one.
-1. Make sure that the GameObject or its child has an enabled collider.
+1. Make sure that the GameObject or its child has an enabled collider, and that the object with the collider is active and not tagged `Garbage`.
 
 See also: [Move objects along a clip](markers.md#motion)
 
@@ -221,7 +221,7 @@ See also: [Move objects along a clip](markers.md#motion)
 
 Message: `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:890-891 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:926-927 -->
 
 **Cause.** The object with the Motion marker is a child of an object with a Rigidbody. The clip is sampled in the space of the parent, and a parent that moves would carry the object off its path.
 
@@ -236,7 +236,7 @@ See also: [Move objects along a clip](markers.md#motion)
 
 Message: `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.`, or another message that starts with `Motion marker on '<object>':`
 
-Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:917; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
+Severity: Error (blocks the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:953; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
 
 **Cause.** The clip doesn't fit the marker. The messages name the problem: <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:55-83 -->
 
@@ -256,7 +256,7 @@ See also: [Move objects along a clip](markers.md#motion)
 
 Message: `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.`
 
-Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:930-936 -->
+Severity: Warning (doesn't block the build) · Category: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:964-970 -->
 
 **Cause.** The pose at the end of the clip differs from its first pose by more than 1 cm or 0.5°. In the game, the cycle restarts from the first pose, so the object jumps there.
 
@@ -476,7 +476,7 @@ See also: [Run validation](validation.md#run)
 
 Message: `'<object>': Bounds Size is <size>. Set it to the size of the map in world units, or the minimap collapses to a point in game.`
 
-Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1030-1032 -->
+Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1051-1053 -->
 
 **Cause.** The X or the Y value of **Bounds Size** on the Minimap component is zero. Without a size, the minimap collapses to a point in the game.
 
@@ -494,7 +494,7 @@ See also: [Create the Minimap and frame its area](minimap-and-images.md#frame-ar
 
 Message: `'<object>': no textures assigned. Add at least one entry with a Main Texture.`
 
-Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1038-1039 -->
+Severity: Error (blocks the build) · Category: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1059-1060 -->
 
 **Cause.** The **Textures** list of the Minimap component is empty. Two related errors have the same fix: `'<object>': Textures element <i> has no Main Texture assigned.` and `'<object>': Textures element <i> is a <type>. Only Texture2D can be exported.`
 
@@ -512,7 +512,7 @@ See also: [Assign the minimap image](minimap-and-images.md#assign-minimap) · [C
 
 Message: `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.`
 
-Severity: Error (blocks the build) · Category: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:975-977 -->
+Severity: Error (blocks the build) · Category: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:996-998 -->
 
 **Cause.** A MeshCollider with **Convex** cleared is on a Rigidbody's object or inside it, and the Rigidbody has **Is Kinematic** cleared. The game's physics can't move a non-convex mesh collider.
 
