@@ -22,26 +22,25 @@ MonoBehaviour:
 
 
       - Surface
-      pads: asphalt, wet snowy asphalt, grass, sand, dirt, gravel, brick, metal and
-      wood.
-
-      - Walls of brick, metal, plastic, wood and snow.
-
-      - Ramps,
-      trampolines, a bridge, platforms, cylinders and a field of bumps.
+      pads: asphalt, wet asphalt, grass, sand, dirt, gravel, brick, metal and wood.
 
       -
-      Moving parts: a press that comes down to the floor and two pushers.
+      Walls of brick, metal, plastic, wood and snow.
 
-      -
-      Physics props: a plastic cube tower, movable cubes and columns.
+      - Ramps, trampolines,
+      a bridge, platforms, cylinders and a field of bumps.
 
-      - A
-      3 km straight runway for top speed runs.
+      - Moving parts:
+      a press that comes down to the floor and two pushers.
+
+      - Physics props:
+      a plastic cube tower, movable cubes and columns.
+
+      - A 3 km straight runway
+      for top speed runs.
 
 
-      Spawn points: Start, Surfaces
-      and Runway.'
+      Spawn points: Start, Surfaces and Runway.'
     icon: {fileID: 2800000, guid: 686c5f3d8044f1e43b9cebf848aaada1, type: 3}
     largeIcon: {fileID: 2800000, guid: 6f3eb594c314750458341763aca9edba, type: 3}
     authors:

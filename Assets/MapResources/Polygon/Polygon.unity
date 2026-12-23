@@ -9250,19 +9250,43 @@ MonoBehaviour:
     head: Road
     param: Road/asphalt
     value:
-      rid: -2
+      rid: 2953957222896107522
     customValue:
-      rid: -2
+      rid: 2953957222896107523
     index: 2
-    lastHeadObject: 
+    lastHeadObject: Road/asphalt
     templateName: 
     templateIndex: 0
     templateConfig: {fileID: 0}
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
+    - rid: 2953957222896107522
+      type: {class: PhysicMaterialProperties, ns: CarX.Modding.Creator.Runtime, asm: CarX.Modding.Creator}
+      data:
+        friction: 1
+        rollFriction: 0.01
+        bumpMin: 0
+        bumpMax: 0
+        bumpScale: 100
+        bump2Min: 0
+        bump2Max: 0
+        bump2Scale: 0
+        waterRate: 0
+        surfaceType: 0
+    - rid: 2953957222896107523
+      type: {class: PhysicMaterialProperties, ns: CarX.Modding.Creator.Runtime, asm: CarX.Modding.Creator}
+      data:
+        friction: 1
+        rollFriction: 0.01
+        bumpMin: 0
+        bumpMax: 0
+        bumpScale: 100
+        bump2Min: 0
+        bump2Max: 0
+        bump2Scale: 0
+        waterRate: 0
+        surfaceType: 0
 --- !u!65 &133269094
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -64977,7 +65001,7 @@ GameObject:
   - component: {fileID: 1114687448}
   - component: {fileID: 1114687447}
   m_Layer: 0
-  m_Name: SnowAshpalt
+  m_Name: WetAshpalt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65012,24 +65036,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: MapUploader.Runtime::GameMarkerData
   markerData:
     head: Road
-    param: Road/snow_asphalt
+    param: Road/liquid_water
     value:
-      rid: 2953957150365843532
+      rid: 2953957247538692096
     customValue:
-      rid: 2953957150365843533
-    index: 22
-    lastHeadObject: Road/snow_asphalt
+      rid: 2953957247538692097
+    index: 13
+    lastHeadObject: Road/liquid_water
     templateName: 
     templateIndex: 0
     templateConfig: {fileID: 0}
   references:
     version: 2
     RefIds:
-    - rid: 2953957150365843532
+    - rid: 2953957247538692096
       type: {class: PhysicMaterialProperties, ns: CarX.Modding.Creator.Runtime, asm: CarX.Modding.Creator}
       data:
-        friction: 0.73
-        rollFriction: 0.025
+        friction: 0.9
+        rollFriction: 0.02
         bumpMin: 0
         bumpMax: 0
         bumpScale: 30
@@ -65037,12 +65061,12 @@ MonoBehaviour:
         bump2Max: 0
         bump2Scale: 0
         waterRate: 0
-        surfaceType: 5
-    - rid: 2953957150365843533
+        surfaceType: 4
+    - rid: 2953957247538692097
       type: {class: PhysicMaterialProperties, ns: CarX.Modding.Creator.Runtime, asm: CarX.Modding.Creator}
       data:
-        friction: 0.73
-        rollFriction: 0.025
+        friction: 0.9
+        rollFriction: 0.02
         bumpMin: 0
         bumpMax: 0
         bumpScale: 30
@@ -65050,7 +65074,7 @@ MonoBehaviour:
         bump2Max: 0
         bump2Scale: 0
         waterRate: 0
-        surfaceType: 5
+        surfaceType: 4
 --- !u!65 &1114687448
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -109422,19 +109446,43 @@ MonoBehaviour:
     head: Road
     param: Road/asphalt
     value:
-      rid: -2
+      rid: 2953957222896107524
     customValue:
-      rid: -2
+      rid: 2953957222896107525
     index: 2
-    lastHeadObject: 
+    lastHeadObject: Road/asphalt
     templateName: 
     templateIndex: 0
     templateConfig: {fileID: 0}
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
+    - rid: 2953957222896107524
+      type: {class: PhysicMaterialProperties, ns: CarX.Modding.Creator.Runtime, asm: CarX.Modding.Creator}
+      data:
+        friction: 1
+        rollFriction: 0.01
+        bumpMin: 0
+        bumpMax: 0
+        bumpScale: 100
+        bump2Min: 0
+        bump2Max: 0
+        bump2Scale: 0
+        waterRate: 0
+        surfaceType: 0
+    - rid: 2953957222896107525
+      type: {class: PhysicMaterialProperties, ns: CarX.Modding.Creator.Runtime, asm: CarX.Modding.Creator}
+      data:
+        friction: 1
+        rollFriction: 0.01
+        bumpMin: 0
+        bumpMax: 0
+        bumpScale: 100
+        bump2Min: 0
+        bump2Max: 0
+        bump2Scale: 0
+        waterRate: 0
+        surfaceType: 0
 --- !u!65 &1842856108
 BoxCollider:
   m_ObjectHideFlags: 0
