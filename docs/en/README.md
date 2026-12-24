@@ -10,9 +10,9 @@ For a short overview, the quick start and the limits at a glance, see the [MapUp
 
 Read the pages in this order the first time. Each page ends with links to the neighbouring pages and to this contents page.
 
-1. [Get started](getting-started.md): Clone the project with its submodule, install Unity 6000.3.19f1, open the **MapBuilder** window and choose its interface language.
+1. [Get started](getting-started.md): Clone the project with its submodule, install Unity 6000.3.28f1, open the **MapBuilder** window and choose its interface language.
 1. [Set up the scene](scene-setup.md): Create the map folder and scene, then set up models, materials, colliders, dynamic objects, LOD groups and lighting so that they export correctly.
-1. [Add markers](markers.md): Use the GameMarkerData component to place spawn points, mark road surfaces, animate objects and replace materials with render core variants.
+1. [Add markers](markers.md): Use the GameMarkerData component to place spawn points, mark road surfaces, animate objects, move them along a clip and replace materials with render core variants.
 1. [Minimap, icon and preview](minimap-and-images.md): Add the Minimap component, capture the minimap, icon and preview images with CaptureCamera, and check the image requirements.
 1. [Fill in the map settings](map-settings.md): Create a map config with **+ New map** and fill in the **Map** tab: name, version, summary, description, images, authors and URL.
 1. [Build the map](build.md): Choose the scene and the Binary or Wavefront format, build the map, tune build optimization and find the build cache.

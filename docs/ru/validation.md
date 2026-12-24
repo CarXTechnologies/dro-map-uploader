@@ -127,10 +127,10 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 | Format | Компоненты, которые освещают только предпросмотр в редакторе, и формат сборки | Заметки, ошибка |
 | Geometry | Меши, слоты материалов, коллайдеры MeshCollider, группы LOD, оптимизация сборки и бюджет сектора | Предупреждения, ошибка |
 | Lighting | Источники света, которые не попадают в игру | Предупреждения, заметка |
-| Markers | GameMarkerData: типы маркеров, точки появления, коллайдеры для Road, маркеры Animation и Material | Ошибки, предупреждения, заметка |
+| Markers | GameMarkerData: типы маркеров, точки появления, коллайдеры для Road, маркеры Animation, Material и Motion | Ошибки, предупреждения, заметки |
 | Meta | Настройки карты: имя сцены, **Название** (Name), краткое описание, **Описание** (Description), иконка и превью | Ошибки, предупреждения, заметка |
 | Minimap | Размер и текстуры Minimap | Ошибки |
-| Physics | Коллайдеры MeshCollider на движущихся Rigidbody | Ошибка |
+| Physics | Коллайдеры MeshCollider на движущихся Rigidbody, параметры Rigidbody, которые заменяет маркер Motion | Ошибка, заметка |
 | Scene | Удалось ли кнопке **Проверить карту** открыть выбранную сцену | Заметка |
 | Summary | Замечания одного правила сверх первых 25 | Заметки |
 
@@ -151,7 +151,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Components</b>: компоненты, которые экспорт пропускает</summary>
 
-Проверка принимает типы компонентов из [таблицы лимитов](reference.md#budgets). Animator и SkinnedMeshRenderer тоже принимаются, но только под тем Animator, который использует маркер Animation. Для любого другого компонента проверка добавляет заметку, а экспорт его пропускает. <!-- src: Assets/Editor/Validation/SceneValidator.cs:136-177 -->
+Проверка принимает типы компонентов из [таблицы лимитов](reference.md#budgets). Animator и SkinnedMeshRenderer тоже принимаются, но только под тем Animator, который использует маркер Animation. Animator на объекте с маркером Motion принимается и не экспортируется. Для любого другого компонента проверка добавляет заметку, а экспорт его пропускает. <!-- src: Assets/Editor/Validation/SceneValidator.cs:137-178 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Format</b>: компоненты только для предпросмотра и формат сборки</summary>
 
-Эти замечания относятся к компонентам, которые использует только предпросмотр в редакторе, и к выбранному формату. <!-- src: Assets/Editor/Validation/SceneValidator.cs:153-157 -->
+Эти замечания относятся к компонентам, которые использует только предпросмотр в редакторе, и к выбранному формату. <!-- src: Assets/Editor/Validation/SceneValidator.cs:154-158 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Geometry</b>: меши, группы LOD и бюджет сектора</summary>
 
-Эти проверки охватывают меши, слоты материалов, коллайдеры MeshCollider, группы LOD и оптимизацию сборки. См. [Оптимизация](build.md#optimization). <!-- src: Assets/Editor/Validation/SceneValidator.cs:778-844,869-899 -->
+Эти проверки охватывают меши, слоты материалов, коллайдеры MeshCollider, группы LOD и оптимизацию сборки. См. [Оптимизация](build.md#optimization). <!-- src: Assets/Editor/Validation/SceneValidator.cs:779-845,990-1020 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Lighting</b>: источники света, которые не попадают в игру</summary>
 
-Экспортируются только источники света Point и Spot. См. [Настройка освещения](scene-setup.md#lighting). <!-- src: Assets/Editor/Validation/SceneValidator.cs:729-776 -->
+Экспортируются только источники света Point и Spot. См. [Настройка освещения](scene-setup.md#lighting). <!-- src: Assets/Editor/Validation/SceneValidator.cs:730-777 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
@@ -209,13 +209,24 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Markers</b>: GameMarkerData</summary>
 
-Эти проверки охватывают типы маркеров, точки появления, маркеры Road и маркеры Animation. См. [Маркеры GameMarkerData](markers.md). <!-- src: Assets/Editor/Validation/SceneValidator.cs:213-302 -->
+Эти проверки охватывают типы маркеров, точки появления, маркеры Road, маркеры Animation и маркеры Motion. См. [Маркеры GameMarkerData](markers.md). <!-- src: Assets/Editor/Validation/SceneValidator.cs:214-303,851-979 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
 | Ошибка | `'<object>' has a GameMarkerData with no type selected.` | Выберите тип в маркере или удалите компонент. |
-| Предупреждение | `'<object>' uses unsupported marker '<head>'. This marker will be skipped during export. Supported types are SpawnPoint, Road, Animation and Material.` | Удалите компонент или выберите поддерживаемый тип. Сюда попадают старые типы `Ambient`, `TimeObjectActivator` и `NetworkObject`. См. [Решение проблем](troubleshooting.md#msg-unsupported-marker). |
+| Предупреждение | `'<object>' uses unsupported marker '<head>'. This marker will be skipped during export. Supported types are SpawnPoint, Road, Animation, Material and Motion.` | Удалите компонент или выберите поддерживаемый тип. Сюда попадают старые типы `Ambient`, `TimeObjectActivator` и `NetworkObject`. См. [Решение проблем](troubleshooting.md#msg-unsupported-marker). |
 | Ошибка | `Animation marker requires an Animator with animation clips.` | В маркере Animation назначьте **Animator** или поместите маркер на объект с Animator. У Animator должен быть контроллер хотя бы с одним клипом. См. [Решение проблем](troubleshooting.md#msg-animation-no-animator). |
+| Предупреждение | `'<object>' has <n> Motion markers. Only the first one is exported; remove the others.` | Удалите лишние маркеры Motion с объекта. <!-- src: Assets/Editor/Validation/SceneValidator.cs:902 --> |
+| Ошибка | `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.` | Добавьте Rigidbody и коллайдеры на объект с маркером или перенесите маркер на объект с Rigidbody. См. [Решение проблем](troubleshooting.md#msg-motion-no-rigidbody). |
+| Ошибка | `'<object>' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. Add a box, sphere, capsule or mesh collider to it.` | Добавьте коллайдер на объект или его дочерний объект либо включите имеющийся. См. [Решение проблем](troubleshooting.md#msg-motion-no-rigidbody). <!-- src: Assets/Editor/Validation/SceneValidator.cs:913-921 --> |
+| Ошибка | `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.` | Выведите объект из родителя с Rigidbody или удалите этот Rigidbody. См. [Решение проблем](troubleshooting.md#msg-motion-nested-body). |
+| Ошибка | `The Motion marker on '<object>' has no clip. Assign an animation clip that moves this object.` | В маркере Motion назначьте **Clip**. См. [Движение объектов по клипу](markers.md#motion). <!-- src: Assets/Editor/Validation/SceneValidator.cs:935 --> |
+| Ошибка | `The Motion marker on '<object>' has a playback speed of <speed>. Set a speed above 0 and at most 100.` | Задайте **Playback speed** от 0,01 до 100. Окно **Inspector** не даёт опустить значение до 0, значит, его задал скрипт или изменённый ассет. <!-- src: Assets/Editor/Validation/SceneValidator.cs:939-942; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:26 --> |
+| Ошибка | `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.` или другое сообщение, которое начинается с `Motion marker on '<object>':` | Клип не подходит маркеру. Исправьте то, что называет сообщение. См. [Решение проблем](troubleshooting.md#msg-motion-clip). |
+| Ошибка | `The Motion markers of the map have <n> poses together, and the game loads at most 1000000. Lower Bake samples per second or shorten the clips.` | Уменьшите **Bake samples per second** у самых длинных клипов или сократите их. См. [Движение объектов по клипу](markers.md#motion). <!-- src: Assets/Editor/Validation/SceneValidator.cs:871-876 --> |
+| Предупреждение | `Clip '<clip>' on '<object>' has <n> curves that a moving Rigidbody ignores: other objects, scale or other components. Only the position and rotation of the object itself are exported.` | Ничего делать не нужно. Чтобы двигать дочерний объект или менять масштаб, используйте другой объект или вершинную анимацию. <!-- src: Assets/Editor/Validation/SceneValidator.cs:960-962 --> |
+| Предупреждение | `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.` | Сделайте последний ключ клипа равным первому. См. [Решение проблем](troubleshooting.md#msg-motion-loop-seam). |
+| Заметка | `<n> Rigidbodies move along clips. Game versions without Motion support load them as ordinary Rigidbodies that stay at their scene pose until something pushes them.` | Ничего делать не нужно. Для одного тела сообщение начинается с `1 Rigidbody moves`. <!-- src: Assets/Editor/Validation/SceneValidator.cs:879-883 --> |
 | Предупреждение | `'<object>' uses the surface '<surface>', which the game doesn't have, so its collider gets no surface in the game. Use '<replacement>' instead.` | В меню типа маркера выберите поверхность, которую называет сообщение: `Road/asphalt` вместо `Road/default`, `Road/road_icy` вместо `Road/ice_snowy`, `Road/paving_slab` вместо `Road/pavement`. См. [Решение проблем](troubleshooting.md#msg-road-unavailable-surface). |
 | Ошибка | `'<object>' is marked as Road but has no Collider on it or its children, so its surface type will never be used. Add a Mesh/Box/Sphere/Capsule Collider.` | Добавьте Mesh, Box, Sphere или Capsule Collider на тот же GameObject, что и маркер. Проверка принимает и коллайдер на дочернем объекте, но экспорт не назначает такому коллайдеру поверхность. См. [Решение проблем](troubleshooting.md#msg-road-no-collider). |
 | Ошибка | `The map has no GameMarkerData at all - at minimum it needs a spawn point.` | Добавьте маркер SpawnPoint. Сцена без маркеров получает также следующую ошибку и ошибку Budget. См. [Решение проблем](troubleshooting.md#msg-no-spawn). |
@@ -227,7 +238,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Markers</b>: маркеры Material</summary>
 
-Маркеры Material заменяют материалы вариантами render core и действуют только в сборках Binary. Их замечания появляются в категории Markers. Две последние строки проверяются, только если в списке **Формат** выбрано **Binary**. См. [Замена материалов вариантами render core](markers.md#material). <!-- src: Assets/Editor/Validation/SceneValidator.cs:308-532,600-671 -->
+Маркеры Material заменяют материалы вариантами render core и действуют только в сборках Binary. Их замечания появляются в категории Markers. Две последние строки проверяются, только если в списке **Формат** выбрано **Binary**. См. [Замена материалов вариантами render core](markers.md#material). <!-- src: Assets/Editor/Validation/SceneValidator.cs:309-533,601-672 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
@@ -254,7 +265,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 
 Эти проверки читают вкладку **Карта** (Map) и значение **Сцена** на вкладке **Сборка**. См. [Заполнение вкладки «Карта»](map-settings.md#map-tab). <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:16-25 -->
 
-Лимиты берутся из конфигурации mod.io, которая поставляется с проектом; см. [Ограничения](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:27-30 -->
+Лимиты берутся из конфигурации mod.io, которая поставляется с проектом; см. [Ограничения](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:28-31 -->
 
 В сообщениях об изображениях `<image>` — это `icon` или `preview`. В строках о назначенном изображении кнопка **Select** выделяет текстуру в окне **Project**.
 
@@ -283,7 +294,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 <details>
 <summary><b>Minimap</b>: размер и текстуры</summary>
 
-В сцене должен быть ровно один Minimap; их количество проверяет категория Budget. Держите объект Minimap активным: проверка учитывает и неактивный Minimap, но сборка экспортирует только активный. См. [Добавление мини-карты](minimap-and-images.md#minimap). <!-- src: Assets/Editor/Validation/SceneValidator.cs:901-950 -->
+В сцене должен быть ровно один Minimap; их количество проверяет категория Budget. Держите объект Minimap активным: проверка учитывает и неактивный Minimap, но сборка экспортирует только активный. См. [Добавление мини-карты](minimap-and-images.md#minimap). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1036-1085 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
@@ -295,13 +306,14 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 </details>
 
 <details>
-<summary><b>Physics</b>: MeshCollider на движущихся Rigidbody</summary>
+<summary><b>Physics</b>: движущиеся Rigidbody</summary>
 
-Rigidbody, который не является кинематическим, требует выпуклых (convex) коллайдеров MeshCollider. Rigidbody может находиться на объекте коллайдера или на родительском объекте. <!-- src: Assets/Editor/Validation/SceneValidator.cs:846-867 -->
+Rigidbody, который не является кинематическим, требует выпуклых (convex) коллайдеров MeshCollider. Rigidbody может находиться на объекте коллайдера или на родительском объекте. <!-- src: Assets/Editor/Validation/SceneValidator.cs:981-1002 -->
 
 | Уровень | Сообщение | Что сделать |
 | --- | --- | --- |
 | Ошибка | `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.` | На MeshCollider установите флажок **Convex** или на Rigidbody установите флажок **Is Kinematic**. См. [Решение проблем](troubleshooting.md#msg-non-convex-dynamic). |
+| Заметка | `'<object>' moves along its clip: its Use Gravity and Constraints settings don't apply in the game.` | Ничего делать не нужно. Чтобы сцена совпадала с игрой, снимите флажок **Use Gravity** и все флажки **Constraints**. См. [Движение объектов по клипу](markers.md#motion). <!-- src: Assets/Editor/Validation/SceneValidator.cs:972-976 --> |
 
 </details>
 

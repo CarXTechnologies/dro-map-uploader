@@ -485,7 +485,7 @@ namespace Editor
 			var actionsRow = new VisualElement();
 			actionsRow.AddToClassList("mb-row");
 
-			m_newItemButton = new Button(OnNewItemClicked)
+			m_newItemButton = new Button(OnNewItemButtonClicked) // RefreshNewItemButton updates the text and the tooltip.
 			{
 				text = L("Создать публикацию", "Create publication"),
 				tooltip = "Create a new item on the vendor and publish the finished build to it",

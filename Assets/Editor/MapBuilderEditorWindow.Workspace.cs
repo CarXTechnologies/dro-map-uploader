@@ -370,7 +370,7 @@ namespace Editor
             m_actionHint.text = ready ? string.Empty : L("Для экспорта сначала соберите карту и её данные во вкладке «Сборка».", "Before exporting, build the map and its metadata in the Build tab.");
             if (ready && m_publishDestination == PublishDestination.ExternalFolder && string.IsNullOrWhiteSpace(m_pathToExternal))
                 m_actionHint.text = L("Выберите папку для экспорта.", "Choose an export folder.");
-            m_newItemButton.SetEnabled(ready && !m_buildProcess && MapBuilder.session.IsReady && MapBuilder.session.IsAuthenticated);
+            RefreshNewItemButton(ready);
             rootVisualElement.Q<DropdownField>("workspace-language")?.SetEnabled(!m_buildProcess);
             rootVisualElement.Q<VisualElement>("workspace-account")?.SetEnabled(!m_buildProcess);
             m_publications.SetEnabled(!m_buildProcess);

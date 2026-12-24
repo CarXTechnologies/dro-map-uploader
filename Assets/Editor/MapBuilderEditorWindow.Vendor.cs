@@ -28,6 +28,7 @@ namespace Editor
 			// Entries belong to the vendor they were fetched from, so nothing from the old list survives the switch.
 			m_fetchResultListItems.Clear();
 			m_selectItemIndex = -1;
+			m_itemsLoaded = false;
 			RefreshItemsList();
 
 			await MapBuilder.session.SelectVendorAsync(vendor.VendorId, CancellationToken.None);
@@ -129,6 +130,7 @@ namespace Editor
 			// Entries belong to the game they were fetched from, so nothing from the old list survives the switch.
 			m_fetchResultListItems.Clear();
 			m_selectItemIndex = -1;
+			m_itemsLoaded = false;
 			RefreshItemsList();
 
 			var result = await MapBuilder.session.SelectGameAsync(index, CancellationToken.None);

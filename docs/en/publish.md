@@ -25,10 +25,10 @@ On the **Publish** tab of the **MapBuilder** window, you send the current build 
 | 4 | **Update publication** | Uploads the current build to the selected publication as a new file. It's unavailable until you are signed in, a linked publication is selected and the build is current. |
 | 5 | Linked publication row | The selected publication, highlighted. It's linked to the map selected in **LOCAL MAPS**, and **Update publication** uploads to it. The row shows the logo, the title, and the size and file status of the publication. |
 | 6 | **Refresh list** | Reloads your publications from mod.io. |
-| 7 | **Create publication** | Creates a new, hidden publication on mod.io and uploads the current build to it. It's unavailable until you are signed in and the build is current. |
+| 7 | **Create publication** or **View on mod.io** | **Create publication** creates a new, hidden publication on mod.io and uploads the current build to it. It's unavailable until you are signed in and the build is current. When the selected map already has a publication, the button is **View on mod.io** and opens the publication's page in the browser. <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:324-351 --> |
 | 8 | **Delete publication** | Deletes the selected publication from mod.io after you confirm. With no publication selected, it asks for the publication's id. |
 
-Before you sign in, the tab shows the `Not signed in to https://mod.io/g/carx-dro2.` box, **Publications** shows `No publications on mod.io yet.`, and **Create publication** and **Update publication** are unavailable. You don't need to sign in to validate, build or export the map. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153; Assets/Editor/MapBuilderEditorWindow.Items.cs:159 -->
+Before you sign in, the tab shows the `Not signed in to https://mod.io/g/carx-dro2.` box, **Publications** shows `No publications on mod.io yet.`, and **Create publication** and **Update publication** are unavailable. You don't need to sign in to validate, build or export the map. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153; Assets/Editor/MapBuilderEditorWindow.Items.cs:161 -->
 
 Until a linked publication is selected, an info box under **Build destination** reminds you to create a publication or to select an existing one.
 
@@ -83,7 +83,7 @@ To create the publication:
 1. On the **Publish** tab, under **Build destination**, select the **Platform** option.
 1. Optional: Under **Upload settings**, in **Changelog**, enter a note for players, for example `First release.`
 1. Under **Publications**, select **Create publication**.
-   The footer shows the progress; see [Upload progress](#upload-progress). When it shows `Publication created.`, the new publication appears in **Publications**, selected and linked to the map, and the map's row in **LOCAL MAPS** shows `Rebuild needed`. <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:182-184 -->
+   The footer shows the progress; see [Upload progress](#upload-progress). When it shows `Publication created.`, the new publication appears in **Publications**, selected and linked to the map, the map's row in **LOCAL MAPS** shows `Rebuild needed`, and the button becomes **View on mod.io**. <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:182-184 -->
 1. Optional: To build faster, on the **Build** tab, select **Advanced settings** and set **Rebuild targets** to **Meta**.
    Only the metadata needs to be built again.
 1. On the **Publish** tab, check that you are still signed in and that the new publication's row is selected in **Publications**.
@@ -94,22 +94,23 @@ To create the publication:
 
 Result: the footer shows `Publication updated.`, and the list reloads. The publication's file on mod.io now carries the publication's mod.io id. The publication stays hidden until you [make it public](#make-public). <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:105 -->
 
-If the footer shows `Publication did not complete. See the Console.` after **Create publication**, the Console says why. When mod.io creates the publication but refuses its file, MapBuilder deletes the incomplete publication again.
+If the footer shows `Publication did not complete. See the Console.` after **Create publication**, the Console says why. When mod.io creates the publication but refuses its file, MapBuilder deletes the incomplete publication again. If the Console names a rule of the game, see [mod.io refuses the file because of a rule](troubleshooting.md#msg-game-rule).
 
-If the map or its metadata isn't built, **Publications** shows `Build the map and its metadata first. A publication is created together with its files.` <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:281 -->
+If the map or its metadata isn't built, **Publications** shows `Build the map and its metadata first. A publication is created together with its files.` <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:289 -->
 
 **Create publication** sends these values to mod.io:
 
 - the name, from **Name**;
 - the summary: the first line of **Summary (optional)**, or the first line of **Description** when **Summary (optional)** is empty, or `<Name> track.` when both are empty; <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60 -->
 - the logo, which is the **Icon** file as it is;
-- the description, from **Description**, when it isn't empty, cut to 50 000 characters; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:190-193 -->
-- the build, as a file for the Windows platform, with **Version** (`1.0.0` when empty) and **Changelog**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:184-205 -->
+- the description, from **Description**, when it isn't empty, cut to 50 000 characters; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:200-203 -->
+- the tag `Map`: the game requires a tag of the **Type** category on mod.io, and this is the one for maps; <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:21-22 -->
+- the build, as a file for the Windows platform, with **Version** (`1.0.0` when empty) and **Changelog**. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:194-218 -->
 
 mod.io creates the publication hidden. **Description**, **Preview**, **Authors** and **URL** also travel inside the build, in the map metadata.
 
-> [!IMPORTANT]
-> Each **Create publication** makes another, separate publication on mod.io, even for a map that already has one. To release a new version, [update the publication](#update) instead.
+> [!NOTE]
+> A map that has a publication shows **View on mod.io** instead of **Create publication**, so you can't create a duplicate by accident. To release a new version, [update the publication](#update). To publish the same scene as a separate publication, add another map for it, as described in [Map settings](map-settings.md#new-map).
 
 <a name="make-public"></a>
 ### Make the publication public
@@ -118,14 +119,13 @@ MapBuilder never changes the visibility of a publication, so it stays hidden unt
 
 To make the publication public:
 
-1. In a browser, sign in on the mod.io website, and open the publication from your list of mods.
+1. On the **Publish** tab, under **Publications**, select **View on mod.io**.
+   The publication's page opens in the browser. If the website can't find it, sign in there with the same account as in MapBuilder, and select **View on mod.io** again: a hidden publication doesn't open for visitors who aren't signed in.
 1. On the publication's page, make the publication public.
 
 Result: other players can find and install the map in game builds that support mod.io. In such a build, a map installed from mod.io appears on the **Mods** tab of **Track Selection**, and its card carries the mod.io badge. <!-- src: game -->
 
-If you can't find the publication on the website, open its page by its address. In **Publications**, point to the size line of the publication's row: the tooltip ends with `Full status and visibility:` and the address of the publication's page. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:247 -->
-
-You can't copy text from the tooltip, so type the address in the browser. It has the form `https://mod.io/g/carx-dro2/m/<id>`, where `<id>` is the publication's numeric id. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:354-362 -->
+The same address is in the tooltip of the size line in the publication's row, after `Full status and visibility:`. It ends with the publication's short name on mod.io, for example `https://mod.io/g/carx-dro2/m/my-map`. The website doesn't open a page by the publication's numeric id. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:248; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPageUrl.cs:8-12 -->
 
 Delete your local test copy from the game's `Mods` folder now, or the game lists the map twice. See [Remove the local copy after you publish](test-in-game.md#after-publish).
 
@@ -141,7 +141,7 @@ To update the publication:
    The map's row in **LOCAL MAPS** shows `Rebuild needed`.
 1. On the **Publish** tab, under **Build destination**, select the **Platform** option.
 1. Under **Publications**, check the title, and select the publication's row, unless it is already selected.
-   A row that shows `Select for this map` isn't linked yet: selecting it links the publication to the selected map at once. MapBuilder has no command to remove a link. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:228 -->
+   A row that shows `Select for this map` isn't linked yet: selecting it links the publication to the selected map at once. MapBuilder has no command to remove a link. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:229 -->
 1. On the **Build** tab, select the **Build map** button.
    When the build finishes, the map's row in **LOCAL MAPS** shows `Ready to export`.
 1. On the **Publish** tab, under **Upload settings**, in **Changelog**, enter what changed in this version.
@@ -160,9 +160,11 @@ The three toggles choose which parts of the mod.io page the update overwrites. T
 | --- | --- | --- |
 | **Update title** | The publication's name | **Name** |
 | **Update description** | The summary and the description | **Summary (optional)**, or its fallback, and **Description**. When **Description** is empty, the description on mod.io stays as it was. |
-| **Update preview** | The logo | The **Icon** file, not the **Preview** <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:293-296 --> |
+| **Update preview** | The logo | The **Icon** file, not the **Preview** <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:308-311 --> |
 
 With all three toggles cleared, the update sends only the new file with its **Version** and **Changelog**. An update never changes the visibility of the publication.
+
+An update keeps the tags that you picked on mod.io. It adds the tag `Map` only when the publication has no tag of the **Type** category. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:391-414 -->
 
 The game reads the map's name, authors and icon from the map metadata inside the file, so players see changes to them once they have the new version, whatever the toggles. The toggles change only the mod.io page.
 
@@ -192,12 +194,11 @@ Each row shows these elements:
 | Row element | Meaning |
 | --- | --- |
 | Logo | The publication's logo on mod.io. |
-| Title | The publication's name on mod.io, or `Blank <n>` when it has none. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:200 --> |
-| `<MB> / 4120 mb · File uploaded` or `<MB> / 4120 mb · No file uploaded` | The size of the publication's current file in megabytes, and whether the publication has a file. 4120 MB is the limit for a map, 4096 MB, plus the limit for its metadata, 24 MB. The tooltip of this line ends with the address of the publication's page. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:206-215; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:432 --> |
-| `Select for this map` | The publication isn't linked to any local map. Select the row to link it to the map selected in **LOCAL MAPS**. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:228 --> |
-| `Old version!` | An earlier version of the uploader published it: the publication carries that version's `Map` tag. <!-- src: Assets/Editor/MapBuilder.Publishing.cs:17-22 --> |
+| Title | The publication's name on mod.io, or `Blank <n>` when it has none. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:201 --> |
+| `<MB> / 4120 mb · File uploaded` or `<MB> / 4120 mb · No file uploaded` | The size of the publication's current file in megabytes, and whether the publication has a file. 4120 MB is the limit for a map, 4096 MB, plus the limit for its metadata, 24 MB. The tooltip of this line ends with the address of the publication's page. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:207-216; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:449 --> |
+| `Select for this map` | The publication isn't linked to any local map. Select the row to link it to the map selected in **LOCAL MAPS**. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:229 --> |
 
-The selected row is highlighted. When the list is empty, it reads `No publications on mod.io yet.` and `Build the map and click Create publication.` Before you sign in, it reads the same, because nothing is loaded yet. After you sign out, the rows loaded earlier stay in the list until you sign in again. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:27-32,158-160 -->
+The selected row is highlighted. When the list is empty, it reads `No publications on mod.io yet.` and `Build the map and click Create publication.` Before you sign in, it reads the same, because nothing is loaded yet. After you sign out, the rows loaded earlier stay in the list until you sign in again. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:27-32,160-162 -->
 
 **Refresh list** reloads the list. The list also reloads when the window opens, when you sign in, after each update, and after each create or delete that succeeds. <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:188,239-254 --> Each time the list loads with at least one publication, MapBuilder removes the links to publications that no longer exist on your account.
 
@@ -221,7 +222,7 @@ To delete a publication:
    The `Delete from mod.io` dialog opens with the name and the id of the publication. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublisherSession.cs:167-168 -->
 1. Check the name and the id, and select **Delete**.
 
-Result: the Console shows `Deleted mod <id>.`, the list reloads without the publication, and the map's mod.io line in **LOCAL MAPS** shows `mod.io: not linked`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:351 -->
+Result: the Console shows `Deleted mod <id>.`, the list reloads without the publication, and the map's mod.io line in **LOCAL MAPS** shows `mod.io: not linked`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:370 -->
 
 <a name="delete-by-id"></a>
 <details>

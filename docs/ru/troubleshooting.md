@@ -27,7 +27,7 @@
 <a name="msg-budget-count"></a>
 #### `'Minimap': the map has 0, at least 1 is required.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Budget <!-- src: Assets/Editor/Validation/SceneValidator.cs:198-199 -->
+Уровень: ошибка (блокирует сборку) · Категория: Budget <!-- src: Assets/Editor/Validation/SceneValidator.cs:199-200 -->
 
 **Причина.** В сцене вне `Garbage` нет компонента Minimap. Если их два или больше, сообщение — `'Minimap': the map has <n>, at most 1 is allowed.` Те же два сообщения категории Budget появляются для каждого типа компонентов, количество которых выходит за лимит, например для слишком большого числа Transform или Rigidbody.
 
@@ -44,7 +44,7 @@
 
 Сообщение: `'<type>' on '<object>' requires a GameMarkerData Animation marker on the Animator root. This component is skipped; add the marker to export baked vertex animation.`
 
-Уровень: заметка (не блокирует сборку) · Категория: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:163-165 -->
+Уровень: заметка (не блокирует сборку) · Категория: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:164-166 -->
 
 **Причина.** Animator или SkinnedMeshRenderer находится вне иерархии, которую запекает маркер Animation. Экспорт пропускает компонент: в игре объект не двигается, а меш, который рисует только SkinnedMeshRenderer, вообще не экспортируется.
 
@@ -60,7 +60,7 @@
 
 Сообщение: `'<type>' on '<object>' is not a supported component and will not be exported. It is skipped automatically; supported components on this object are still exported.`
 
-Уровень: заметка (не блокирует сборку) · Категория: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:174-176 -->
+Уровень: заметка (не блокирует сборку) · Категория: Components <!-- src: Assets/Editor/Validation/SceneValidator.cs:175-177 -->
 
 **Причина.** На объекте есть компонент, который карта не может хранить, например Terrain, TerrainCollider, AudioSource, Camera или система частиц. Экспорт пропускает этот компонент и сохраняет поддерживаемые компоненты того же объекта.
 
@@ -77,7 +77,7 @@
 <a name="msg-empty-material-slot"></a>
 #### `'<object>' has an empty material slot; it will render as magenta in game.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:800-801 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:801-802 -->
 
 **Причина.** В элементе списка **Materials** у MeshRenderer не назначен материал.
 
@@ -93,7 +93,7 @@
 
 Сообщение: `'<object>' has <n> LOD levels; at most 8 are supported and the whole group is skipped on export. Merge or remove levels.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:829-832 -->
+Уровень: ошибка (блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:830-833 -->
 
 **Причина.** У LODGroup больше 8 уровней. Экспорт пропустил бы всю группу.
 
@@ -109,7 +109,7 @@
 
 Сообщение: `Build optimization is off: static meshes and colliders are exported as-is, without sector chunking, collider simplification or LODs. Large maps get more draw calls, heavier physics and longer loading. Enable it in Build > Optimization.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:874-876 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1009-1011 -->
 
 **Причина.** Для этой карты снят флажок **Оптимизировать сборку** (Optimize build). Статические меши и коллайдеры экспортируются как есть, без секторов и LOD, поэтому большая карта в игре рисуется и загружается медленнее.
 
@@ -128,9 +128,9 @@
 
 Сообщение: `'<object>' (<mesh>): static <kind>, <n> triangles, world bounds <x> x <y> x <z> m. Exceeds sector budget (<size> m / <n> triangles). Review Build > Optimization; size alone does not prove a performance issue.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:890-892 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Geometry <!-- src: Assets/Editor/Validation/SceneValidator.cs:1025-1027 -->
 
-**Причина.** Статический меш для рендера или включённый MeshCollider, который не является триггером и не выпуклый, больше, чем **Размер сектора (м)** (Sector size (m)), или содержит больше треугольников, чем **Треугольников на меш** (Max triangles per mesh), а сборка экспортирует его целиком: снят флажок **Оптимизировать сборку** или флажок разбиения для этого вида мешей. При стандартных настройках это предупреждение не появляется. Какие меши охватывает проверка, см. в разделе [Бюджет сектора](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:895 -->
+**Причина.** Статический меш для рендера или включённый MeshCollider, который не является триггером и не выпуклый, больше, чем **Размер сектора (м)** (Sector size (m)), или содержит больше треугольников, чем **Треугольников на меш** (Max triangles per mesh), а сборка экспортирует его целиком: снят флажок **Оптимизировать сборку** или флажок разбиения для этого вида мешей. При стандартных настройках это предупреждение не появляется. Какие меши охватывает проверка, см. в разделе [Бюджет сектора](reference.md#sector-budget). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1030 -->
 
 **Исправление.** На вкладке **Сборка**, в разделе **Оптимизация**, установите флажок **Оптимизировать сборку** и флажок разбиения для этого вида мешей, затем соберите карту и прокатитесь по ней, чтобы проверить результат. Если флажок должен остаться снятым, разделите меш в своём 3D-редакторе.
 
@@ -143,7 +143,7 @@
 
 Сообщение: `'<object>' is a Directional light. It lights the SDK preview only; the game uses its own sun, so it is not exported.`
 
-Уровень: заметка (не блокирует сборку) · Категория: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:755-758 -->
+Уровень: заметка (не блокирует сборку) · Категория: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:756-759 -->
 
 **Причина.** В сцене есть включённый источник Directional, обычно солнце для предпросмотра, например `sunlight` из пресета окружения. Он освещает сцену только в редакторе, а солнце и небо в игре свои. Если источников Directional два или больше, включённых или нет, окно также показывает предупреждение `The map has <n> Directional Lights. These affect the SDK preview only; the game supplies its own environment lighting.`
 
@@ -156,7 +156,7 @@
 
 Сообщение: `'<object>' is a <type> light. Wavefront/Binary exports Point and Spot lights only, so this one will not reach the mod.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:762-765 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Lighting <!-- src: Assets/Editor/Validation/SceneValidator.cs:763-766 -->
 
 **Причина.** Включённый источник света не относится ни к Point, ни к Spot, ни к Directional, например это источник Area. Экспортируются только источники Point и Spot, поэтому этот источник освещает сцену только в редакторе.
 
@@ -171,7 +171,7 @@
 
 Сообщение: `'<object>' uses unsupported marker '<head>'. This marker will be skipped during export. Supported types are SpawnPoint, Road, Animation and Material.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:240-242 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:241-243 -->
 
 **Причина.** GameMarkerData использует тип маркера, который игра больше не читает: `Ambient`, `TimeObjectActivator` или `NetworkObject`. В окне **Inspector** та же проблема показана как `Unsupported marker: <head>. Select SpawnPoint, Road, Animation or Material, or remove the component.` Такие маркеры есть в примере префаба `Assets/ExamplePrefab/Ambient.prefab` и в примере TestMap.
 
@@ -187,7 +187,7 @@
 <a name="msg-animation-no-animator"></a>
 #### `Animation marker requires an Animator with animation clips.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:255-256 -->
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:256-257 -->
 
 **Причина.** У маркера Animation нет Animator: ни в поле **Animator**, ни на его собственном GameObject. Либо у Animator нет контроллера, либо в контроллере нет клипов.
 
@@ -199,12 +199,80 @@
 
 См. также: [Вершинная анимация объектов](markers.md#animation)
 
+<a name="msg-motion-no-rigidbody"></a>
+#### `'<object>' has a Motion marker but no Rigidbody on the same object. Ad…`
+
+Сообщение: `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.` или `'<object>' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. Add a box, sphere, capsule or mesh collider to it.`
+
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:908-909 -->
+
+**Причина.** Маркер Motion двигает Rigidbody на своём GameObject, а на этом GameObject его нет. Rigidbody на родителе или дочернем объекте не считается. Во втором сообщении у Rigidbody нет включённого коллайдера (box, sphere, capsule или mesh), а сборка экспортирует только Rigidbody с коллайдером. Коллайдер на неактивном объекте или под тегом `Garbage` не считается.
+
+**Исправление.**
+
+1. В окне **Map Validation** нажмите **Select** рядом с сообщением.
+1. Если на GameObject нет Rigidbody, в окне **Inspector** нажмите **Add Component** и добавьте его.
+1. Убедитесь, что на GameObject или его дочернем объекте есть включённый коллайдер, а объект с коллайдером активен и не помечен тегом `Garbage`.
+
+См. также: [Движение объектов по клипу](markers.md#motion)
+
+<a name="msg-motion-nested-body"></a>
+#### `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a…`
+
+Сообщение: `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.`
+
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:926-927 -->
+
+**Причина.** Объект с маркером Motion — дочерний объект объекта с Rigidbody. Клип снимается в пространстве родителя, и движущийся родитель уводил бы объект с его траектории.
+
+**Исправление.**
+
+- Выведите объект из родителя с Rigidbody или удалите этот Rigidbody. Родитель без Rigidbody у объекта может остаться.
+
+См. также: [Движение объектов по клипу](markers.md#motion)
+
+<a name="msg-motion-clip"></a>
+#### `Motion marker on '<object>': clip '<clip>' does not animate the position…`
+
+Сообщение: `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.` или другое сообщение, которое начинается с `Motion marker on '<object>':`
+
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:953; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:65 -->
+
+**Причина.** Клип не подходит маркеру. Сообщения называют проблему: <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyMotionBaker.cs:55-83 -->
+
+- `does not animate the position or rotation of the object itself`: клип анимирует только дочерние объекты, масштаб или другие компоненты. Маркер использует только кривые Transform с пустым путём.
+- `humanoid clip '<clip>' cannot move a Rigidbody`: клип гуманоидный.
+- `must last more than 0 and at most 600 s`: клип пустой или длиннее 600 с.
+
+**Исправление.**
+
+1. В окне **Map Validation** нажмите **Select** рядом с сообщением.
+1. Откройте клип в окне **Animation** и исправьте проблему, которую называет сообщение. Вместо гуманоидного клипа используйте обычный (generic); если поз слишком много, уменьшите **Bake samples per second** в маркере Motion.
+
+См. также: [Движение объектов по клипу](markers.md#motion)
+
+<a name="msg-motion-loop-seam"></a>
+#### `Clip '<clip>' on '<object>' ends at a different pose than it starts, so…`
+
+Сообщение: `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.`
+
+Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:964-970 -->
+
+**Причина.** Поза в конце клипа отличается от первой позы больше чем на 1 см или 0,5°. В игре цикл начинается заново с первой позы, и объект прыгает в неё.
+
+**Исправление.**
+
+1. Откройте клип в окне **Animation**.
+1. Скопируйте первый ключ каждой кривой в конец клипа.
+
+См. также: [Движение объектов по клипу](markers.md#motion)
+
 <a name="msg-road-unavailable-surface"></a>
 #### `'<object>' uses the surface '<surface>', which the game doesn't have…`
 
 Сообщение: `'<object>' uses the surface '<surface>', which the game doesn't have, so its collider gets no surface in the game. Use '<replacement>' instead.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:264-270,722-727 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:265-271,723-728 -->
 
 **Причина.** Маркер Road использует `Road/default`, `Road/ice_snowy` или `Road/pavement`. Меню типа всё ещё предлагает эти поверхности, но в игре нет шаблонов поверхности с такими именами, поэтому коллайдер не получает дорожной поверхности — ни со значениями, ни без них — и ведёт себя как коллайдер без маркера Road. В примере TestMap `Content/workshop_map_main/wall_coll` использует `Road/default`. <!-- src: game -->
 
@@ -222,7 +290,7 @@
 
 Сообщение: `'<object>' is marked as Road but has no Collider on it or its children, so its surface type will never be used. Add a Mesh/Box/Sphere/Capsule Collider.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:274-276 -->
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:275-277 -->
 
 **Причина.** GameMarkerData с поверхностью **Road** находится на объекте, у которого нет коллайдера — ни на самом объекте, ни на дочернем. Одного меша для рендера мало: машине не по чему ехать.
 
@@ -241,7 +309,7 @@
 
 Сообщение: `The map has no SpawnPoint marker, so there is nowhere for a car to appear. Add an empty object with GameMarkerData set to SpawnPoint.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:289-291 -->
+Уровень: ошибка (блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:290-292 -->
 
 **Причина.** Ни у одного компонента GameMarkerData в сцене не выбран тип **SpawnPoint**. Маркеры внутри объекта с тегом `Garbage` не учитываются. Если в сцене вообще нет GameMarkerData, окно также показывает `The map has no GameMarkerData at all - at minimum it needs a spawn point.` и `'GameMarkerData': the map has 0, at least 1 is required.`
 
@@ -258,7 +326,7 @@
 
 Сообщение: `'<object>': render core material '<material>' (<variant>) was exported from material for revision <n>, but this SDK has revision <n> of the variant. The game uses the fallback material until you re-run Export from material on this entry.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:450-453 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:451-454 -->
 
 **Причина.** Запись маркера Material хранит значения, экспортированные для более старой ревизии её варианта render core, чем та, что есть в SDK этого проекта. Пока вы не экспортируете запись заново, игра использует вместо варианта render core запасной материал.
 
@@ -275,7 +343,7 @@
 
 Сообщение: `'<object>': render core material '<material>' (<variant>) has no diffuse texture and will render white. Press 'Export from material' or assign the texture.`
 
-Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:383-385 -->
+Уровень: предупреждение (не блокирует сборку) · Категория: Markers <!-- src: Assets/Editor/Validation/SceneValidator.cs:384-386 -->
 
 **Причина.** У записи маркера Material нет диффузной текстуры, поэтому игра рисует поверхность белой.
 
@@ -313,7 +381,7 @@
 
 Уровень: ошибка (блокирует сборку) · Категория: Meta <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:54-56 -->
 
-**Причина.** **Название** (Name) может содержать только буквы, цифры, пробелы и `- _ ' . , : ! ? ( ) & + /`, без пробела в начале и в конце, и не длиннее 50 символов. Слишком длинное название даёт `The track name is <n> characters; this vendor allows 50.` Пустое — `The track has no name. Fill in Name on the Map tab.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:28; Assets/Editor/Validation/MapMetaValidator.cs:48,62 -->
+**Причина.** **Название** (Name) может содержать только буквы, цифры, пробелы и `- _ ' . , : ! ? ( ) & + /`, без пробела в начале и в конце, и не длиннее 50 символов. Слишком длинное название даёт `The track name is <n> characters; this vendor allows 50.` Пустое — `The track has no name. Fill in Name on the Map tab.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:29; Assets/Editor/Validation/MapMetaValidator.cs:48,62 -->
 
 **Исправление.**
 
@@ -328,7 +396,7 @@
 
 Уровень: ошибка (блокирует сборку) · Категория: Meta <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:91-95 -->
 
-**Причина.** Краткое описание длиннее 250 символов. MapBuilder берёт только первую строку поля **Краткое описание (необязательно)** (Summary (optional)); если поле пустое — первую строку поля **Описание** (Description), и тогда сообщение заканчивается на `It is taken from the first line of the description - add a shorter Summary instead.` **Описание** длиннее 50 000 символов даёт похожую ошибку: `The description is <n> characters; this vendor allows 50000.` <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:29-30; Assets/Editor/Validation/MapMetaValidator.cs:73,94 -->
+**Причина.** Краткое описание длиннее 250 символов. MapBuilder берёт только первую строку поля **Краткое описание (необязательно)** (Summary (optional)); если поле пустое — первую строку поля **Описание** (Description), и тогда сообщение заканчивается на `It is taken from the first line of the description - add a shorter Summary instead.` **Описание** длиннее 50 000 символов даёт похожую ошибку: `The description is <n> characters; this vendor allows 50000.` <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:30-31; Assets/Editor/Validation/MapMetaValidator.cs:73,94 -->
 
 **Исправление.**
 
@@ -408,7 +476,7 @@
 
 Сообщение: `'<object>': Bounds Size is <size>. Set it to the size of the map in world units, or the minimap collapses to a point in game.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:916-918 -->
+Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1051-1053 -->
 
 **Причина.** Значение X или Y поля **Bounds Size** компонента Minimap равно нулю. Без размера мини-карта в игре сжимается в точку.
 
@@ -426,7 +494,7 @@
 
 Сообщение: `'<object>': no textures assigned. Add at least one entry with a Main Texture.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:924-925 -->
+Уровень: ошибка (блокирует сборку) · Категория: Minimap <!-- src: Assets/Editor/Validation/SceneValidator.cs:1059-1060 -->
 
 **Причина.** Список **Textures** компонента Minimap пуст. Две связанные ошибки исправляются так же: `'<object>': Textures element <i> has no Main Texture assigned.` и `'<object>': Textures element <i> is a <type>. Only Texture2D can be exported.`
 
@@ -444,7 +512,7 @@
 
 Сообщение: `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.`
 
-Уровень: ошибка (блокирует сборку) · Категория: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:861-863 -->
+Уровень: ошибка (блокирует сборку) · Категория: Physics <!-- src: Assets/Editor/Validation/SceneValidator.cs:996-998 -->
 
 **Причина.** MeshCollider со снятым флажком **Convex** находится на объекте Rigidbody или внутри него, а у Rigidbody снят флажок **Is Kinematic**. Физика игры не может двигать невыпуклый меш-коллайдер.
 
@@ -489,6 +557,10 @@
 | `Rigidbody '<name>': MeshCollider has no mesh.` | У включённого MeshCollider динамического объекта не назначен **Mesh**. | Назначьте меш в MeshCollider или удалите коллайдер. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyExporter.cs:75 --> |
 | `Rigidbody '<name>': a dynamic MeshCollider must be Convex.` | У Rigidbody со снятым флажком **Is Kinematic** есть MeshCollider со снятым флажком **Convex**. | Установите флажок **Convex** у MeshCollider. [Подробнее](#msg-rigidbody-convex) |
 | `Put Rigidbody on the Animator root or above it; a baked animation cannot contain independent moving bodies.` | Rigidbody находится внутри иерархии Animator, которую запекает маркер Animation. | Перенесите Rigidbody на объект с Animator или на одного из его родителей. [Подробнее](#msg-rigidbody-in-animation) |
+| `Motion marker on '<name>': a moving Rigidbody cannot be inside another Rigidbody.` | Rigidbody с маркером Motion — дочерний объект объекта с Rigidbody. Проверка сообщает об этом раньше. | Выведите объект из родителя с Rigidbody. [Подробнее](#msg-motion-nested-body) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:614 --> |
+| `Motion marker on '<name>': the Rigidbody has no enabled supported colliders, so it is not exported and cannot move.` | У Rigidbody с маркером Motion нет включённого коллайдера: box, sphere, capsule или mesh. Проверка сообщает об этом раньше. | Добавьте коллайдер на объект или включите имеющийся. [Подробнее](#msg-motion-no-rigidbody) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:604-607 --> |
+| `Motion markers have more than 1000000 samples together. Lower Samples Per Second or shorten the clips.` | Клипы всех маркеров Motion вместе дают больше поз, чем загружает игра. Проверка сообщает об этом раньше. | Уменьшите **Bake samples per second** у самых длинных клипов или сократите их. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:619-622 --> |
+| `Motion marker on '<name>': clip '<clip>' does not animate the position or rotation of the object itself.` или другое сообщение, которое начинается с `Motion marker on '<name>':` | Клип маркера Motion ему не подходит. Проверка сообщает об этом раньше. | Исправьте то, что называет сообщение. [Подробнее](#msg-motion-clip) |
 | `Animation marker '<name>' needs an Animator inside the exported map.` | Animator маркера — из поля **Animator** или с объекта самого маркера — помечен тегом `Garbage`, находится внутри объекта с тегом `Garbage` или не принадлежит сцене карты. Проверка этого не ищет. | Назначьте Animator из сцены карты вне любого поддерева `Garbage`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:31-33 --> |
 | `Animator '<name>' has multiple Animation markers.` | Два маркера Animation или больше используют один и тот же Animator. | Оставьте по одному маркеру Animation на каждый Animator. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:34-35 --> |
 | `Animation marker hierarchies must not overlap.` или `VAT '<name>': nested Animators must be exported as separate animation objects.` | В иерархии анимируемого Animator есть другой Animator — с собственным маркером Animation или без него. | Вынесите внутренний анимируемый объект из иерархии внешнего Animator или удалите внутренний Animator. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/VertexAnimationBaker.cs:36-38,92-93 --> |
@@ -515,7 +587,7 @@
 | `Binary map requires both Meta and Binary Map staging data. Rebuild Map and Meta.` или другое сообщение упаковки, например `Missing map texture: <path>` | При экспорте или публикации карты Binary упаковка обнаруживает, что кэш сборки неполный. | Выберите в поле **Что пересобрать** (Rebuild targets) значение `Everything`, нажмите кнопку **Собрать карту**, затем снова экспортируйте или опубликуйте карту. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/BinaryMapPacker.cs:59-61 --> |
 | Любое другое исключение во время сборки | Внутренняя ошибка экспортёра. | Снова нажмите кнопку **Собрать карту**. Если ошибка повторяется, создайте issue в [трекере задач](https://github.com/CarXTechnologies/dro-map-uploader/issues) и приложите полный текст из Console. |
 
-Кроме того, экспорт выводит в Console следующие предупреждения. Они не останавливают сборку, но карта в игре отличается от сцены. Предупреждение, которое повторяет ошибку проверки, например `LODGroup has more than 8 LOD - Not supported`, не появляется: ошибка останавливает сборку до экспорта. <!-- src: Assets/Editor/MapBuilder.cs:138; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:137-141 -->
+Кроме того, экспорт выводит в Console следующие предупреждения. Они не останавливают сборку, но карта в игре отличается от сцены. Предупреждение, которое повторяет ошибку проверки, например `LODGroup has more than 8 LOD - Not supported`, не появляется: ошибка останавливает сборку до экспорта. <!-- src: Assets/Editor/MapBuilder.cs:138; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:138-142 -->
 
 | Сообщение | Причина | Исправление |
 | --- | --- | --- |
@@ -525,7 +597,7 @@
 | `[ObjExporter] Material '<material>' property '<property>' holds a <type>, only Texture2D can be exported. Skipped.` | В слоте текстуры материала кубическая карта, Render Texture или другая текстура, которая не является Texture2D. Экспорт оставляет слот пустым. | Назначьте в слот импортированное изображение (Texture2D) или очистите слот. [Подробнее](#materials-wrong) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/MtlTextureMapWriter.cs:387 --> |
 | `Layered Lit '<material>': transparent blending mode <mode> is not supported by the mod material format, exported as Alpha.` | Прозрачный материал Layered Lit использует **Blending Mode** **Additive** или **Premultiply**; `<mode>` — `1` или `4`. Игра смешивает его по альфе. | В окне **Inspector** материала выберите для **Blending Mode** значение **Alpha**, чтобы редактор показывал материал так же, как игра. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/LayeredPbrWriter.cs:105-118 --> |
 | `Optimization skipped '<name>': mesh must be readable and use triangle topology. Original export is retained.` | При установленном флажке **Оптимизировать сборку** меш статического рендерера или MeshCollider недоступен для чтения или содержит подмеш не из треугольников. Для импортированных моделей сборка сама включает **Read/Write**, поэтому речь о меше, сохранённом как ассет Unity, или о меше из четырёхугольников, линий или точек. Объект сохраняет собственный меш и не разрезается на секторы. | Ничего делать не нужно. Чтобы объект оптимизировался, экспортируйте меш с треугольниками из своего 3D-редактора и импортируйте его как модель. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneExportOptimization.cs:297-305; Assets/Plugins/CarX.Modding.Creator/Editor/RigidbodyExporter.cs:11-33 --> |
-| `Light '<name>' of type <type> is not supported - only Point and Spot lights are exported` | Включённый источник света не является Point или Spot, например это Directional light из освещения для предпросмотра. Проверка сообщает о том же источнике заметкой или предупреждением. | Для Directional light ничего делать не нужно: игра использует своё солнце. Источник другого типа замените на Point или Spot. См. [Настройка освещения](scene-setup.md#lighting). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:90-101 --> |
+| `Light '<name>' of type <type> is not supported - only Point and Spot lights are exported` | Включённый источник света не является Point или Spot, например это Directional light из освещения для предпросмотра. Проверка сообщает о том же источнике заметкой или предупреждением. | Для Directional light ничего делать не нужно: игра использует своё солнце. Источник другого типа замените на Point или Spot. См. [Настройка освещения](scene-setup.md#lighting). <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:91-102 --> |
 | `Material '<material>': its render core values were exported from material for revision <n> of <variant>, the current revision is <n>. The game uses the fallback material until you re-run Export from material on its Material marker.` | Запись маркера Material хранит значения, экспортированные для более старой ревизии её варианта render core. Проверка показывает ту же проблему предупреждением категории Markers. | В маркере Material нажмите для этой записи **Export from material**, затем снова соберите карту. [Подробнее](#msg-render-core-revision) <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/RenderCoreMaterialWriter.cs:33-38 --> |
 | `[ModExport] Previous export did not restore import settings of <n> textures and <n> models; they will be restored at the end of this export.` | Предыдущая сборка завершилась, не вернув изменённые ею настройки импорта, например потому что Unity закрылся во время сборки. Сборка включает **Read/Write** и отключает сжатие у экспортируемых текстур и моделей и в конце возвращает прежние настройки. | Ничего делать не нужно: эта сборка вернёт их. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:181-194 --> |
 
@@ -669,6 +741,7 @@
 | **Открыть папку сборки** (Open build folder) | У карты нет папки кэша сборки. | Соберите карту. |
 | Кнопка **Экспортировать в папку** (Export to folder) | Сборка не соответствует настройкам карты или значениям полей **Сцена** и **Формат** (Format), или **Папка** (Folder) — не абсолютный путь. | Соберите карту с выбранными значениями полей **Сцена** и **Формат** и введите полный путь, начинающийся с буквы диска, например `C:/Games/CarX Drift Racing Online 2/Mods/MyTrack`. |
 | **Создать публикацию** (Create publication) | Вы не вошли, или сборка не соответствует настройкам карты или значениям полей **Сцена** и **Формат**. | Войдите, затем соберите карту. |
+| **Открыть на mod.io** (View on mod.io) | У карты есть публикация, но MapBuilder ещё не загрузил список публикаций и не знает адрес страницы. | Войдите, затем нажмите **Обновить список**. |
 | **Обновить публикацию** (Update publication) | Вы не вошли, в списке **Публикации** не выбрана публикация, связанная с этой картой, или сборка не соответствует. | Войдите, выберите строку публикации, затем снова соберите карту. |
 | **Отмена** | Отправка на mod.io уже началась. В подсказке написано `Отправку на площадку уже нельзя прервать` (`Sending to the platform cannot be cancelled once started`). | Дождитесь окончания отправки. |
 | **Войти** (Sign in) | Выполняется вход или идёт операция. | Пройдите диалоги входа или дождитесь окончания операции. |
@@ -754,7 +827,7 @@
 
 **Причина.** Одно из следующего:
 
-- У поверхности есть меш для рендера, но нет поддерживаемого коллайдера. Экспортируются только MeshCollider с мешем, а также включённые BoxCollider, SphereCollider и CapsuleCollider, которые не являются триггерами. MeshCollider экспортируется, даже если он выключен или является триггером. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:304-307,339 -->
+- У поверхности есть меш для рендера, но нет поддерживаемого коллайдера. Экспортируются только MeshCollider с мешем, а также включённые BoxCollider, SphereCollider и CapsuleCollider, которые не являются триггерами. MeshCollider экспортируется, даже если он выключен или является триггером. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:305-308,340 -->
 - Поверхность — это Unity Terrain. Terrain и TerrainCollider не экспортируются, даже если маркер Road на террейне проходит проверку.
 - У MeshCollider нет меша. Проверка предупреждает: `'<object>' has a MeshCollider with no mesh assigned, so it collides with nothing.`
 - Поверхность находится внутри объекта с тегом `Garbage`, который исключает её из экспорта.
@@ -900,10 +973,28 @@
 
 См. также: [Публикация на mod.io](publish.md) · [Куда записывается сборка](build.md#cache)
 
+<a name="msg-game-rule"></a>
+### `…a rule that the game's owner set up on mod.io rejected it…`
+
+Уровень: ошибка (прерывает отправку) · Где видно: Console <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:513-524 -->
+
+**Причина.** Владелец игры может настроить на mod.io правила, и файл, который нарушает правило, mod.io отклоняет с ошибкой 29200. Сообщение приводит текст правила, например `UGC type must be selected!`: у публикации нет тега из категории **Type**. Для этого правила **Создать публикацию** отправляет тег `Map`, а **Обновить публикацию** добавляет его, если его нет.
+
+Если отклонено создание публикации, MapBuilder удаляет незавершённую публикацию. Если отклонено обновление, у публикации остаётся прежний файл.
+
+**Исправление.**
+
+1. Прочитайте в Console текст правила в кавычках.
+1. Если правило касается типа публикации, обновите проект MapUploader: старые версии теги не отправляют.
+1. Если публикация уже существует, нажмите **Открыть на mod.io** и исправьте на её странице то, что называет правило.
+1. Опубликуйте карту снова. Если mod.io снова отклоняет файл, передайте текст правила разработчикам игры.
+
+См. также: [Публикация на mod.io](publish.md) · [Настройки площадок](advanced/publishing-vendors.md#configs)
+
 <a name="publications-empty"></a>
 ### Список публикаций пуст, хотя публикации у вас есть
 
-**Причина.** MapBuilder не смог прочитать ваши публикации с mod.io, и Console показывает `Could not read your mod.io creations: <reason>`. Список при этом сохраняет прежнее содержимое — обычно `В mod.io пока нет публикаций.` (`No publications on mod.io yet.`). Причина часто звучит как `You have used the input_json parameter with semantically incorrect JSON.`, что не описывает настоящую проблему. Известны две причины: <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:125 -->
+**Причина.** MapBuilder не смог прочитать ваши публикации с mod.io, и Console показывает `Could not read your mod.io creations: <reason>`. Список при этом сохраняет прежнее содержимое — обычно `В mod.io пока нет публикаций.` (`No publications on mod.io yet.`). Причина часто звучит как `You have used the input_json parameter with semantically incorrect JSON.`, что не описывает настоящую проблему. Известны две причины: <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:133 -->
 
 - Ошибка сервера или сеанса, например сеанс со старого адреса mod.io. Тогда в Console непосредственно перед ошибкой выводится `HTTP Code: [502]`.
 - В вашем аккаунте есть публикация без файла, например созданная на сайте mod.io. Плагин mod.io не может прочитать публикацию без файла, поэтому не загружается весь список.
@@ -998,20 +1089,20 @@
 <a name="unity-version"></a>
 ### Проект открывается в другой версии Unity
 
-**Причина.** Проект привязан к Unity 6000.3.19f1, ревизия 7689f4515d75. Если открыть его в другой версии, она обновит файлы проекта на месте. <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
+**Причина.** Проект привязан к Unity 6000.3.28f1, ревизия 8f082d2fe476. Если открыть его в другой версии, она обновит файлы проекта на месте. <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
 
 **Исправление.**
 
 1. Закройте Unity Editor.
-1. Установите Unity 6000.3.19f1 через Unity Hub.
-1. В Unity Hub откройте проект в версии 6000.3.19f1.
+1. Установите Unity 6000.3.28f1 через Unity Hub.
+1. В Unity Hub откройте проект в версии 6000.3.28f1.
 
 Если другая версия уже открыла проект, она изменила файлы, например `ProjectSettings/ProjectVersion.txt`. Прежде чем снова открыть проект, выполните `git status` в папке проекта и восстановите командой `git restore <path>` каждый изменённый файл, который вы не редактировали сами.
 
 > [!CAUTION]
 > `git restore <path>` отменяет все локальные изменения в этом файле. Не выполняйте эту команду для своих файлов карты.
 
-См. также: [Установка Unity 6000.3.19f1](getting-started.md#unity)
+См. также: [Установка Unity 6000.3.28f1](getting-started.md#unity)
 
 <a name="scene-empty"></a>
 ### Список «Сцена» пуст
@@ -1061,7 +1152,7 @@
 
 ### Как сделать публикацию публичной?
 
-**Создать публикацию** создаёт скрытую публикацию, а **Обновить публикацию** никогда не меняет её видимость. Измените видимость на странице публикации на mod.io; адрес страницы показывает подсказка к размеру в строке публикации в списке **Публикации**. См. [Открытие публикации для игроков](publish.md#make-public).
+**Создать публикацию** создаёт скрытую публикацию, а **Обновить публикацию** никогда не меняет её видимость. Измените видимость на странице публикации на mod.io: её открывает кнопка **Открыть на mod.io** на вкладке **Публикация**. См. [Открытие публикации для игроков](publish.md#make-public).
 
 ### Как удалить локальную копию после публикации?
 

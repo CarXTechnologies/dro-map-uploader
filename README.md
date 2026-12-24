@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-Applies to: MapUploader `target/3.0` · Unity 6000.3.19f1 · screenshots 2026-10-26
+Applies to: MapUploader `target/3.0` · Unity 6000.3.28f1 · screenshots 2026-10-26
 
 Build maps for CarX Drift Racing Online 2 in Unity, test them in the game, and publish them to mod.io.
 
@@ -26,7 +26,7 @@ You fill in the map settings, build, export and publish the map in the **MapBuil
 
 - Windows 10 or 11, 64-bit. The build optimizer ships only for the Windows x64 Editor; on another system, clear **Optimize build** in each map's **Optimization** settings on the **Build** tab. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/SceneExportOptimization.cs:127-130 -->
 - Git, to clone the project with its submodule.
-- Unity Editor 6000.3.19f1, exactly this version, because another version upgrades the project in place. No extra platform modules are needed.
+- Unity Editor 6000.3.28f1, exactly this version, because another version upgrades the project in place. No extra platform modules are needed.
 - A PC copy of CarX Drift Racing Online 2, version 0.21.4 or later, that loads local maps from its `Mods` folder, to test the map locally. See [Check that the game loads local maps](docs/en/test-in-game.md#check-game).
 - A mod.io account, only for publishing.
 
@@ -38,7 +38,7 @@ You fill in the map settings, build, export and publish the map in the **MapBuil
 To make, test and publish your first map:
 
 1. In a terminal, clone the repository with its submodule, on the branch that these docs describe. [Get the project](docs/en/getting-started.md#clone) gives the command and the fix for a submodule that fails to download.
-1. Open the cloned folder in Unity 6000.3.19f1 and wait for the first import to finish. See [Get started](docs/en/getting-started.md).
+1. Open the cloned folder in Unity 6000.3.28f1 and wait for the first import to finish. See [Get started](docs/en/getting-started.md).
 1. In the **Project** window, create the folder `Assets/MapResources/<MapName>/`, where `<MapName>` is a short folder name such as `MyTrack`, and create a scene with the same name in it. The scene name must start with a letter and use only letters, digits and `_`. See [Create the map folder and scene](docs/en/scene-setup.md#scene). <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:32-40 -->
 1. In the **Project** window, import your model into the same folder and drag it into the **Hierarchy**. In the **Inspector**, give every drivable surface a collider. See [Import models](docs/en/scene-setup.md#import) and [Add colliders](docs/en/scene-setup.md#colliders).
 1. In the **Hierarchy**, select each object that has a collider. In the **Inspector**, add the GameMarkerData component, and in its type menu, select a surface under **Road**, such as **Road** > **asphalt**. See [Mark road surfaces](docs/en/markers.md#road).
@@ -71,13 +71,26 @@ flowchart LR
 
 You set up a Unity scene with markers and images, validate and build it, export the build to the game's `Mods` folder to test it, and publish the same build to mod.io.
 
+## Animate objects
+
+Objects on a map can move. You make an animation clip in Unity and add a GameMarkerData marker, and the build bakes the clip into the map. The marker type depends on what moves:
+
+| Marker type | Use it for | Colliders |
+| --- | --- | --- |
+| **Animation** | An Animator with ordinary or skinned meshes, such as a flag or a character | Stay in place |
+| **Motion** | A Rigidbody that repeats a clip, such as a press, a pusher or a lift | Move with the object, so cars collide with it where it is |
+
+The Polygon map in `Assets/MapResources/Polygon` is a working example of **Motion**. A Motion object moves only in game versions that support it; in the others, it stays at its scene pose until something pushes it. <!-- src: game -->
+
+See [Animate objects with vertex animation](docs/en/markers.md#animation) and [Move objects along a clip](docs/en/markers.md#motion).
+
 ## Documentation
 
 | Page | What you do there |
 | --- | --- |
 | [Get started](docs/en/getting-started.md) | Clone the project, install Unity, open MapBuilder and choose its interface language. |
 | [Set up the scene](docs/en/scene-setup.md) | Create the map folder and scene, and set up models, materials, colliders, dynamic objects, LOD groups and lighting. |
-| [Add markers](docs/en/markers.md) | Place spawn points, mark road surfaces, animate objects and replace materials with render core variants. |
+| [Add markers](docs/en/markers.md) | Place spawn points, mark road surfaces, animate objects, move them along a clip and replace materials with render core variants. |
 | [Minimap, icon and preview](docs/en/minimap-and-images.md) | Add the minimap, capture images with CaptureCamera and check the image requirements. |
 | [Fill in the map settings](docs/en/map-settings.md) | Create a map config and fill in the **Map** tab. |
 | [Build the map](docs/en/build.md) | Choose the scene and format, build the map, tune optimization and find the build cache. |
@@ -93,13 +106,13 @@ The [documentation contents](docs/en/README.md) list the same pages in reading o
 
 | What | Limit |
 | --- | --- |
-| Name | 50 characters: letters, digits, spaces and `- _ ' . , : ! ? ( ) & + /`, with no leading or trailing spaces. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:28 --> |
-| Summary | 250 characters. Only the first line is used. When Summary is empty, the first line of the description is used; when both are empty, the summary is `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60; Assets/Resources/CarX.Modding/ModIoConfig.asset:29 --> |
-| Description | 50 000 characters. mod.io receives it from **Create publication** when it isn't empty, and from **Update publication** with **Update description** selected. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:30; Assets/Editor/MapBuilder.Publishing.cs:91,235-237 --> |
+| Name | 50 characters: letters, digits, spaces and `- _ ' . , : ! ? ( ) & + /`, with no leading or trailing spaces. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:29 --> |
+| Summary | 250 characters. Only the first line is used. When Summary is empty, the first line of the description is used; when both are empty, the summary is `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60; Assets/Resources/CarX.Modding/ModIoConfig.asset:30 --> |
+| Description | 50 000 characters. mod.io receives it from **Create publication** when it isn't empty, and from **Update publication** with **Update description** selected. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:31; Assets/Editor/MapBuilder.Publishing.cs:92,236-238 --> |
 | Icon and Preview | The Icon is required, the Preview is optional. For the format, file size and pixel size, see [Image requirements](docs/en/minimap-and-images.md#images). |
 | Scene name | Starts with a letter and uses only letters, digits and `_`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:32-45 --> |
-| Build size | Map ≤ 4096 MB, metadata ≤ 24 MB, measured on the build cache folders `MapTemp` and `MetaTemp`, not on `mod.cxmod`. Checked only when you create or update a publication. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:25-26 --> |
-| Scene contents | Exactly 1 Minimap; at least 1 SpawnPoint; ≤ 500 lights (only Point and Spot lights are exported, and in the game they turn on only at night); ≤ 1000 Rigidbodies; ≤ 8 LOD levels per LODGroup. <!-- src: Assets/Editor/MapSceneRules.cs:11-24; Assets/Editor/Validation/SceneValidator.cs:286-292,827; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:98-100; game --> |
+| Build size | Map ≤ 4096 MB, metadata ≤ 24 MB, measured on the build cache folders `MapTemp` and `MetaTemp`, not on `mod.cxmod`. Checked only when you create or update a publication. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:26-27 --> |
+| Scene contents | Exactly 1 Minimap; at least 1 SpawnPoint; ≤ 500 lights (only Point and Spot lights are exported, and in the game they turn on only at night); ≤ 1000 Rigidbodies; ≤ 8 LOD levels per LODGroup. <!-- src: Assets/Editor/MapSceneRules.cs:11-24; Assets/Editor/Validation/SceneValidator.cs:287-293,828; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:99-101; game --> |
 
 Next: [Reference](docs/en/reference.md)
 
