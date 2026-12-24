@@ -101,7 +101,7 @@
 Результат: в строке меню Unity есть меню **Tools** с пунктом **MapBuilder**. Если вместо этого Unity сообщает об ошибках компиляции или предлагает перейти в Safe Mode, скорее всего, папка `Assets/Plugins/CarX.Modding.Creator` пуста; загрузите сабмодуль, как описано в разделе [Обновление существующего клона](#update-clone).
 
 > [!NOTE]
-> Когда вы работаете в проекте, `git status` показывает изменёнными файлы `ProjectSettings/EditorBuildSettings.asset` и `Assets/MapResources/TestMap/TestMapConfig.asset`, а после сборки `TestMap` — ещё и множество файлов `.meta` в `Assets/MapResources/TestMap/Art/`. MapUploader перезаписывает эти файлы в редакторе, так что это ожидаемо. <!-- src: Assets/Editor/MapBuilderProcessor.cs:79; Assets/Editor/MapMetaConfigIdStamper.cs:64-65; Assets/Plugins/CarX.Modding.Creator/Editor/ExportImporterSettings.cs:31,69 -->
+> Когда вы работаете в проекте, `git status` показывает и файлы, которые вы не редактировали. В `Assets/Resources/MapManagerConfig.asset` MapBuilder хранит выбранную карту, связи с публикациями и записи о сборках, а в `ProjectSettings/EditorBuildSettings.asset` MapUploader добавляет сцену каждой новой карты. Оба изменения ожидаемы. <!-- src: Assets/Editor/MapBuilder.cs:350; Assets/Editor/MapBuilderEditorWindow.cs:179,187; Assets/Editor/MapBuilderProcessor.cs:79 -->
 
 <a name="window"></a>
 ## Открытие MapBuilder
