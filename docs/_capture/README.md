@@ -58,7 +58,7 @@ To capture the raw shots:
    snapshot > ../capture-before.txt
    ```
 
-   Keep this terminal open: you use `snapshot` again after the run. The record lists every modified and untracked file with its content hash, so your own uncommitted changes are part of it. Unity rewrites some tracked files when it opens the project, such as `Assets/MapResources/TestMap/TestMapConfig.asset` and `ProjectSettings/EditorBuildSettings.asset`, so the tree is rarely clean; the record covers them too.
+   Keep this terminal open: you use `snapshot` again after the run. The record lists every modified and untracked file with its content hash, so your own uncommitted changes are part of it. MapBuilder rewrites `Assets/Resources/MapManagerConfig.asset` when its window closes or a build ends, so the tree is rarely clean; the record covers that file too.
 1. Copy the capture script into the project:
 
    ```bash
@@ -98,7 +98,7 @@ To turn the raw shots into the published images:
    diff ../capture-before.txt ../capture-after.txt
    ```
 
-   Expect differences only under `docs/images/` and in the `.meta` files of models and textures under `Assets/MapResources/TestMap/Art/`, which the `TestMap` builds re-serialize.
+   Expect differences only under `docs/images/`: the `TestMap` builds leave the map's own files unchanged.
 1. For each changed file outside `docs/images/` that `capture-before.txt` doesn't list, undo the run's change with `git checkout -- <path>`. A file that both records list held your own changes before the run, and `git checkout` would discard them too, so undo the run's change to that file by hand.
 1. Run the docs checks, which compare the `width` and the callout table of every embedded image with `shots.json` and report images over 250 KB:
 
@@ -157,11 +157,11 @@ At the end, it:
 - deletes the build cache `StandaloneTemporary<id>` of `TestMap`, even if it existed before the run, so rebuild `TestMap` before you export or publish it again;
 - reopens `TestMap` without saving it.
 
-It doesn't restore the `.meta` files that the `TestMap` builds re-serialize; the comparison with your record in [Annotate and check the images](#annotate-and-check-the-images) finds them.
+If a run changes any other tracked file, for example after a Unity update, the comparison with your record in [Annotate and check the images](#annotate-and-check-the-images) finds it.
 
 If the editor closes during a run, nothing is restored. Compare the working tree with your record and undo the run's changes as in [Annotate and check the images](#annotate-and-check-the-images), then select your language again in the MapBuilder header.
 
-Unity rewrites `TestMapConfig.asset` and `EditorBuildSettings.asset` when it opens the project, and MapBuilder re-serializes `MapManagerConfig.asset` when its window closes or a build ends. Don't commit these changes in a docs pull request, and don't write docs that depend on them.
+MapBuilder re-serializes `MapManagerConfig.asset` when its window closes or a build ends, and MapUploader adds the scene of every new map to `EditorBuildSettings.asset`. Don't commit these changes in a docs pull request, and don't write docs that depend on them.
 
 ## What the tool can't capture
 
