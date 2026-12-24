@@ -17,7 +17,8 @@ namespace Modio.Unity
         readonly TaskCompletionSource<bool> _hasReceivedHeaders =  new TaskCompletionSource<bool>();
 
         UnityWebRequest _callingRequest;
-
+        
+        
         /// <summary>
         /// Creates a new DownloadHandlerToStream with a new buffer size of 1MB.
         /// </summary>
@@ -51,8 +52,16 @@ namespace Modio.Unity
 
         protected override bool ReceiveData(byte[] dataReceived, int dataLength)
         {
+            // Nothing will read the stream once its reader has disposed it, so stop the download instead of
+            // buffering the rest of it
+            if (_streamBuffer.IsDisposed && !_cancellationTokenSource.IsCancellationRequested)
+            {
+                ModioLog.Verbose?.Log("Download stream was disposed before the download finished; aborting it.");
+                _cancellationTokenSource.Cancel();
+            }
+
             if(_cancellationTokenSource.Token.IsCancellationRequested){
-                _callingRequest.Abort();
+                _callingRequest?.Abort();
                 _streamBuffer.Flush();
                 _hasReceivedHeaders.TrySetCanceled();
                 //returning false, logs Curl error 23 
@@ -67,8 +76,7 @@ namespace Modio.Unity
         /// <summary>
         /// Asynchronously waits until the response headers have been received.
         /// </summary>
-        /// <param name="token"> Cancellation token to cancel the wait operation.</param>
-        public async Task ResponseReceived(CancellationToken token)
+        public async Task ResponseReceived()
         {
             await _hasReceivedHeaders.Task;
         }
@@ -85,11 +93,11 @@ namespace Modio.Unity
 
         public async Task WaitForComplete()
         {
-            while (!_callingRequest.isDone)
+            while (_callingRequest is { isDone: false, })
             {
                 if (_cancellationTokenSource.Token.IsCancellationRequested)
                 {
-                    _callingRequest.Abort();
+                    _callingRequest?.Abort();
                     _streamBuffer.Flush();
                     _hasReceivedHeaders.TrySetCanceled(_cancellationTokenSource.Token);
                     return;
@@ -106,8 +114,26 @@ namespace Modio.Unity
         /// <param name="_">The AsyncOperation that completed the download.</param>
         public void DownloadCompleted(AsyncOperation _)
         {
+            // The request may have been disposed by a separate cleanup path (e.g. WaitToDispose /
+            // DisposeWayLater) before this completion callback fired. Detaching nulls the reference,
+            // so bail out rather than dereferencing a disposed request and throwing a NRE.
+            if (_callingRequest == null)
+                return;
+
             if (_callingRequest.result == UnityWebRequest.Result.Success)
                 return;
+
+            // An HTTP error is not a transport failure: the response still carries a body, and for mod.io
+            // that body is the JSON error object the caller parses to build the real Error (and to spot an
+            // expired token so it can re-authenticate). Unity doesn't call CompleteContent for these, so
+            // close the stream here and let the reader drain what ReceiveData buffered. Poisoning it
+            // instead would race the reader and lose the error.
+            if (_callingRequest.result == UnityWebRequest.Result.ProtocolError)
+            {
+                _hasReceivedHeaders.TrySetResult(true);
+                _streamBuffer.Complete();
+                return;
+            }
 
             //If this hasn't already been set, we've failed to get headers
             _hasReceivedHeaders.TrySetResult(false);
@@ -116,9 +142,24 @@ namespace Modio.Unity
                 _streamBuffer.ThrowException = new OperationCanceledException();
             else
                 //Ensure the stream throws an error on read if the request failed
-                _streamBuffer.ThrowException = new IOException($"Download failed: {_callingRequest.error}");
+                _streamBuffer.ThrowException = new IOException($"Download failed: {_callingRequest?.error}");
             
             _cancellationTokenSource.Cancel();
+            _streamBuffer.Signal.Set();
+        }
+
+        public override void Dispose()
+        {
+
+            if (!string.IsNullOrEmpty(_callingRequest?.error))
+            {
+                _streamBuffer.SetError(_callingRequest?.error);
+                _cancellationTokenSource.Cancel();
+            }
+
+            DetachRequest();
+            base.Dispose();
+            
         }
 
         /// <summary>
@@ -129,18 +170,33 @@ namespace Modio.Unity
         {
             readonly ConcurrentQueue<BufferChunk> _dataQueue = new ConcurrentQueue<BufferChunk>();
             readonly CancellationToken _shutdownToken;
-            readonly AsyncAutoResetEvent _signal = new AsyncAutoResetEvent();
+            internal readonly AsyncAutoResetEvent Signal = new AsyncAutoResetEvent();
+
+            // Write runs on the main thread and Dispose wherever the reader finishes, so both take this lock to
+            // make sure no chunk is queued after Dispose has freed the queue
+            readonly object _queueLock = new object();
+            volatile bool _disposed;
+
+            /// <summary>True once the reader has disposed the stream; data written after that is dropped.</summary>
+            internal bool IsDisposed => _disposed;
             
             internal ChunkedStreamBuffer(CancellationToken shutdownToken) => _shutdownToken = shutdownToken;
 
             protected override void Dispose(bool disposing)
             {
                 ModioLog.Verbose?.Log("Disposing ChunkedStreamBuffer and its data chunks.");
-                while (_dataQueue.TryDequeue(out BufferChunk data))
-                    data.Dispose();
 
-                _dataQueue.Clear();
-                _signal.Set();
+                lock (_queueLock)
+                {
+                    _disposed = true;
+
+                    while (_dataQueue.TryDequeue(out BufferChunk data))
+                        data.Dispose();
+
+                    _dataQueue.Clear();
+                }
+
+                Signal.Set();
             }
 
             /// <summary>
@@ -153,7 +209,7 @@ namespace Modio.Unity
                 while (_dataQueue.TryDequeue(out BufferChunk data))
                     data.Dispose();
                 _dataQueue.Clear();
-                _signal.Set();
+                Signal.Set();
             }
 
             public override int Read(byte[] buffer, int offset, int count)
@@ -165,13 +221,17 @@ namespace Modio.Unity
                 int count,
                 CancellationToken cancellationToken
             ) {
-                if (cancellationToken == CancellationToken.None)
-                    cancellationToken = _shutdownToken;
-                
+                cancellationToken.ThrowIfCancellationRequested();
+
                 // Create a timeout cancellation token to avoid hanging indefinitely
                 TimeSpan timeout = TimeSpan.FromSeconds(10);
                 using var timeoutTokenSource = new CancellationTokenSource(timeout);
-                using var linkedTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutTokenSource.Token);
+
+                using var linkedTokenSource = CancellationTokenSource.CreateLinkedTokenSource(
+                    cancellationToken,
+                    timeoutTokenSource.Token,
+                    _shutdownToken
+                );
                 
                 var totalBytesRead = 0;
 
@@ -182,6 +242,7 @@ namespace Modio.Unity
                     // Wait for data to be available in the queue
                     while (!_dataQueue.TryPeek(out data))
                     {
+
                         if (linkedTokenSource.Token.IsCancellationRequested)
                         {
                             if(ThrowException != null)
@@ -194,13 +255,13 @@ namespace Modio.Unity
                         }
 
 
-                        if (IsDone && _dataQueue.IsEmpty || totalBytesRead > 0)
+                        if ((IsDone && _dataQueue.IsEmpty) || totalBytesRead > 0)
                         {
                             Position += totalBytesRead;
                             return totalBytesRead;
                         }
 
-                        await _signal.WaitAsync(linkedTokenSource.Token);
+                        await Signal.WaitAsync(linkedTokenSource.Token);
 
                     }
 
@@ -228,14 +289,19 @@ namespace Modio.Unity
             /// <inheritdoc />
             public override void Write(byte[] buffer, int offset, int count)
             {
-                // If the cancellation token is requested, we stop writing data
-                if (_shutdownToken.IsCancellationRequested)
-                    return;
-                int bytesToWrite = Math.Min(buffer.Length, count);
-                var data = new NativeArray<byte>(bytesToWrite, Allocator.Persistent);
-                NativeArray<byte>.Copy(buffer, offset, data, 0, bytesToWrite - offset);
-                _dataQueue.Enqueue(new BufferChunk(data, 0));
-                _signal.Set();
+                lock (_queueLock)
+                {
+                    // Once cancelled or disposed nothing will read or free the data, so don't queue it
+                    if (_shutdownToken.IsCancellationRequested || _disposed)
+                        return;
+
+                    int bytesToWrite = Math.Min(buffer.Length, count);
+                    var data = new NativeArray<byte>(bytesToWrite, Allocator.Persistent);
+                    NativeArray<byte>.Copy(buffer, offset, data, 0, bytesToWrite - offset);
+                    _dataQueue.Enqueue(new BufferChunk(data, 0));
+                }
+
+                Signal.Set();
 
             }
 
@@ -271,10 +337,26 @@ namespace Modio.Unity
             public void Complete()
             {
                 IsDone = true;
-                _signal.Set();
+                Signal.Set();
             }
 
+            public void SetError(string callingRequestError)
+            {
+                if (string.IsNullOrEmpty(callingRequestError))
+                    //No error message, no error
+                    return;
+
+                ThrowException = new Exception($"Download failed: {callingRequestError}");
+                Signal.Set();
+            }
         }
         
+        /// <summary>
+        /// Drops the reference to the calling request so completion callbacks don't touch it after
+        /// it has been disposed. A disposed <see cref="UnityWebRequest"/> is non-null but throws a
+        /// <see cref="NullReferenceException"/> from its native getters, so callers must detach
+        /// before disposing rather than relying on a null check.
+        /// </summary>
+        internal void DetachRequest() => _callingRequest = null;
     }
 }

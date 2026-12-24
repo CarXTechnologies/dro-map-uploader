@@ -5,16 +5,15 @@ using System.Net;
 using System.Threading.Tasks;
 using Modio.API;
 using Modio.API.SchemaDefinitions;
-using Modio.Authentication;
 using Modio.Caching;
 using Modio.Errors;
 using Modio.Extensions;
 using Modio.Images;
 using Modio.Mods.Builder;
 using Modio.Monetization;
+using Modio.Ratings;
 using Modio.Reports;
 using Modio.Users;
-using Plugins.Modio.Modio.Ratings;
 
 namespace Modio.Mods
 {
@@ -65,7 +64,13 @@ namespace Modio.Mods
         public ModTag[] Tags { get; private set; }
         public ModSku PortalSku { get; private set; }
         public string MetadataBlob { get; private set; }
-        public Dictionary<string,string> MetadataKvps { get; private set; }
+        /// <summary>Metadata key-value pairs, with only the last value kept for each key.</summary>
+        /// <remarks>The server can store multiple values per key; use <see cref="MetadataKvpValues"/> to get all of
+        /// them.</remarks>
+        public IReadOnlyDictionary<string, string> MetadataKvps => _metadataKvps;
+        /// <summary>Metadata key-value pairs, with every value stored for each key, in the order returned by the
+        /// server.</summary>
+        public IReadOnlyDictionary<string, IReadOnlyList<string>> MetadataKvpValues => _metadataKvpValues;
         public ModCommunityOptions CommunityOptions { get; private set; }
         public ModMaturityOptions MaturityOptions { get; private set; }
         public Modfile File { get; private set; }
@@ -92,8 +97,10 @@ namespace Modio.Mods
 
         string _summaryDecoded;
         string _summaryHtmlEncoded;
+        Dictionary<string, string> _metadataKvps;
+        Dictionary<string, IReadOnlyList<string>> _metadataKvpValues;
 
-        internal ModObject LastModObject { get; private set; }
+        public ModObject LastModObject { get; private set; }
 
         public string FiatPrice { get; internal set; }
 
@@ -122,10 +129,10 @@ namespace Modio.Mods
 
         public static Mod Get(long id) => ModCache.GetMod(new ModioId(id));
 
+        public static Mod Get(ModObject modObject) => ModCache.GetMod(modObject);
+
         internal Mod ApplyDetailsFromModObject(ModObject modObject)
         {
-            
-
             Name = WebUtility.HtmlDecode(modObject.Name);
             _summaryHtmlEncoded = modObject.Summary;
             _summaryDecoded = null;
@@ -140,11 +147,20 @@ namespace Modio.Mods
             
             MetadataBlob = modObject.MetadataBlob;
 
-            MetadataKvps ??= new Dictionary<string, string>();
-            MetadataKvps.Clear();
-            // Note that the server can store duplicate keys; we're only tracking the most recent one here
+            _metadataKvps ??= new Dictionary<string, string>();
+            _metadataKvps.Clear();
+            _metadataKvpValues ??= new Dictionary<string, IReadOnlyList<string>>();
+            _metadataKvpValues.Clear();
+            // The server can store multiple values per key; MetadataKvps keeps the last for backwards compatibility
             foreach (MetadataKvpObject metadataKvpObject in modObject.MetadataKvp)
-                MetadataKvps[metadataKvpObject.Metakey] = metadataKvpObject.Metavalue;
+            {
+                _metadataKvps[metadataKvpObject.Metakey] = metadataKvpObject.Metavalue;
+
+                if (!_metadataKvpValues.TryGetValue(metadataKvpObject.Metakey, out IReadOnlyList<string> values))
+                    _metadataKvpValues[metadataKvpObject.Metakey] = values = new List<string>();
+
+                ((List<string>)values).Add(metadataKvpObject.Metavalue);
+            }
 
             CommunityOptions = (ModCommunityOptions)modObject.CommunityOptions;
             MaturityOptions = (ModMaturityOptions)modObject.MaturityOption;
@@ -198,9 +214,13 @@ namespace Modio.Mods
             return this;
         }
 
+        internal void GetSkuAfterPortalChange()
+        {
+            GetFiatPrice(LastModObject);
+        }
+        
         void GetFiatPrice(ModObject modObject)
         {
-
             ModSkuObject skuObject =
                 modObject.Skus.FirstOrDefault(
                     sku => string.Equals(
@@ -214,6 +234,8 @@ namespace Modio.Mods
             PortalSku = skuObject.Id == 0 ? null : new ModSku(skuObject);
             
             ModioFiatPrice.TryGetLocalPrice(this);
+            
+            InvokeModUpdated(ModChangeType.Everything);
         }
 
 #region Subscriptions
@@ -285,7 +307,7 @@ namespace Modio.Mods
                 return error;
             }
 
-            if (subscribed && includeDependencies)
+            if (subscribed && includeDependencies && Dependencies.HasDependencies)
             {
                 (Error dependencyError, IEnumerable<Mod> dependencies) = await Dependencies.GetAllDependencies();
 
@@ -437,7 +459,7 @@ namespace Modio.Mods
         /// of this task. Use this whenever you don't know if you'll have the mod data ready but need to be certain
         /// it's available.</remarks>
         /// <returns>A collection of <see cref="Mod"/>s.</returns>
-        public static async Task<(Error error, ICollection<Mod>)> GetMods(ICollection<long> neededModIds)
+        public static async Task<(Error error, IReadOnlyList<Mod> mods)> GetMods(ICollection<long> neededModIds)
         {
             if (neededModIds.Count <= 0) 
                 return (Error.None, Array.Empty<Mod>());

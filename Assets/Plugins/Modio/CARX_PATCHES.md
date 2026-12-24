@@ -3,6 +3,9 @@
 `Assets/Plugins/Modio` is a third-party SDK checked into this repository. Everything in it is upstream code except
 the changes listed here.
 
+**Upstream version:** [v2026.12](https://github.com/modio/modio-unity/releases/tag/v2026.12), taken from its
+`modio-core.unitypackage`. None of the patches below is fixed upstream in that version.
+
 **Every change is marked in the source with a `CARX PATCH` comment**, so the full set can be found with:
 
 ```bash
@@ -13,6 +16,15 @@ grep -rn "CARX PATCH" Assets/Plugins/Modio
 
 Replacing the folder with a newer release **silently drops these changes**. After any update, re-run the grep above:
 if it returns nothing, re-apply the list below, then delete any entry that upstream has since fixed.
+
+- Merge the changed files three ways (`git merge-file`: patched file, the same file from the old upstream release, the
+  same file from the new one) rather than copying the patched files over the new ones: upstream edits them too.
+- Keep the guid of every `.meta` that already exists. Upstream sometimes regenerates them; v2026.12 did so for 10 files
+  (the `Additional Packages` folders, the bundled `.unitypackage` files and `EmbeddableModHubConfigurationObject.cs`),
+  and this copy keeps the old ones.
+- Leave out the `.meta` files of folders that the release doesn't contain, such as `Modio/Platforms/GOG.meta`.
+- The documentation cites lines of the SDK in `src` comments. `docs/_tools/check_docs.py` reports only some of the
+  references that moved, so compare every `src: Assets/Plugins/Modio/...` line by hand.
 
 The SDK compiles against patch 2 behind a scripting define: if it is not re-applied, the project stops compiling until
 that define is removed, see [Used by](#used-by) in section 2.
@@ -114,6 +126,17 @@ Every occurrence, marked `CARX PATCH`:
 Limits: only `ModioAPIUnityClient` reports request progress; with `ModioAPIHttpClient` the stage goes from
 `Uploading` 0 straight to `Processing`. `RetryAddMultipartModfile`, unused upstream, maps its parts but reports no
 `Processing`.
+
+Since v2026.12 an expired email session is refreshed inside the request that was refused, between `BeginRequest` and
+`EndRequest`, and the request is then sent again. If that happens to the upload itself:
+
+- A multipart part (zip over 100 MiB) is sent again from its `byte[]`. Only the displayed progress is affected: it can
+  reach the end of the part too early.
+- The single request (zip up to 100 MiB) fails. This is upstream behavior, not caused by the patch: building the request
+  body closes the zip stream, so building it again throws `ObjectDisposedException`, and `GetJson` returns
+  `ErrorCode.INVALID_JSON` ("semantically incorrect JSON"). An update leaves the publication without the new file; when
+  creating a publication, `ModIoPublisher` deletes the entry it has just created. The session is already refreshed by
+  then, so publishing again works. Before v2026.12 the same upload failed with `USER_NOT_AUTHENTICATED`.
 
 ### Used by
 
