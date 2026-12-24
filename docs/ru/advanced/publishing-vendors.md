@@ -5,7 +5,7 @@
 На этой странице описано, как MapUploader публикует карты через SDK площадок: как устроен слой публикации, как подключены SDK и ассеты конфигов площадок, как перенастроить проект на другую игру mod.io и как добавить площадку. Она нужна тем, кто сопровождает MapUploader или использует его слой публикации в другом проекте.
 
 > [!NOTE]
-> Авторам карт ничего на этой странице настраивать не нужно: конфиг mod.io для CarX Drift Racing Online 2 входит в проект, это файл `Assets/Resources/CarX.Modding/ModIoConfig.asset`. Как войти и опубликовать карту, описано в разделе [Публикация на mod.io](../publish.md). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:15-34 -->
+> Авторам карт ничего на этой странице настраивать не нужно: конфиг mod.io для CarX Drift Racing Online 2 входит в проект, это файл `Assets/Resources/CarX.Modding/ModIoConfig.asset`. Как войти и опубликовать карту, описано в разделе [Публикация на mod.io](../publish.md). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:15-35 -->
 
 ## Площадки в этом проекте
 
@@ -18,7 +18,7 @@
 
 ## Как устроен слой публикации
 
-MapUploader никогда не вызывает SDK площадки напрямую. Он работает с одним контрактом, не зависящим от площадки, — он находится в сабмодуле [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/a30c67f70078aee8b7e117475ed80bc65a0b1b62). Реализация каждой площадки лежит в отдельной сборке с define-ограничением (define constraint), поэтому проект компилирует только те площадки, SDK которых в нём есть, а другой проект может добавить площадку, не меняя контракт.
+MapUploader никогда не вызывает SDK площадки напрямую. Он работает с одним контрактом, не зависящим от площадки, — он находится в сабмодуле [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/648bb3c28c0e1756a36aef47db7a0454fd24b6c8). Реализация каждой площадки лежит в отдельной сборке с define-ограничением (define constraint), поэтому проект компилирует только те площадки, SDK которых в нём есть, а другой проект может добавить площадку, не меняя контракт.
 
 ```
 Assets/Plugins/CarX.Modding.Creator/          сабмодуль
@@ -50,7 +50,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 - **Площадки.** `ModIoPublisher` и `SteamWorkshopPublisher` реализуют `IModPublisher`, у каждого свой `IModAuthProvider`. Их сборки компилируются, только пока задан их define-символ.
 - **Обнаружение.** `ModPublisherRegistry` находит площадки через рефлексию, а не по ссылке, потому что ничто не должно жёстко ссылаться на сборку, которой может не быть. Он просматривает загруженные сборки и ищет неабстрактные типы `IModPublisher` с атрибутом `[ModPublisher]` и открытым конструктором, принимающим один `ModPublisherContext`. Помеченный тип без такого конструктора пропускается с ошибкой в Console. Площадки сортируются по параметру `order` атрибута, затем по отображаемому имени: у Steam Workshop `0`, у mod.io `1`.
 - **Сессия.** Окно инструмента работает с `ModPublisherSession`, а не с реестром. Сессия создаёт и инициализирует выбранную площадку, вызывает её обработку при каждом обновлении редактора, проводит вход через модальные диалоги редактора и запрашивает подтверждение перед отправкой удаления. ID выбранной площадки она хранит в ключе EditorPrefs `CarX.Modding.Publisher.Vendor.<хеш пути к папке Assets проекта>`. Если там ничего нет, выбирается первая площадка в реестре. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublisherSession.cs:18,38 -->
-- **Хост.** MapBuilder создаёт одну сессию, `MapBuilder.session`, с `ModPublisherContext`, в котором заданы правила тегов и видимость новых записей: тег контента `map_2.0`, устаревший тег `Map` и приватная видимость. Тегом `Map` отмечены карты, опубликованные прежними версиями загрузчика; MapBuilder помечает такие записи `Old version!`. Отправляет ли площадка теги на самом деле, решает сама площадка; см. [Известные различия площадок](#differences). <!-- src: Assets/Editor/MapBuilder.Publishing.cs:20-23 -->
+- **Хост.** MapBuilder создаёт одну сессию, `MapBuilder.session`, с `ModPublisherContext`, в котором заданы правила тегов и видимость новых записей: тег контента `map_2.0`, устаревший тег `Map` и приватная видимость. Тегом `Map` отмечены карты, опубликованные прежними версиями загрузчика. Эти теги использует только Steam: записи с устаревшим тегом он отмечает свойством `ModItem.IsLegacy`, и MapBuilder помечает их `Old version!`. mod.io берёт свои теги из `ModIoConfig`; см. [Известные различия площадок](#differences). <!-- src: Assets/Editor/MapBuilder.Publishing.cs:21-24 -->
 
 ### Define-символы площадок
 
@@ -142,9 +142,9 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 Как ассеты находятся и создаются:
 
 - Площадка загружает первый ассет своего типа из любой папки `Resources`. Если их несколько, она выводит `Multiple <Type> assets found under Resources; using '<name>'.` Держите по одному ассету каждого типа. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModVendorConfig.cs:36 -->
-- После каждой перезагрузки скриптов, включая запуск редактора, `ModPublisherConfigSetup` создаёт ассет в `Assets/Resources/CarX.Modding/` для каждой площадки, у которой его нет ни в одной папке `Resources`. Он заполняет название игры, Steam app id `1826420` и URL профиля mod.io, а ID игры mod.io и API-ключ оставляет пустыми. Существующий ассет он никогда не перезаписывает. Этот класс входит в MapUploader, а не в сабмодуль, поэтому в сабмодуле нет значений, привязанных к конкретной игре.
+- После каждой перезагрузки скриптов, включая запуск редактора, `ModPublisherConfigSetup` создаёт ассет в `Assets/Resources/CarX.Modding/` для каждой площадки, у которой его нет ни в одной папке `Resources`. Он заполняет название игры, Steam app id `1826420`, URL профиля mod.io и тег mod.io `Map`, а ID игры mod.io и API-ключ оставляет пустыми. Существующий ассет он никогда не перезаписывает. Этот класс входит в MapUploader, а не в сабмодуль, поэтому в сабмодуле нет значений, привязанных к конкретной игре.
 - Поэтому удаление `ModIoConfig.asset` не убирает площадку: при следующей перезагрузке скриптов создаётся ассет без ID игры и API-ключа, и MapBuilder показывает `Недоступно` (`Unavailable`). Вместо этого восстановите закоммиченный файл из git, например командой `git checkout -- Assets/Resources/CarX.Modding/ModIoConfig.asset`. Чтобы вывести игру из использования, снимите её флажок **Available**.
-- **Tools** > **CarX Modding** > **Create publisher configs** выполняет ту же проверку по запросу. Если оба ассета существуют, выводится `All mod publisher configs already exist in 'Assets/Resources/CarX.Modding'.` <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:84 -->
+- **Tools** > **CarX Modding** > **Create publisher configs** выполняет ту же проверку по запросу. Если оба ассета существуют, выводится `All mod publisher configs already exist in 'Assets/Resources/CarX.Modding'.` <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:91 -->
 - Ассет можно создать и вручную: **Assets** > **Create** > **CarX** > **Modding** > **mod.io Config** или **Steam Workshop Config**.
 
 Каждый конфиг хранит список игр в **Games**. Список заполняется вручную, потому что ID нельзя определить автоматически, и у каждой площадки он свой: Steam app id и ID игры mod.io — разные вещи, их выдают разные люди, а mod.io к тому же нужен API-ключ для каждой игры. Настройки, общие для всех игр площадки, находятся вне списка.
@@ -160,8 +160,9 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | **Display Name** | `CarX Drift Racing Online 2` | Название игры в списке выбора игры, который MapBuilder не показывает. | Только для другой игры. |
 | **Game Id** | `14124` | ID игры на mod.io. Все вызовы API идут к этой игре. | Только для другой игры. |
 | **Api Key** | Заполнен | API-ключ игры. Код считает его открытым ключом для чтения: каждый автор получает отдельный токен записи при входе по email, поэтому ассет можно передавать авторам карт. | Только для другой игры. |
-| **Server Url** | `https://g-14124.modapi.io/v1` | Адрес API, который mod.io называет API path. Если поле пустое, публикатор использует `https://g-<Game Id>.modapi.io/v1`. | Только если mod.io указывает для игры другой API path, например в своей тестовой среде. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:186 --> |
-| **Profile Url** | `https://mod.io/g/carx-dro2` | Публичная страница игры. MapBuilder строит по ней ссылки на публикации (`<Profile Url>/m/<mod id>`) и показывает её в сообщении `Not signed in to <Profile Url>.` | Только для другой игры. |
+| **Server Url** | `https://g-14124.modapi.io/v1` | Адрес API, который mod.io называет API path. Если поле пустое, публикатор использует `https://g-<Game Id>.modapi.io/v1`. | Только если mod.io указывает для игры другой API path, например в своей тестовой среде. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:187 --> |
+| **Profile Url** | `https://mod.io/g/carx-dro2` | Публичная страница игры. MapBuilder показывает её в сообщении `Not signed in to <Profile Url>.` В ссылках на публикации она не участвует: адрес каждой страницы сообщает сам mod.io. | Только для другой игры. |
+| **Tags** | `Map` | Теги, которые получает каждая новая публикация. Обновление добавляет недостающий тег и сохраняет теги, выбранные автором; тег пропускается, если у публикации уже есть другой тег из той же категории с одним вариантом. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:391-414 --> | Если на mod.io изменились категории тегов или правила игры. Сначала зарегистрируйте теги в панели администратора игры (`Admin -> Tags`): незарегистрированные теги mod.io отклоняет. |
 | **Available** | Установлен | Снимите флажок, чтобы убрать игру из списка, не удаляя запись и её учётные данные. | Когда в списке несколько игр. |
 
 Эти настройки действуют для всех игр:
@@ -169,14 +170,13 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | Параметр | По умолчанию | Назначение | Когда менять |
 | --- | --- | --- | --- |
 | **Default Language** | `en` | Код языка, который отправляется в API для локализованных строк. | Редко. |
-| **Apply Content Tags** | Снят | Отправляет тег `map_2.0` при создании и обновлении и показывает в списке только ваши моды с тегом `map_2.0` или `Map`. Если флажок снят, теги не отправляются, а в списке видны все моды, которые вы создали для игры. | Только после того, как теги зарегистрированы в панели администратора игры на mod.io (`Admin -> Tags`). Незарегистрированные теги mod.io отклоняет. |
 | **Log Level** | `Warning` | Подробность логов плагина mod.io: `None`, `Error`, `Warning`, `Message` или `Verbose`. | Установите `Verbose`, пока разбираетесь с ответом, который не удаётся разобрать. |
 | **Max Payload Size In Mb** | `4096` | Наибольший допустимый размер карты. Измеряется по папке `MapTemp` кэша сборки при создании или обновлении публикации. | Чтобы задать более строгий лимит проекта. |
 | **Max Meta Size In Mb** | `24` | Наибольший допустимый размер метаданных. Измеряется по папке `MetaTemp` кэша сборки при создании или обновлении публикации. | Чтобы задать более строгий лимит проекта. |
 | **Max Preview Size In Mb** | `8` | Наибольший допустимый размер файла изображения в поле **Иконка · 16:9** (Icon · 16:9). Иконка становится логотипом на mod.io, а логотипы больше 8 МБ mod.io отклоняет. | Чтобы задать более строгий лимит проекта. |
 | **Max Title Length** | `50` | Наибольшая допустимая длина поля **Название** (Name). **Проверить карту** (Validate map) сообщает о более длинном названии как об ошибке, а публикатор обрезает его до этой длины. | Чтобы задать более строгий лимит проекта. |
 | **Max Summary Length** | `250` | Наибольшая допустимая длина краткого описания. mod.io требует краткое описание и ограничивает его 250 символами. | Чтобы задать более строгий лимит проекта. |
-| **Max Description Length** | `50000` | Наибольшая допустимая длина поля **Описание** (Description). | Чтобы задать более строгий лимит проекта. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:25-30 --> |
+| **Max Description Length** | `50000` | Наибольшая допустимая длина поля **Описание** (Description). | Чтобы задать более строгий лимит проекта. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:26-31 --> |
 
 Лимиты можно менять, потому что это не только правила площадки, но и политика проекта. **Проверить карту** проверяет **Название**, краткое описание, **Описание** и размер файла иконки по лимитам активной площадки. Размеры карты и метаданных проверяются, только когда вы нажимаете **Создать публикацию** (Create publication) или **Обновить публикацию** (Update publication); см. [Ограничения размера при загрузке](../publish.md#size-limits). Если не удаётся создать ни одну площадку, проверка использует встроенные лимиты: 128 символов для поля **Название**, 8000 для краткого описания и поля **Описание** и 1 МБ для иконки. <!-- src: Assets/Editor/MapBuilder.cs:41-46 -->
 
@@ -186,7 +186,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 - Если адрес API меняется, пока в редакторе остаётся тот же домен скриптов, публикатор также выполняет выход, потому что токен, выданный одним адресом, не работает на другом. Адрес меняется вместе с **Server Url** или с **Game Id**, если **Server Url** пустое. Войдите снова.
 - Вне режима Play плагин mod.io не подключает свои сервисы сам. `ModIoEditorBootstrap` подключает их для редактора и передаёт плагину значения из `ModIoConfig`, поэтому MapBuilder работает без режима Play и без собственного ассета настроек плагина. В проекте такого ассета нет; **Tools** > **mod.io** > **Edit Settings** создал бы его в `Assets/Resources/mod.io/`, но MapBuilder его не читает.
 
-`ModIoConfig` не принимает в **Server Url** устаревший общий домен `https://api.mod.io/v1`. Этот домен по-прежнему отвечает и даже позволяет войти, но каждый вызов в рамках игры возвращает `REQUESTED_RESOURCE_NOT_FOUND`, что выглядит как отсутствующий мод. С таким значением шапка показывает `Недоступно`, а вкладка **Публикация** (Publish) просит очистить поле: `Server Url on 'ModIoConfig' points at the deprecated https://api.mod.io/v1 domain. Clear the field to use https://g-<id>.modapi.io/v1.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:285-286 -->
+`ModIoConfig` не принимает в **Server Url** устаревший общий домен `https://api.mod.io/v1`. Этот домен по-прежнему отвечает и даже позволяет войти, но каждый вызов в рамках игры возвращает `REQUESTED_RESOURCE_NOT_FOUND`, что выглядит как отсутствующий мод. С таким значением шапка показывает `Недоступно`, а вкладка **Публикация** (Publish) просит очистить поле: `Server Url on 'ModIoConfig' points at the deprecated https://api.mod.io/v1 domain. Clear the field to use https://g-<id>.modapi.io/v1.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:286-287 -->
 
 ### Поля SteamWorkshopConfig
 
@@ -227,10 +227,12 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 1. В **Games** добавьте запись для своей игры.
    Unity копирует в неё значения последней записи. Следующие шаги перезаписывают каждое из них.
 1. В новой записи в поле **Display Name** введите название игры.
-1. В поля **Game Id** и **Api Key** введите значения из строки своей игры на странице доступа к API вашего аккаунта mod.io, `https://mod.io/me/access`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:271,277 -->
+1. В поля **Game Id** и **Api Key** введите значения из строки своей игры на странице доступа к API вашего аккаунта mod.io, `https://mod.io/me/access`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:272,278 -->
 1. Удалите значение в поле **Server Url**, чтобы оно стало пустым.
    Тогда публикатор использует `https://g-<Game Id>.modapi.io/v1`.
 1. В поле **Profile Url** введите публичную страницу игры, например `https://mod.io/g/<game>`.
+1. В поле **Tags** введите теги, которые ваша игра требует для карты, или удалите все, если она их не требует.
+   Теги должны быть зарегистрированы в панели администратора игры на mod.io.
 1. У записи своей игры установите флажок **Available**.
 1. У всех остальных записей снимите флажок **Available**.
    В MapBuilder нет выбора игры, поэтому доступной должна оставаться ровно одна запись.
@@ -238,14 +240,14 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 1. Выберите **Tools** > **MapBuilder**.
    Окно подключается к mod.io с новыми настройками.
 
-Результат: шапка больше не показывает `Недоступно`. Пока вход не выполнен, вкладка **Публикация** показывает `Not signed in to <Profile Url>.` Если какого-то значения не хватает, шапка показывает `Недоступно`, а блок вверху вкладки **Публикация** называет недостающее значение, например `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:277; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
+Результат: шапка больше не показывает `Недоступно`. Пока вход не выполнен, вкладка **Публикация** показывает `Not signed in to <Profile Url>.` Если какого-то значения не хватает, шапка показывает `Недоступно`, а блок вверху вкладки **Публикация** называет недостающее значение, например `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:278; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 
 > [!WARNING]
 > Копируйте **Game Id** и **Api Key** из одной строки. Аккаунт с доступом к нескольким играм показывает их все, а неверный **Game Id** отправляет карты в другую игру.
 
-Добавляйте новую запись, а не меняйте запись CarX Drift Racing Online 2. Закоммиченный ассет всё ещё хранит ID игры и API-ключ в скрытых полях — с тех времён, когда в ассете ещё не было списка игр. При первом чтении конфига за сессию редактора `ModIoConfig` переносит их в **Games**. Если в этот момент ни у одной записи нет ID игры `14124`, он вставляет запись с API-ключом CarX Drift Racing Online 2 и выбирает её, и MapBuilder без всякой ошибки публикует в CarX Drift Racing Online 2. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:205-234; Assets/Resources/CarX.Modding/ModIoConfig.asset:31-34 -->
+Добавляйте новую запись, а не меняйте запись CarX Drift Racing Online 2. Закоммиченный ассет всё ещё хранит ID игры и API-ключ в скрытых полях — с тех времён, когда в ассете ещё не было списка игр. При первом чтении конфига за сессию редактора `ModIoConfig` переносит их в **Games**. Если в этот момент ни у одной записи нет ID игры `14124`, он вставляет запись с API-ключом CarX Drift Racing Online 2 и выбирает её, и MapBuilder без всякой ошибки публикует в CarX Drift Racing Online 2. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:206-235; Assets/Resources/CarX.Modding/ModIoConfig.asset:32-35 -->
 
-В подсказках полей источник назван account settings > Access > API access. Сообщение в Console, которое появляется после того, как проект создал недостающий конфиг, указывает вместо этого на панель администратора игры: `Admin -> API`. <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:79-80 -->
+В подсказках полей источник назван account settings > Access > API access. Сообщение в Console, которое появляется после того, как проект создал недостающий конфиг, указывает вместо этого на панель администратора игры: `Admin -> API`. <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:86-87 -->
 
 Пока игра скрыта на mod.io, к ней имеют доступ только участники её команды. Авторы карт вне команды не смогут войти и публиковать, пока игра не станет публичной или их не добавят в команду.
 
@@ -276,7 +278,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 
 Результат: после перекомпиляции `ModPublisherSession.AvailableVendors` содержит новую площадку, а окно **MapBuilder** предлагает её в той мере, в какой это позволяют ваши изменения этих членов классов.
 
-Интерфейсы находятся в сабмодуле: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/Publishing/Core/IModPublisher.cs) и [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/Publishing/Core/IModAuthProvider.cs).
+Интерфейсы находятся в сабмодуле: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/Publishing/Core/IModPublisher.cs) и [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/Publishing/Core/IModAuthProvider.cs).
 
 <a name="differences"></a>
 ## Известные различия площадок
@@ -290,7 +292,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | Создание записи | Steam принял бы пустой элемент, но публикатор всегда отправляет вместе с ним сборку. | mod.io отклоняет запись без названия, краткого описания и логотипа. Публикатор проверяет их и папку сборки до обращения к mod.io. |
 | Название | До 128 символов. | До 50 символов; более длинные названия публикатор обрезает. |
 | Краткое описание | Отдельного поля нет. При создании краткое описание отправляется как описание элемента. | Обязательно, до 250 символов. MapBuilder отправляет первую строку поля **Краткое описание (необязательно)** (Summary (optional)), если его нет — первую строку поля **Описание**, а если нет и его — `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60 --> |
-| Описание | Отправляется при обновлении, если установлен флажок **Обновить описание** (Update description). | Отправляется при создании, если поле **Описание** не пустое, с обрезкой до **Max Description Length**. Отправляется при обновлении, если установлен флажок **Обновить описание**, вместе с кратким описанием. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:190-193 --> |
+| Описание | Отправляется при обновлении, если установлен флажок **Обновить описание** (Update description). | Отправляется при создании, если поле **Описание** не пустое, с обрезкой до **Max Description Length**. Отправляется при обновлении, если установлен флажок **Обновить описание**, вместе с кратким описанием. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:200-203 --> |
 | Изображение | Изображение из поля **Иконка · 16:9** как необязательное превью, до 1 МБ. | Изображение из поля **Иконка · 16:9** как обязательный логотип, до 8 МБ. При обновлении оно отправляется, только если установлен флажок **Обновить превью** (Update preview). |
 | Версия | Не поддерживается; публикатор её игнорирует. | Сохраняется у каждого загруженного файла. Если поле **Версия** (Version) пустое, отправляется `1.0.0`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:62-70 --> |
 | Список изменений | Сохраняется как заметка об изменениях (change note) каждой загрузки. | Сохраняется у каждого загруженного файла. |
@@ -298,7 +300,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 | Видимость при обновлении | Никогда не меняется. | Никогда не меняется. |
 | Статус в списке публикаций | `Public`, `Friends only`, `Private`, `Banned` или `Awaiting agreement`. | Только `File uploaded` или `No file uploaded`. См. [mod.io не сообщает статус мода](#modio-status). |
 | Локальная установка | Да: `<папка установки игры>/<Local Mods Folder>/<item id>`, поэтому в разделе **Куда отправить сборку** появляется вариант **Локальная установка**. | Нет. |
-| Теги | Всегда отправляет `map_2.0` и показывает элементы с тегом `map_2.0` или `Map`. | Только с установленным флажком **Apply Content Tags**; теги сначала нужно зарегистрировать на mod.io. |
+| Теги | Всегда отправляет `map_2.0` и показывает элементы с тегом `map_2.0` или `Map`. | Отправляет теги игры из поля **Tags** в `ModIoConfig`; сначала их нужно зарегистрировать на mod.io. Показывает все моды, которые вы создали для игры, с любыми тегами. |
 | Удаление записи | `SteamUGC.DeleteFileAsync`. Удалить элемент может только его владелец. | `DELETE /games/{game-id}/mods/{mod-id}` через `ArchiveMod` плагина. Подтверждение в MapBuilder называет удаление безвозвратным, а собственная документация плагина говорит, что вызов архивирует мод и что безвозвратно удалить мод можно только на сайте mod.io. В любом случае мод пропадает из списка. <!-- src: Assets/Plugins/Modio/Modio/Mods/Builder/ModBuilder.cs:757-761 --> |
 | Где найти ID записи | В URL элемента, после `?id=`. | На странице мода на mod.io. Где именно, подсказывает запрос `Item id` кнопки **Удалить публикацию** (Delete publication). |
 
@@ -307,11 +309,11 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 
 Сайт mod.io показывает для каждого мода статус проверки (`Pending` или `Accepted`) и признак видимости. Оба значения приходят в ответе API, но плагин для Unity отбрасывает их при построении объекта `Mod`. Низкоуровневый построитель запросов (`ModioAPIRequest.New`, `ModioAPIRequestOptions.AddQueryParameter`) объявлен как `internal`, поэтому у внешней сборки нет поддерживаемого способа прочитать ни то ни другое.
 
-Поэтому список публикаций показывает только то, что можно установить достоверно: загружен ли файл. Подсказка к тексту статуса ссылается на страницу мода, где виден настоящий статус: `Full status and visibility: <Profile Url>/m/<mod id>`. Если плагин позже откроет эти значения в `Mod`, измените только `ModIoPublisher.DescribeStatus`. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:247 -->
+Поэтому список публикаций показывает только то, что можно установить достоверно: загружен ли файл. Кнопка **Открыть на mod.io** открывает страницу мода, где виден настоящий статус, а подсказка к тексту статуса показывает её адрес: `Full status and visibility: <page address>`. `ModIoPageUrl` берёт адрес из ответа mod.io, потому что сайт открывает страницу только по короткому имени мода, а не по id. Если плагин позже откроет эти значения в `Mod`, измените только `ModIoPublisher.DescribeStatus`. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:248 -->
 
 ### `INVALID_JSON` обычно означает другое
 
-`ModioAPIUnityClient` превращает любой ответ, который не удалось разобрать, в `ErrorCode.INVALID_JSON`. Сопровождающее его сообщение `You have used the input_json parameter with semantically incorrect JSON.` описывает ошибку запроса, которая почти никогда не бывает настоящей причиной. В MapBuilder оно обычно появляется в Console как `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
+`ModioAPIUnityClient` превращает любой ответ, который не удалось разобрать, в `ErrorCode.INVALID_JSON`. Сопровождающее его сообщение `You have used the input_json parameter with semantically incorrect JSON.` описывает ошибку запроса, которая почти никогда не бывает настоящей причиной. В MapBuilder оно обычно появляется в Console как `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:132-133; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:499 -->
 
 Прежде чем искать причину, прочитайте строки, которые Console или лог редактора (Editor log) показывает прямо перед ним:
 
@@ -325,7 +327,7 @@ Assets/Resources/CarX.Modding/                ModIoConfig.asset, SteamWorkshopCo
 MapUploader не создаёт таких модов:
 
 - Кнопка **Создать публикацию** неактивна, пока не собраны и карта, и её метаданные, потому что публикатор прикрепляет сборку при создании записи, а не создаёт сначала пустую запись.
-- Если mod.io принимает новый мод, но отклоняет его файл, публикатор удаляет новый мод и сообщает `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` Если и удаление не удалось, сообщение просит удалить мод на mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:516 -->
+- Если mod.io принимает новый мод, но отклоняет его файл, публикатор удаляет новый мод и сообщает `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` Если и удаление не удалось, сообщение просит удалить мод на mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:548 -->
 
 Мод без файла всё же может появиться иначе, например если его создали на сайте mod.io. Если список не загружается, удалите такой мод по ID: **Удалить публикацию** запрашивает ID, когда ни одна публикация не выбрана, и этот путь не требует списка. См. [Удаление публикации, которую не показывает список](../publish.md#delete-by-id).
 

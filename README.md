@@ -106,12 +106,12 @@ The [documentation contents](docs/en/README.md) list the same pages in reading o
 
 | What | Limit |
 | --- | --- |
-| Name | 50 characters: letters, digits, spaces and `- _ ' . , : ! ? ( ) & + /`, with no leading or trailing spaces. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:28 --> |
-| Summary | 250 characters. Only the first line is used. When Summary is empty, the first line of the description is used; when both are empty, the summary is `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60; Assets/Resources/CarX.Modding/ModIoConfig.asset:29 --> |
-| Description | 50 000 characters. mod.io receives it from **Create publication** when it isn't empty, and from **Update publication** with **Update description** selected. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:30; Assets/Editor/MapBuilder.Publishing.cs:91,235-237 --> |
+| Name | 50 characters: letters, digits, spaces and `- _ ' . , : ! ? ( ) & + /`, with no leading or trailing spaces. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:29 --> |
+| Summary | 250 characters. Only the first line is used. When Summary is empty, the first line of the description is used; when both are empty, the summary is `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60; Assets/Resources/CarX.Modding/ModIoConfig.asset:30 --> |
+| Description | 50 000 characters. mod.io receives it from **Create publication** when it isn't empty, and from **Update publication** with **Update description** selected. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:31; Assets/Editor/MapBuilder.Publishing.cs:92,236-238 --> |
 | Icon and Preview | The Icon is required, the Preview is optional. For the format, file size and pixel size, see [Image requirements](docs/en/minimap-and-images.md#images). |
 | Scene name | Starts with a letter and uses only letters, digits and `_`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:32-45 --> |
-| Build size | Map ≤ 4096 MB, metadata ≤ 24 MB, measured on the build cache folders `MapTemp` and `MetaTemp`, not on `mod.cxmod`. Checked only when you create or update a publication. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:25-26 --> |
+| Build size | Map ≤ 4096 MB, metadata ≤ 24 MB, measured on the build cache folders `MapTemp` and `MetaTemp`, not on `mod.cxmod`. Checked only when you create or update a publication. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:26-27 --> |
 | Scene contents | Exactly 1 Minimap; at least 1 SpawnPoint; ≤ 500 lights (only Point and Spot lights are exported, and in the game they turn on only at night); ≤ 1000 Rigidbodies; ≤ 8 LOD levels per LODGroup. <!-- src: Assets/Editor/MapSceneRules.cs:11-24; Assets/Editor/Validation/SceneValidator.cs:287-293,828; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:99-101; game --> |
 
 Next: [Reference](docs/en/reference.md)

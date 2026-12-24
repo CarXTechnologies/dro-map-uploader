@@ -265,7 +265,7 @@ Material markers replace materials with render core variants, and they apply onl
 
 These checks read the **Map** tab and the **Scene** selected on the **Build** tab. See [Fill in the Map tab](map-settings.md#map-tab). <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:16-25 -->
 
-The limits come from the mod.io configuration that ships with the project; see [Limits](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:27-30 -->
+The limits come from the mod.io configuration that ships with the project; see [Limits](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:28-31 -->
 
 In the image messages, `<image>` is `icon` or `preview`. In the rows about an assigned image, **Select** selects the texture in the **Project** window.
 

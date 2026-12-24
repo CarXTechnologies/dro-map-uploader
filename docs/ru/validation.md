@@ -265,7 +265,7 @@ WARNING [Lighting] The map has <n> Directional Lights. These affect the SDK prev
 
 Эти проверки читают вкладку **Карта** (Map) и значение **Сцена** на вкладке **Сборка**. См. [Заполнение вкладки «Карта»](map-settings.md#map-tab). <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:16-25 -->
 
-Лимиты берутся из конфигурации mod.io, которая поставляется с проектом; см. [Ограничения](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:27-30 -->
+Лимиты берутся из конфигурации mod.io, которая поставляется с проектом; см. [Ограничения](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:28-31 -->
 
 В сообщениях об изображениях `<image>` — это `icon` или `preview`. В строках о назначенном изображении кнопка **Select** выделяет текстуру в окне **Project**.
 

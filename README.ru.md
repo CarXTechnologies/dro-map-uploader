@@ -106,12 +106,12 @@ flowchart LR
 
 | Что | Ограничение |
 | --- | --- |
-| Название | 50 символов: буквы, цифры, пробелы и `- _ ' . , : ! ? ( ) & + /`, без пробелов в начале и в конце. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:28 --> |
-| Краткое описание (Summary) | 250 символов. Используется только первая строка. Если краткое описание пустое, берётся первая строка описания; если пусты оба поля, краткое описание будет `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60; Assets/Resources/CarX.Modding/ModIoConfig.asset:29 --> |
-| Описание (Description) | 50 000 символов. На mod.io оно попадает через **Создать публикацию**, если оно не пустое, и через **Обновить публикацию** (Update publication) с установленным флажком **Обновить описание** (Update description). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:30; Assets/Editor/MapBuilder.Publishing.cs:91,235-237 --> |
+| Название | 50 символов: буквы, цифры, пробелы и `- _ ' . , : ! ? ( ) & + /`, без пробелов в начале и в конце. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:29 --> |
+| Краткое описание (Summary) | 250 символов. Используется только первая строка. Если краткое описание пустое, берётся первая строка описания; если пусты оба поля, краткое описание будет `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60; Assets/Resources/CarX.Modding/ModIoConfig.asset:30 --> |
+| Описание (Description) | 50 000 символов. На mod.io оно попадает через **Создать публикацию**, если оно не пустое, и через **Обновить публикацию** (Update publication) с установленным флажком **Обновить описание** (Update description). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:31; Assets/Editor/MapBuilder.Publishing.cs:92,236-238 --> |
 | Иконка и превью (Preview) | Иконка обязательна, превью — нет. Формат, размер файла и размер в пикселях см. в разделе [Требования к изображениям](docs/ru/minimap-and-images.md#images). |
 | Имя сцены | Начинается с буквы и содержит только буквы, цифры и `_`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:32-45 --> |
-| Размер сборки | Карта ≤ 4096 МБ, метаданные ≤ 24 МБ; размер измеряется по папкам кэша сборки `MapTemp` и `MetaTemp`, а не по `mod.cxmod`. Проверяется только при создании или обновлении публикации. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:25-26 --> |
+| Размер сборки | Карта ≤ 4096 МБ, метаданные ≤ 24 МБ; размер измеряется по папкам кэша сборки `MapTemp` и `MetaTemp`, а не по `mod.cxmod`. Проверяется только при создании или обновлении публикации. <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Resources/CarX.Modding/ModIoConfig.asset:26-27 --> |
 | Состав сцены | Ровно 1 Minimap; не меньше 1 SpawnPoint; ≤ 500 источников света (экспортируются только Point и Spot, а в игре они включаются только ночью); ≤ 1000 Rigidbody; ≤ 8 уровней LOD на LODGroup. <!-- src: Assets/Editor/MapSceneRules.cs:11-24; Assets/Editor/Validation/SceneValidator.cs:287-293,828; Assets/Plugins/CarX.Modding.Creator/Editor/SceneFormatCollector.cs:99-101; game --> |
 
 Далее: [Справочник](docs/ru/reference.md)

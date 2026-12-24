@@ -14,8 +14,9 @@ namespace Editor
 	public static partial class MapBuilder
 	{
 		/// <summary>
-		/// Tagging policy for this game, shared by every vendor. "map_2.0" is what the uploader stamps today, "Map"
-		/// is the tag maps published by earlier versions carry and is only used to keep listing them.
+		/// Tagging policy for this game on Steam. "map_2.0" is what the uploader stamps today, "Map" is the tag maps
+		/// published by earlier versions carry and is only used to keep listing them. mod.io has its own tags, set on
+		/// <see cref="ModIoConfig"/>: there "Map" is the ordinary tag of every map.
 		/// </summary>
 		public static readonly ModPublisherContext publisherContext = new(
 			new[] { "map_2.0" },

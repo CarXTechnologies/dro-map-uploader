@@ -125,7 +125,7 @@ flowchart LR
 
 `rigidbodyId` в `staticObjects`, `lodInstances`, `instances` анимации и `motions` — это индекс в `rigidbodies`, начинающийся с 1, а `0` означает, что объект статический.
 
-Каждая запись в `motions` двигает один Rigidbody по клипу его маркера Motion. `duration` — длина клипа в секундах, `speed` и `phase` — значения **Playback speed** и **Start phase (0..1)**, а `positions` и `rotations` — мировые позы Rigidbody, снятые с равным шагом от момента 0 до `duration`. Список пуст, если ни у одного Rigidbody нет маркера Motion. Версии игры без поддержки Motion его пропускают. См. [Движение объектов по клипу](../markers.md#motion) и файл [RigidbodyMotion.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/RigidbodyMotion.md) в SDK. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:32-41 -->
+Каждая запись в `motions` двигает один Rigidbody по клипу его маркера Motion. `duration` — длина клипа в секундах, `speed` и `phase` — значения **Playback speed** и **Start phase (0..1)**, а `positions` и `rotations` — мировые позы Rigidbody, снятые с равным шагом от момента 0 до `duration`. Список пуст, если ни у одного Rigidbody нет маркера Motion. Версии игры без поддержки Motion его пропускают. См. [Движение объектов по клипу](../markers.md#motion) и файл [RigidbodyMotion.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/RigidbodyMotion.md) в SDK. <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:32-41 -->
 
 <details><summary>Поля записи Rigidbody</summary>
 
@@ -197,7 +197,7 @@ flowchart LR
 
 ### Структура файла
 
-Все числа записаны в порядке little-endian. Эталонная реализация чтения — [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/Runtime/Binary/BinaryModArchive.cs) в SDK CarX.Modding.Creator.
+Все числа записаны в порядке little-endian. Эталонная реализация чтения — [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/Runtime/Binary/BinaryModArchive.cs) в SDK CarX.Modding.Creator.
 
 | Часть | Тип | Содержимое |
 | --- | --- | --- |

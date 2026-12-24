@@ -89,7 +89,7 @@ For the Icon, the Preview and the minimap image, with whether each is required, 
 | Part | Limit | Measured on |
 | --- | --- | --- |
 | Map: geometry, materials, textures, collision, markers, lights, dynamic objects and animation | 4096 MB | The `MapTemp` folder of the [build cache](build.md#cache). <!-- src: Assets/Editor/MapBuilder.Storage.cs:158-182; Assets/Editor/MapBuilder.cs:134-157 --> |
-| Metadata: map settings, Icon, Preview and minimap images | 24 MB | The `MetaTemp` folder of the build cache. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:25-26; Assets/Editor/MapBuilder.cs:159-202 --> |
+| Metadata: map settings, Icon, Preview and minimap images | 24 MB | The `MetaTemp` folder of the build cache. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:26-27; Assets/Editor/MapBuilder.cs:159-202 --> |
 
 > [!IMPORTANT]
 > The build size is checked only immediately before **Create publication** or **Update publication**, and the result appears only in the Console. **Validate map**, the **Build map** button and the **Export to folder** button don't check it.
@@ -101,14 +101,14 @@ Both sizes are measured on the build cache folders, not on the packed `mod.cxmod
 '<scene>': the meta is <X> mb and this vendor accepts 24 mb.
 ```
 
-To bring the metadata under its limit, use smaller images for the Icon, the Preview and the minimap. For the map part, see [Troubleshooting](troubleshooting.md#msg-map-size). On the **Publish** tab, a publication's size is shown against the sum of both limits: `<MB> / 4120 mb`. <!-- src: Assets/Editor/MapBuilder.Publishing.cs:75-78 -->
+To bring the metadata under its limit, use smaller images for the Icon, the Preview and the minimap. For the map part, see [Troubleshooting](troubleshooting.md#msg-map-size). On the **Publish** tab, a publication's size is shown against the sum of both limits: `<MB> / 4120 mb`. <!-- src: Assets/Editor/MapBuilder.Publishing.cs:76-79 -->
 
 The game has load limits of its own, so a very large map may fail to load even within the mod.io limit. Load a large map in the game before you publish it; see [Test the map in the game](test-in-game.md).
 
 <a name="limits-modio"></a>
 ### mod.io settings that ship with the project
 
-The project already contains the mod.io settings for CarX Drift Racing Online 2 in `Assets/Resources/CarX.Modding/ModIoConfig.asset`, so you don't configure anything. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:15-34 -->
+The project already contains the mod.io settings for CarX Drift Racing Online 2 in `Assets/Resources/CarX.Modding/ModIoConfig.asset`, so you don't configure anything. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:15-35 -->
 
 | Setting | Value |
 | --- | --- |
@@ -263,7 +263,7 @@ Shader Graph and Built-in Standard materials export whatever they expose under t
 | Menu item | What it does | Who needs it |
 | --- | --- | --- |
 | **Tools** > **MapBuilder** | Opens the **MapBuilder** window. If it is already open, it reloads the list of publications. | Every map author <!-- src: Assets/Editor/MapBuilderEditorWindow.cs:133-144 --> |
-| **Tools** > **CarX Modding** > **Create publisher configs** | Creates any missing vendor settings asset in `Assets/Resources/CarX.Modding`. The project runs the same check whenever the editor loads, and both assets already ship with it. | Integrators <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:18,30-41 --> |
+| **Tools** > **CarX Modding** > **Create publisher configs** | Creates any missing vendor settings asset in `Assets/Resources/CarX.Modding`. The project runs the same check whenever the editor loads, and both assets already ship with it. | Integrators <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:18,33-44 --> |
 | **Tools** > **mod.io** > **Open Cache** | Opens the data folder of the mod.io plugin in the file browser. | Not needed for map work |
 | **Tools** > **mod.io** > **Edit Settings** | Selects the settings asset of the mod.io plugin, and creates it as `Assets/Resources/mod.io/v3_config.asset` if it is missing. MapBuilder doesn't use that asset; it connects with the settings from `ModIoConfig.asset`. | Not needed for map work |
 | **ModSystem** > **Sync Publishing Defines** | Recalculates the scripting defines of the publishing layer: `CARX_MODDING_STEAM`, `CARX_MODDING_MODIO` and `CARX_MODDING_MODIO_UPLOAD_PROGRESS`. | Integrators |
@@ -359,9 +359,10 @@ Each row shows a build status and a mod.io line. <!-- src: Assets/Editor/MapBuil
 | `Build a map to create a publication. To update one, select an existing publication below.` | The **Platform** option under **Build destination** is selected, and no linked publication is selected. |
 | `Select a local map.` | Hint for **Create publication**: no map is selected. |
 | `Build the map and its metadata first. A publication is created together with its files.` | Hint for **Create publication**: Map or Meta isn't built. |
+| `The page address is not loaded yet. Sign in and select Refresh list.` | Tooltip of **View on mod.io**: the map has a publication, but the publications list isn't loaded. |
 | `No publications on mod.io yet.` and `Build the map and click Create publication.` | The list is empty. It also shows while you are signed out, because nothing is loaded then. |
 
-For the texts on each publication row, such as `Blank <n>`, `<MB> / 4120 mb`, `Old version!` and `Select for this map`, see **The Publications list** in [Publish to mod.io](publish.md).
+For the texts on each publication row, such as `Blank <n>`, `<MB> / 4120 mb` and `Select for this map`, see **The Publications list** in [Publish to mod.io](publish.md).
 
 ### Footer
 

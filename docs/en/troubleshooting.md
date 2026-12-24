@@ -381,7 +381,7 @@ Message: `The track name '<name>' contains characters that cannot be published. 
 
 Severity: Error (blocks the build) · Category: Meta <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:54-56 -->
 
-**Cause.** **Name** can contain only letters, digits, spaces and `- _ ' . , : ! ? ( ) & + /`, with no space at the start or the end, and at most 50 characters. A longer name gives `The track name is <n> characters; this vendor allows 50.` An empty one gives `The track has no name. Fill in Name on the Map tab.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:28; Assets/Editor/Validation/MapMetaValidator.cs:48,62 -->
+**Cause.** **Name** can contain only letters, digits, spaces and `- _ ' . , : ! ? ( ) & + /`, with no space at the start or the end, and at most 50 characters. A longer name gives `The track name is <n> characters; this vendor allows 50.` An empty one gives `The track has no name. Fill in Name on the Map tab.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:29; Assets/Editor/Validation/MapMetaValidator.cs:48,62 -->
 
 **Fix.**
 
@@ -396,7 +396,7 @@ Message: `The summary is <n> characters; this vendor allows 250. Shorten the Sum
 
 Severity: Error (blocks the build) · Category: Meta <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:91-95 -->
 
-**Cause.** The summary is longer than 250 characters. MapBuilder uses only the first line of **Summary (optional)**; when that field is empty, it uses the first line of **Description**, and the message ends with `It is taken from the first line of the description - add a shorter Summary instead.` A **Description** over 50 000 characters gives a similar error: `The description is <n> characters; this vendor allows 50000.` <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:29-30; Assets/Editor/Validation/MapMetaValidator.cs:73,94 -->
+**Cause.** The summary is longer than 250 characters. MapBuilder uses only the first line of **Summary (optional)**; when that field is empty, it uses the first line of **Description**, and the message ends with `It is taken from the first line of the description - add a shorter Summary instead.` A **Description** over 50 000 characters gives a similar error: `The description is <n> characters; this vendor allows 50000.` <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:30-31; Assets/Editor/Validation/MapMetaValidator.cs:73,94 -->
 
 **Fix.**
 
@@ -741,6 +741,7 @@ A control in the **MapBuilder** window is unavailable until its conditions are m
 | **Open build folder** | The map has no build cache folder. | Build the map. |
 | **Export to folder** button | The build doesn't match the map settings, **Scene** and **Format**, or **Folder** isn't an absolute path. | Build the map with the selected **Scene** and **Format**, and enter a full path that starts with a drive letter, such as `C:/Games/CarX Drift Racing Online 2/Mods/MyTrack`. |
 | **Create publication** | You aren't signed in, or the build doesn't match the map settings, **Scene** and **Format**. | Sign in, then build the map. |
+| **View on mod.io** | The map has a publication, but MapBuilder hasn't loaded the publications list yet, so it doesn't know the page address. | Sign in, then select **Refresh list**. |
 | **Update publication** | You aren't signed in, no publication linked to this map is selected in **Publications**, or the build doesn't match. | Sign in, select the publication's row, then build the map again. |
 | **Cancel** | Sending to mod.io has started. The tooltip reads `Sending to the platform cannot be cancelled once started`. | Wait for the upload to finish. |
 | **Sign in** | Sign-in is in progress, or an operation is running. | Finish the sign-in dialogs, or wait for the operation to finish. |
@@ -972,10 +973,28 @@ The footer then shows `Publication did not complete. See the Console.` or `Updat
 
 See also: [Publish to mod.io](publish.md) · [Where the build goes](build.md#cache)
 
+<a name="msg-game-rule"></a>
+### `…a rule that the game's owner set up on mod.io rejected it…`
+
+Severity: Error (stops the upload) · Shown in: Console <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:513-524 -->
+
+**Cause.** The game's owner can set up rules on mod.io, and mod.io refuses a file that breaks one with error 29200. The message quotes the text of the rule, for example `UGC type must be selected!`: the publication has no tag of the **Type** category. **Create publication** sends the tag `Map` for this rule, and **Update publication** adds it when it's missing.
+
+After a refused **Create publication**, MapBuilder deletes the incomplete publication. After a refused **Update publication**, the publication keeps its previous file.
+
+**Fix.**
+
+1. Read the quoted text of the rule in the Console.
+1. If it's about the type of the publication, update the MapUploader project: older versions send no tags.
+1. If the publication already exists, select **View on mod.io**, and correct on its page what the rule names.
+1. Publish again. If mod.io refuses the file again, send the quoted text to the game's developers.
+
+See also: [Publish to mod.io](publish.md) · [Vendor configs](advanced/publishing-vendors.md#configs)
+
 <a name="publications-empty"></a>
 ### The publications list is empty although you have publications
 
-**Cause.** MapBuilder couldn't read your publications from mod.io, and the Console shows `Could not read your mod.io creations: <reason>`. The list then keeps its previous content, usually `No publications on mod.io yet.` The reason often reads `You have used the input_json parameter with semantically incorrect JSON.`, which doesn't describe the real problem. Two causes are known: <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:125 -->
+**Cause.** MapBuilder couldn't read your publications from mod.io, and the Console shows `Could not read your mod.io creations: <reason>`. The list then keeps its previous content, usually `No publications on mod.io yet.` The reason often reads `You have used the input_json parameter with semantically incorrect JSON.`, which doesn't describe the real problem. Two causes are known: <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:133 -->
 
 - A server or session error, for example a session from an older mod.io address. The Console then shows `HTTP Code: [502]` in the messages logged right before the error.
 - A publication without a file on your account, for example one created on the mod.io website. The mod.io plugin can't read a publication without a file, so the whole list fails.
@@ -1133,7 +1152,7 @@ Players get maps from mod.io in game builds that support mod.io. Local maps from
 
 ### How do I make my publication public?
 
-**Create publication** creates the publication hidden, and **Update publication** never changes its visibility. Change the visibility on the publication's page on mod.io; the tooltip of the size line in its **Publications** row gives the page address. See [Make the publication public](publish.md#make-public).
+**Create publication** creates the publication hidden, and **Update publication** never changes its visibility. Change the visibility on the publication's page on mod.io: **View on mod.io** on the **Publish** tab opens it. See [Make the publication public](publish.md#make-public).
 
 ### How do I remove the local copy after publishing?
 

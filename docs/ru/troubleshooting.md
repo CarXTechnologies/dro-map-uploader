@@ -381,7 +381,7 @@
 
 Уровень: ошибка (блокирует сборку) · Категория: Meta <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:54-56 -->
 
-**Причина.** **Название** (Name) может содержать только буквы, цифры, пробелы и `- _ ' . , : ! ? ( ) & + /`, без пробела в начале и в конце, и не длиннее 50 символов. Слишком длинное название даёт `The track name is <n> characters; this vendor allows 50.` Пустое — `The track has no name. Fill in Name on the Map tab.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:28; Assets/Editor/Validation/MapMetaValidator.cs:48,62 -->
+**Причина.** **Название** (Name) может содержать только буквы, цифры, пробелы и `- _ ' . , : ! ? ( ) & + /`, без пробела в начале и в конце, и не длиннее 50 символов. Слишком длинное название даёт `The track name is <n> characters; this vendor allows 50.` Пустое — `The track has no name. Fill in Name on the Map tab.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:8; Assets/Resources/CarX.Modding/ModIoConfig.asset:29; Assets/Editor/Validation/MapMetaValidator.cs:48,62 -->
 
 **Исправление.**
 
@@ -396,7 +396,7 @@
 
 Уровень: ошибка (блокирует сборку) · Категория: Meta <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:91-95 -->
 
-**Причина.** Краткое описание длиннее 250 символов. MapBuilder берёт только первую строку поля **Краткое описание (необязательно)** (Summary (optional)); если поле пустое — первую строку поля **Описание** (Description), и тогда сообщение заканчивается на `It is taken from the first line of the description - add a shorter Summary instead.` **Описание** длиннее 50 000 символов даёт похожую ошибку: `The description is <n> characters; this vendor allows 50000.` <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:29-30; Assets/Editor/Validation/MapMetaValidator.cs:73,94 -->
+**Причина.** Краткое описание длиннее 250 символов. MapBuilder берёт только первую строку поля **Краткое описание (необязательно)** (Summary (optional)); если поле пустое — первую строку поля **Описание** (Description), и тогда сообщение заканчивается на `It is taken from the first line of the description - add a shorter Summary instead.` **Описание** длиннее 50 000 символов даёт похожую ошибку: `The description is <n> characters; this vendor allows 50000.` <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:30-31; Assets/Editor/Validation/MapMetaValidator.cs:73,94 -->
 
 **Исправление.**
 
@@ -741,6 +741,7 @@
 | **Открыть папку сборки** (Open build folder) | У карты нет папки кэша сборки. | Соберите карту. |
 | Кнопка **Экспортировать в папку** (Export to folder) | Сборка не соответствует настройкам карты или значениям полей **Сцена** и **Формат** (Format), или **Папка** (Folder) — не абсолютный путь. | Соберите карту с выбранными значениями полей **Сцена** и **Формат** и введите полный путь, начинающийся с буквы диска, например `C:/Games/CarX Drift Racing Online 2/Mods/MyTrack`. |
 | **Создать публикацию** (Create publication) | Вы не вошли, или сборка не соответствует настройкам карты или значениям полей **Сцена** и **Формат**. | Войдите, затем соберите карту. |
+| **Открыть на mod.io** (View on mod.io) | У карты есть публикация, но MapBuilder ещё не загрузил список публикаций и не знает адрес страницы. | Войдите, затем нажмите **Обновить список**. |
 | **Обновить публикацию** (Update publication) | Вы не вошли, в списке **Публикации** не выбрана публикация, связанная с этой картой, или сборка не соответствует. | Войдите, выберите строку публикации, затем снова соберите карту. |
 | **Отмена** | Отправка на mod.io уже началась. В подсказке написано `Отправку на площадку уже нельзя прервать` (`Sending to the platform cannot be cancelled once started`). | Дождитесь окончания отправки. |
 | **Войти** (Sign in) | Выполняется вход или идёт операция. | Пройдите диалоги входа или дождитесь окончания операции. |
@@ -972,10 +973,28 @@
 
 См. также: [Публикация на mod.io](publish.md) · [Куда записывается сборка](build.md#cache)
 
+<a name="msg-game-rule"></a>
+### `…a rule that the game's owner set up on mod.io rejected it…`
+
+Уровень: ошибка (прерывает отправку) · Где видно: Console <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:513-524 -->
+
+**Причина.** Владелец игры может настроить на mod.io правила, и файл, который нарушает правило, mod.io отклоняет с ошибкой 29200. Сообщение приводит текст правила, например `UGC type must be selected!`: у публикации нет тега из категории **Type**. Для этого правила **Создать публикацию** отправляет тег `Map`, а **Обновить публикацию** добавляет его, если его нет.
+
+Если отклонено создание публикации, MapBuilder удаляет незавершённую публикацию. Если отклонено обновление, у публикации остаётся прежний файл.
+
+**Исправление.**
+
+1. Прочитайте в Console текст правила в кавычках.
+1. Если правило касается типа публикации, обновите проект MapUploader: старые версии теги не отправляют.
+1. Если публикация уже существует, нажмите **Открыть на mod.io** и исправьте на её странице то, что называет правило.
+1. Опубликуйте карту снова. Если mod.io снова отклоняет файл, передайте текст правила разработчикам игры.
+
+См. также: [Публикация на mod.io](publish.md) · [Настройки площадок](advanced/publishing-vendors.md#configs)
+
 <a name="publications-empty"></a>
 ### Список публикаций пуст, хотя публикации у вас есть
 
-**Причина.** MapBuilder не смог прочитать ваши публикации с mod.io, и Console показывает `Could not read your mod.io creations: <reason>`. Список при этом сохраняет прежнее содержимое — обычно `В mod.io пока нет публикаций.` (`No publications on mod.io yet.`). Причина часто звучит как `You have used the input_json parameter with semantically incorrect JSON.`, что не описывает настоящую проблему. Известны две причины: <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:125 -->
+**Причина.** MapBuilder не смог прочитать ваши публикации с mod.io, и Console показывает `Could not read your mod.io creations: <reason>`. Список при этом сохраняет прежнее содержимое — обычно `В mod.io пока нет публикаций.` (`No publications on mod.io yet.`). Причина часто звучит как `You have used the input_json parameter with semantically incorrect JSON.`, что не описывает настоящую проблему. Известны две причины: <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:133 -->
 
 - Ошибка сервера или сеанса, например сеанс со старого адреса mod.io. Тогда в Console непосредственно перед ошибкой выводится `HTTP Code: [502]`.
 - В вашем аккаунте есть публикация без файла, например созданная на сайте mod.io. Плагин mod.io не может прочитать публикацию без файла, поэтому не загружается весь список.
@@ -1133,7 +1152,7 @@
 
 ### Как сделать публикацию публичной?
 
-**Создать публикацию** создаёт скрытую публикацию, а **Обновить публикацию** никогда не меняет её видимость. Измените видимость на странице публикации на mod.io; адрес страницы показывает подсказка к размеру в строке публикации в списке **Публикации**. См. [Открытие публикации для игроков](publish.md#make-public).
+**Создать публикацию** создаёт скрытую публикацию, а **Обновить публикацию** никогда не меняет её видимость. Измените видимость на странице публикации на mod.io: её открывает кнопка **Открыть на mod.io** на вкладке **Публикация**. См. [Открытие публикации для игроков](publish.md#make-public).
 
 ### Как удалить локальную копию после публикации?
 

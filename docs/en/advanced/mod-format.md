@@ -125,7 +125,7 @@ Each scene document has an `id`, which is the scene name, and a `version`, which
 
 `rigidbodyId` in `staticObjects`, `lodInstances`, animation `instances` and `motions` is a 1-based index into `rigidbodies`, and `0` means the object is static.
 
-Each entry in `motions` moves one Rigidbody along the clip of its Motion marker. `duration` is the length of the clip in seconds, `speed` and `phase` are **Playback speed** and **Start phase (0..1)**, and `positions` and `rotations` are the world poses of the Rigidbody, sampled at equal steps from time 0 to `duration`. The list is empty when no Rigidbody has a Motion marker. Game versions without Motion support skip it. See [Move objects along a clip](../markers.md#motion) and the SDK's [RigidbodyMotion.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/RigidbodyMotion.md). <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:32-41 -->
+Each entry in `motions` moves one Rigidbody along the clip of its Motion marker. `duration` is the length of the clip in seconds, `speed` and `phase` are **Playback speed** and **Start phase (0..1)**, and `positions` and `rotations` are the world poses of the Rigidbody, sampled at equal steps from time 0 to `duration`. The list is empty when no Rigidbody has a Motion marker. Game versions without Motion support skip it. See [Move objects along a clip](../markers.md#motion) and the SDK's [RigidbodyMotion.md](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/RigidbodyMotion.md). <!-- src: Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:32-41 -->
 
 <details><summary>Rigidbody record fields</summary>
 
@@ -197,7 +197,7 @@ The PNG files of re-encoded material textures aren't stored. Packing needs both 
 
 ### File layout
 
-All numbers are little-endian. The reference reader is [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/a30c67f70078aee8b7e117475ed80bc65a0b1b62/Runtime/Binary/BinaryModArchive.cs) in the CarX.Modding.Creator SDK.
+All numbers are little-endian. The reference reader is [`BinaryModArchive.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/Runtime/Binary/BinaryModArchive.cs) in the CarX.Modding.Creator SDK.
 
 | Part | Type | Contents |
 | --- | --- | --- |
