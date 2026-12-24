@@ -36,7 +36,7 @@ The docs use 14 screenshots. The shot id is the file name without `.png`. MapBui
 
 - Any Windows display scale. `shots.json` gives its fixed positions in points, and `annotate.py` multiplies them by the scale of the capture. At 175% or more, every image comes out at the size of the current images; at a lower scale, some images come out smaller, because `annotate.py` never upscales.
 - A display with room for 1136 × 1040 points at that scale, for example 1988 × 1820 pixels at 175%, as on a 4K display. The tool opens MapBuilder at 1136 × 760 points, inspectors 460 points wide and up to 1040 points tall, the **Map Validation** window at 900 × 700 points and the Scene view at 700 × 700 points.
-- Unity 6000.3.19f1 with the Dark editor theme and the editor language set to English.
+- Unity 6000.3.28f1 with the Dark editor theme and the editor language set to English.
 - The project open in the editor, with no compile errors and all open scenes saved.
 - For `publish-modio`, the editor signed in to the demo mod.io account. See [Sign-in state](#sign-in-state).
 - Git Bash, for the commands in this guide.
@@ -68,7 +68,7 @@ To capture the raw shots:
    Unity compiles it as a separate Editor-only assembly, `MapUploader.DocsCapture`, and adds the **Tools** > **Docs** > **Capture screenshots** menu item.
 1. In the Unity menu bar, select **Tools** > **Docs** > **Capture screenshots**.
    The run builds `TestMap` once for each language, so it takes several minutes. Don't use the editor until the Console shows `[DocsCapture] DocsCapture done`, or `[DocsCapture] DocsCapture FAILED` when the run failed.
-1. Open `Library/DocsCapture/capture.log` and check its first lines: `unity 6000.3.19f1`, `pixelsPerPoint` with your display scale, such as `1.75` at 175%, `proSkin True` and `TestMap enabled in build scenes: True`. The tool doesn't check these values and doesn't stop on a mismatch. <!-- src: docs/_capture/Editor/DocsCapture.cs:342-354 -->
+1. Open `Library/DocsCapture/capture.log` and check its first lines: `unity 6000.3.28f1`, `pixelsPerPoint` with your display scale, such as `1.75` at 175%, `proSkin True` and `TestMap enabled in build scenes: True`. The tool doesn't check these values and doesn't stop on a mismatch. <!-- src: docs/_capture/Editor/DocsCapture.cs:342-354 -->
 
 Result: `Library/DocsCapture/en/`, `ru/` and `shared/` hold a PNG and a JSON file for each shot, the folder also holds `unity-menus.txt`, and `capture.log` has a `shot <folder>/<id>` line for every shot, no `FAILED:` line, and ends with `DocsCapture done`.
 
@@ -122,7 +122,7 @@ To run the capture from the command line:
 1. In Git Bash, in the repository folder, start the editor with the capture method:
 
    ```bash
-   "C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe" -projectPath "$(pwd -W)" \
+   "C:/Program Files/Unity/Hub/Editor/6000.3.28f1/Editor/Unity.exe" -projectPath "$(pwd -W)" \
      -executeMethod MapUploader.DocsCapture.DocsCapture.Run \
      -docsCaptureOnly build-tab,build-optimization -docsCaptureExit
    ```

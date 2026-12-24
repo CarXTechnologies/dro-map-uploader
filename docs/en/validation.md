@@ -127,10 +127,10 @@ Validation checks the map settings first, then the scene. The window sorts the c
 | Format | Components that only light the editor preview, and the build format | Notes, an error |
 | Geometry | Meshes, material slots, mesh colliders, LOD groups, build optimization and the sector budget | Warnings, an error |
 | Lighting | Lights that don't reach the game | Warnings, a note |
-| Markers | GameMarkerData: marker types, spawn points, Road colliders, Animation and Material markers | Errors, warnings, a note |
+| Markers | GameMarkerData: marker types, spawn points, Road colliders, Animation, Material and Motion markers | Errors, warnings, notes |
 | Meta | The map settings: the scene name, **Name**, the summary, **Description**, the Icon and the Preview | Errors, warnings, a note |
 | Minimap | The Minimap size and textures | Errors |
-| Physics | Mesh colliders on moving Rigidbodies | An error |
+| Physics | Mesh colliders on moving Rigidbodies, Rigidbody settings that a Motion marker replaces | An error, a note |
 | Scene | Whether **Validate map** could open the selected scene | A note |
 | Summary | Issues beyond the first 25 of one rule | Notes |
 
@@ -151,7 +151,7 @@ The scene must stay within the component counts in [Supported components and bud
 <details>
 <summary><b>Components</b>: components that export skips</summary>
 
-Validation accepts the component types of the [budget table](reference.md#budgets). Animator and SkinnedMeshRenderer are accepted too, but only under the Animator that an Animation marker uses. Validation adds a note for every other component, and export skips it. <!-- src: Assets/Editor/Validation/SceneValidator.cs:136-177 -->
+Validation accepts the component types of the [budget table](reference.md#budgets). Animator and SkinnedMeshRenderer are accepted too, but only under the Animator that an Animation marker uses. An Animator on an object with a Motion marker is accepted and isn't exported. Validation adds a note for every other component, and export skips it. <!-- src: Assets/Editor/Validation/SceneValidator.cs:137-178 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ Validation accepts the component types of the [budget table](reference.md#budget
 <details>
 <summary><b>Format</b>: preview-only components and the build format</summary>
 
-These issues come from components that only the editor preview uses, and from the selected format. <!-- src: Assets/Editor/Validation/SceneValidator.cs:153-157 -->
+These issues come from components that only the editor preview uses, and from the selected format. <!-- src: Assets/Editor/Validation/SceneValidator.cs:154-158 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ These issues come from components that only the editor preview uses, and from th
 <details>
 <summary><b>Geometry</b>: meshes, LOD groups and the sector budget</summary>
 
-These checks cover meshes, material slots, mesh colliders, LOD groups and build optimization. See [Optimization](build.md#optimization). <!-- src: Assets/Editor/Validation/SceneValidator.cs:778-844,869-899 -->
+These checks cover meshes, material slots, mesh colliders, LOD groups and build optimization. See [Optimization](build.md#optimization). <!-- src: Assets/Editor/Validation/SceneValidator.cs:779-845,990-1020 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ For the meshes that the sector check covers, see [Sector budget](reference.md#se
 <details>
 <summary><b>Lighting</b>: lights that don't reach the game</summary>
 
-Only Point and Spot lights are exported. See [Set up lighting](scene-setup.md#lighting). <!-- src: Assets/Editor/Validation/SceneValidator.cs:729-776 -->
+Only Point and Spot lights are exported. See [Set up lighting](scene-setup.md#lighting). <!-- src: Assets/Editor/Validation/SceneValidator.cs:730-777 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
@@ -209,13 +209,24 @@ Only Point and Spot lights are exported. See [Set up lighting](scene-setup.md#li
 <details>
 <summary><b>Markers</b>: GameMarkerData</summary>
 
-These checks cover marker types, spawn points, Road markers and Animation markers. See [Add markers](markers.md). <!-- src: Assets/Editor/Validation/SceneValidator.cs:213-302 -->
+These checks cover marker types, spawn points, Road markers, Animation markers and Motion markers. See [Add markers](markers.md). <!-- src: Assets/Editor/Validation/SceneValidator.cs:214-303,851-979 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
 | Error | `'<object>' has a GameMarkerData with no type selected.` | In the marker, choose a type, or remove the component. |
-| Warning | `'<object>' uses unsupported marker '<head>'. This marker will be skipped during export. Supported types are SpawnPoint, Road, Animation and Material.` | Remove the component, or choose a supported type. The old types `Ambient`, `TimeObjectActivator` and `NetworkObject` are reported here. See [Troubleshooting](troubleshooting.md#msg-unsupported-marker). |
+| Warning | `'<object>' uses unsupported marker '<head>'. This marker will be skipped during export. Supported types are SpawnPoint, Road, Animation, Material and Motion.` | Remove the component, or choose a supported type. The old types `Ambient`, `TimeObjectActivator` and `NetworkObject` are reported here. See [Troubleshooting](troubleshooting.md#msg-unsupported-marker). |
 | Error | `Animation marker requires an Animator with animation clips.` | In the Animation marker, assign **Animator**, or put the marker on the object with the Animator. The Animator needs a controller with at least one clip. See [Troubleshooting](troubleshooting.md#msg-animation-no-animator). |
+| Warning | `'<object>' has <n> Motion markers. Only the first one is exported; remove the others.` | Remove the extra Motion markers from the object. <!-- src: Assets/Editor/Validation/SceneValidator.cs:902 --> |
+| Error | `'<object>' has a Motion marker but no Rigidbody on the same object. Add a Rigidbody and colliders to the object that moves.` | Add a Rigidbody and colliders to the object with the marker, or move the marker to the object with the Rigidbody. See [Troubleshooting](troubleshooting.md#msg-motion-no-rigidbody). |
+| Error | `'<object>' has a Motion marker but no enabled collider, so its Rigidbody isn't exported and can't move. Add a box, sphere, capsule or mesh collider to it.` | Add a collider to the object or its child, or enable the one it has. See [Troubleshooting](troubleshooting.md#msg-motion-no-rigidbody). <!-- src: Assets/Editor/Validation/SceneValidator.cs:913-921 --> |
+| Error | `'<object>' moves inside the Rigidbody '<parent>'. A Rigidbody with a Motion marker can't have a Rigidbody above it.` | Move the object out of the parent with the Rigidbody, or remove that Rigidbody. See [Troubleshooting](troubleshooting.md#msg-motion-nested-body). |
+| Error | `The Motion marker on '<object>' has no clip. Assign an animation clip that moves this object.` | In the Motion marker, assign **Clip**. See [Move objects along a clip](markers.md#motion). <!-- src: Assets/Editor/Validation/SceneValidator.cs:935 --> |
+| Error | `The Motion marker on '<object>' has a playback speed of <speed>. Set a speed above 0 and at most 100.` | Set **Playback speed** to a value from 0.01 to 100. The **Inspector** keeps it above 0, so a script or an edited asset set it. <!-- src: Assets/Editor/Validation/SceneValidator.cs:939-942; Assets/Plugins/CarX.Modding.Creator/Runtime/Instances/RigidbodyMotionInstance.cs:26 --> |
+| Error | `Motion marker on '<object>': clip '<clip>' does not animate the position or rotation of the object itself.`, or another message that starts with `Motion marker on '<object>':` | The clip doesn't fit the marker. Fix what the message names. See [Troubleshooting](troubleshooting.md#msg-motion-clip). |
+| Error | `The Motion markers of the map have <n> poses together, and the game loads at most 1000000. Lower Bake samples per second or shorten the clips.` | Lower **Bake samples per second** of the longest clips, or shorten them. See [Move objects along a clip](markers.md#motion). <!-- src: Assets/Editor/Validation/SceneValidator.cs:871-876 --> |
+| Warning | `Clip '<clip>' on '<object>' has <n> curves that a moving Rigidbody ignores: other objects, scale or other components. Only the position and rotation of the object itself are exported.` | Nothing is required. To move a child or change the scale, use another object or vertex animation. <!-- src: Assets/Editor/Validation/SceneValidator.cs:960-962 --> |
+| Warning | `Clip '<clip>' on '<object>' ends at a different pose than it starts, so the body jumps back when the cycle restarts. Make the last key match the first one.` | Make the last key of the clip equal the first. See [Troubleshooting](troubleshooting.md#msg-motion-loop-seam). |
+| Note | `<n> Rigidbodies move along clips. Game versions without Motion support load them as ordinary Rigidbodies that stay at their scene pose until something pushes them.` | Nothing is required. For a single body, the message starts with `1 Rigidbody moves`. <!-- src: Assets/Editor/Validation/SceneValidator.cs:879-883 --> |
 | Warning | `'<object>' uses the surface '<surface>', which the game doesn't have, so its collider gets no surface in the game. Use '<replacement>' instead.` | In the marker's type menu, select the surface that the message names: `Road/asphalt` instead of `Road/default`, `Road/road_icy` instead of `Road/ice_snowy`, `Road/paving_slab` instead of `Road/pavement`. See [Troubleshooting](troubleshooting.md#msg-road-unavailable-surface). |
 | Error | `'<object>' is marked as Road but has no Collider on it or its children, so its surface type will never be used. Add a Mesh/Box/Sphere/Capsule Collider.` | Add a Mesh, Box, Sphere or Capsule Collider to the same GameObject as the marker. Validation also accepts a collider on a child, but export gives that collider no surface. See [Troubleshooting](troubleshooting.md#msg-road-no-collider). |
 | Error | `The map has no GameMarkerData at all - at minimum it needs a spawn point.` | Add a SpawnPoint marker. A scene with no markers also gets the next error and a Budget error. See [Troubleshooting](troubleshooting.md#msg-no-spawn). |
@@ -227,7 +238,7 @@ These checks cover marker types, spawn points, Road markers and Animation marker
 <details>
 <summary><b>Markers</b>: Material markers</summary>
 
-Material markers replace materials with render core variants, and they apply only to Binary builds. Their issues appear in the Markers category. The last two rows are checked only when **Format** is **Binary**. See [Replace materials with render core variants](markers.md#material). <!-- src: Assets/Editor/Validation/SceneValidator.cs:308-532,600-671 -->
+Material markers replace materials with render core variants, and they apply only to Binary builds. Their issues appear in the Markers category. The last two rows are checked only when **Format** is **Binary**. See [Replace materials with render core variants](markers.md#material). <!-- src: Assets/Editor/Validation/SceneValidator.cs:309-533,601-672 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
@@ -254,7 +265,7 @@ Material markers replace materials with render core variants, and they apply onl
 
 These checks read the **Map** tab and the **Scene** selected on the **Build** tab. See [Fill in the Map tab](map-settings.md#map-tab). <!-- src: Assets/Editor/Validation/MapMetaValidator.cs:16-25 -->
 
-The limits come from the mod.io configuration that ships with the project; see [Limits](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:27-30 -->
+The limits come from the mod.io configuration that ships with the project; see [Limits](reference.md#limits). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:28-31 -->
 
 In the image messages, `<image>` is `icon` or `preview`. In the rows about an assigned image, **Select** selects the texture in the **Project** window.
 
@@ -283,7 +294,7 @@ In the image messages, `<image>` is `icon` or `preview`. In the rows about an as
 <details>
 <summary><b>Minimap</b>: size and textures</summary>
 
-The scene needs exactly one Minimap; the Budget category checks the count. Keep the Minimap object active: validation also counts an inactive Minimap, but the build exports only an active one. See [Add the minimap](minimap-and-images.md#minimap). <!-- src: Assets/Editor/Validation/SceneValidator.cs:901-950 -->
+The scene needs exactly one Minimap; the Budget category checks the count. Keep the Minimap object active: validation also counts an inactive Minimap, but the build exports only an active one. See [Add the minimap](minimap-and-images.md#minimap). <!-- src: Assets/Editor/Validation/SceneValidator.cs:1036-1085 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
@@ -295,13 +306,14 @@ The scene needs exactly one Minimap; the Budget category checks the count. Keep 
 </details>
 
 <details>
-<summary><b>Physics</b>: mesh colliders on moving Rigidbodies</summary>
+<summary><b>Physics</b>: moving Rigidbodies</summary>
 
-A Rigidbody that isn't kinematic needs convex mesh colliders. The Rigidbody can be on the collider's object or on a parent. <!-- src: Assets/Editor/Validation/SceneValidator.cs:846-867 -->
+A Rigidbody that isn't kinematic needs convex mesh colliders. The Rigidbody can be on the collider's object or on a parent. <!-- src: Assets/Editor/Validation/SceneValidator.cs:981-1002 -->
 
 | Severity | Message | What to do |
 | --- | --- | --- |
 | Error | `'<object>' has a non-convex MeshCollider driven by a non-kinematic Rigidbody, which the physics engine no longer supports. Tick Convex, or make the Rigidbody kinematic.` | On the MeshCollider, select **Convex**, or on the Rigidbody, select **Is Kinematic**. See [Troubleshooting](troubleshooting.md#msg-non-convex-dynamic). |
+| Note | `'<object>' moves along its clip: its Use Gravity and Constraints settings don't apply in the game.` | Nothing is required. To make the scene match the game, clear **Use Gravity** and clear every **Constraints** box. See [Move objects along a clip](markers.md#motion). <!-- src: Assets/Editor/Validation/SceneValidator.cs:972-976 --> |
 
 </details>
 

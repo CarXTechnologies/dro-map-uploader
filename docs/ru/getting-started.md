@@ -10,7 +10,7 @@
 - [Git](https://git-scm.com/downloads) — чтобы клонировать проект вместе с сабмодулем.
 - [Unity Hub](https://unity.com/download) — чтобы установить редактор и открыть проект.
 - Аккаунт Unity, под которым выполнен вход в Unity Hub, с активной лицензией, например Unity Personal. Без лицензии редактор не запускается.
-- Unity Editor 6000.3.19f1, ревизия `7689f4515d75`, — именно эта версия. См. [Установка Unity 6000.3.19f1](#unity). <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
+- Unity Editor 6000.3.28f1, ревизия `8f082d2fe476`, — именно эта версия. См. [Установка Unity 6000.3.28f1](#unity). <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
 - Копия CarX Drift Racing Online 2 для ПК версии 0.21.4 или новее, которая загружает локальные карты, — чтобы проверить карту локально. Локальные карты игра читает из папки `Mods` рядом со своим исполняемым файлом. Как узнать, загружает ли их ваша копия, описано в разделе [Проверка загрузки локальных карт в игре](test-in-game.md#check-game). <!-- src: game -->
 - Аккаунт mod.io — только для публикации. См. [Публикация на mod.io](publish.md).
 
@@ -61,27 +61,27 @@
 </details>
 
 <a name="unity"></a>
-## Установка Unity 6000.3.19f1
+## Установка Unity 6000.3.28f1
 
-Проект закреплён за Unity 6000.3.19f1. MapUploader никогда не собирает плеер игры, поэтому модули платформ не нужны.
+Проект закреплён за Unity 6000.3.28f1. MapUploader никогда не собирает плеер игры, поэтому модули платформ не нужны.
 
 Чтобы установить редактор:
 
-1. Откройте [страницу релиза Unity 6000.3.19f1](https://unity.com/releases/editor/whats-new/6000.3.19f1) и нажмите **Install**.
-   Unity Hub открывает установку версии 6000.3.19f1.
+1. Откройте [страницу релиза Unity 6000.3.28f1](https://unity.com/releases/editor/whats-new/6000.3.28f1) и нажмите **Install**.
+   Unity Hub открывает установку версии 6000.3.28f1.
 1. В Unity Hub завершите установку, не добавляя модули.
 
-Результат: Unity Hub показывает версию 6000.3.19f1 на странице **Installs**.
+Результат: Unity Hub показывает версию 6000.3.28f1 на странице **Installs**.
 
 <details>
 <summary>Установка редактора через офлайн-установщик</summary>
 
 Чтобы воспользоваться офлайн-установщиком:
 
-1. Скачайте [установщик Unity 6000.3.19f1 для Windows](https://download.unity3d.com/download_unity/7689f4515d75/Windows64EditorInstaller/UnitySetup64-6000.3.19f1.exe) и запустите его.
+1. Скачайте [установщик Unity 6000.3.28f1 для Windows](https://download.unity3d.com/download_unity/8f082d2fe476/Windows64EditorInstaller/UnitySetup64-6000.3.28f1.exe) и запустите его.
 1. В Unity Hub на странице **Installs** нажмите **Locate** и выберите файл `Unity.exe` в папке `Editor` новой установки.
 
-Результат: Unity Hub показывает версию 6000.3.19f1 на странице **Installs**.
+Результат: Unity Hub показывает версию 6000.3.28f1 на странице **Installs**.
 
 </details>
 
@@ -94,7 +94,7 @@
 
 1. В Unity Hub на странице **Projects** выберите **Add** > **Add project from disk**.
 1. Выберите папку `dro-map-uploader` — ту, в которой лежат папки `Assets`, `Packages` и `ProjectSettings`, — и нажмите **Select Folder**.
-   Проект появляется в списке с версией редактора 6000.3.19f1.
+   Проект появляется в списке с версией редактора 6000.3.28f1.
 1. Выберите проект в списке.
    Unity открывает его. Первый импорт занимает некоторое время: Unity импортирует весь HDRP-проект и создаёт папку `Library`.
 
@@ -152,7 +152,7 @@ MapBuilder доступен на английском и русском язык
 - окно **Map Validation**, а также все сообщения проверки и окна Console;
 - строки под заголовком **Состав сцены** (Scene contents) на вкладке **Сборка**; <!-- src: Assets/Scripts/ValidItemData.cs:95-98 -->
 - большинство подсказок;
-- размер, статус и тексты `Old version!` и `Blank <n>` в строках публикаций на вкладке **Публикация**; <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:200-223 -->
+- размер, статус и текст `Blank <n>` в строках публикаций на вкладке **Публикация**; <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:201-224 -->
 - сообщение `Not signed in to https://mod.io/g/carx-dro2.` на вкладке **Публикация**; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 - диалог выбора папки `External path`; <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:113 -->
 - диалоги входа в mod.io и удаления.
@@ -209,6 +209,8 @@ MapBuilder доступен на английском и русском язык
    ```
 
    Если сабмодуль ещё ни разу не загружался, эта команда его загрузит.
+
+1. Если обновление сменило версию Unity проекта, установите новую версию, прежде чем открывать проект. См. [Установка Unity 6000.3.28f1](#unity).
 
 Результат: `git branch --show-current` выводит ветку из команды `git switch`, а `git submodule status` выводит коммит сабмодуля без префикса `-` или `+`. При следующем открытии проекта Unity импортирует изменения.
 

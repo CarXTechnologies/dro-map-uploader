@@ -306,7 +306,7 @@ MapBuilder switches its own labels with the **EN** / **RU** dropdown in its head
 This text stays in English in both modes. Quote it in English on both pages, and explain it in Russian prose where needed:
 
 - the Unity Editor, which has no Russian interface;
-- component inspectors, drawn by `MarkerDataDrawer.cs`, `RenderCoreMaterialMarkerSettingsDrawer.cs`, `AnimationMarkerSettingsDrawer.cs`, `GameMarkerTemplateConfigDrawer.cs` and `CaptureCameraEditor.cs`;
+- component inspectors, drawn by `MarkerDataDrawer.cs`, `RenderCoreMaterialMarkerSettingsDrawer.cs`, `AnimationMarkerSettingsDrawer.cs`, `RigidbodyMotionMarkerSettingsDrawer.cs`, `GameMarkerTemplateConfigDrawer.cs` and `CaptureCameraEditor.cs`;
 - the **Map Validation** window, and all validation and Console messages;
 - most MapBuilder tooltips;
 - the text of a publication row on the **Publish** tab: `<n> / 4120 mb`, the file status, `Old version!` and `Blank <n>`;

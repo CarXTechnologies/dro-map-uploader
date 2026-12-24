@@ -88,7 +88,7 @@ namespace Editor
 				{
 					Space();
 					amountRect.height = propHeight * 3;
-					EditorGUI.HelpBox(amountRect, $"Unsupported marker: {propHead.stringValue}. Select SpawnPoint, Road, Animation or Material, or remove the component.", MessageType.Error);
+					EditorGUI.HelpBox(amountRect, $"Unsupported marker: {propHead.stringValue}. Select SpawnPoint, Road, Animation, Material or Motion, or remove the component.", MessageType.Error);
 					m_height += amountRect.height;
 					EditorGUI.indentLevel = indent;
 					EditorGUI.EndProperty();
@@ -126,6 +126,23 @@ namespace Editor
 				Space();
 				amountRect.height = EditorGUI.GetPropertyHeight(propValue, true);
 				EditorGUI.PropertyField(amountRect, propValue, new GUIContent("Vertex animation"), true);
+				m_height += amountRect.height;
+				EditorGUI.indentLevel = indent;
+				EditorGUI.EndProperty();
+				return;
+			}
+
+			if (propHead.stringValue == MarkerData.MotionHead)
+			{
+				if (propValue.managedReferenceValue is not RigidbodyMotionMarkerSettings)
+				{
+					propValue.managedReferenceValue = new RigidbodyMotionMarkerSettings();
+				}
+
+				propLastHead.stringValue = MarkerData.MotionHead;
+				Space();
+				amountRect.height = EditorGUI.GetPropertyHeight(propValue, true);
+				EditorGUI.PropertyField(amountRect, propValue, new GUIContent("Rigidbody motion"), true);
 				m_height += amountRect.height;
 				EditorGUI.indentLevel = indent;
 				EditorGUI.EndProperty();

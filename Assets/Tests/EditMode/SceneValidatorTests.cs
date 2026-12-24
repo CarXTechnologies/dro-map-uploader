@@ -756,6 +756,227 @@ namespace MapUploader.Tests
 			Assert.IsFalse(HasIssue(report, MapValidationSeverity.Warning, FoliageLighting));
 		}
 
+		[Test]
+		public void AcceptsAMotionMarkerOnARigidbody()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, new Vector3(0, 0, 4), Vector3.zero));
+			// The Animation window adds an Animator to record the clip; the Motion marker exports the clip without it.
+			mover.AddComponent<Animator>();
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsFalse(report.Issues.Any(issue => issue.category == SceneValidator.CategoryMarkers &&
+				issue.severity != MapValidationSeverity.Info), string.Join("\n", report.Issues.Select(issue => issue.message)));
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Info, "1 Rigidbody moves along clips"));
+			Assert.IsFalse(HasIssue(report, MapValidationSeverity.Warning, "unsupported marker"), mover.name);
+			Assert.IsFalse(Has(report, SceneValidator.CategoryComponents, "requires a GameMarkerData Animation marker"));
+		}
+
+		[Test]
+		public void RejectsAMotionMarkerWithoutRigidbodyOrClip()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var noBody = NewMarker("NoBody", MarkerData.MotionHead, root);
+			noBody.markerData.value = new RigidbodyMotionMarkerSettings { clip = MotionClip(Vector3.zero, Vector3.one) };
+			var noClip = NewMover("NoClip", root, null);
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, "'NoBody' has a Motion marker but no Rigidbody"));
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, $"The Motion marker on '{noClip.name}' has no clip"));
+		}
+
+		[Test]
+		public void RejectsAMotionMarkerWithoutColliders()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+			mover.GetComponent<BoxCollider>().enabled = false;
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, "'Press' has a Motion marker but no enabled collider"));
+		}
+
+		[Test]
+		public void RejectsAMotionMarkerWhoseOnlyColliderIsGarbage()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+			mover.GetComponent<BoxCollider>().enabled = false;
+			var helper = NewObject("Helper");
+			helper.transform.SetParent(mover.transform, false);
+			helper.AddComponent<BoxCollider>();
+
+			Assert.IsFalse(HasIssue(Validate(FormatBuild.Binary, root), MapValidationSeverity.Error, "no enabled collider"));
+
+			helper.tag = "Garbage";
+
+			Assert.IsTrue(HasIssue(Validate(FormatBuild.Binary, root), MapValidationSeverity.Error, "'Press' has a Motion marker but no enabled collider"));
+		}
+
+		[Test]
+		public void SkipsInactiveMotionMarkersLikeTheExport()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero)).SetActive(false);
+			NewMover("NoClip", root, null).SetActive(false);
+			var group = NewObject("Group");
+			group.transform.SetParent(root.transform, false);
+			NewMarker("NoBody", MarkerData.MotionHead, group);
+			group.SetActive(false);
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsFalse(HasIssue(report, MapValidationSeverity.Error, "Motion marker"),
+				string.Join("\n", report.Issues.Select(issue => issue.message)));
+			Assert.IsFalse(HasIssue(report, MapValidationSeverity.Info, "along clips"));
+			Assert.DoesNotThrow(() => Export(root));
+		}
+
+		[Test]
+		public void RejectsMoreMotionPosesThanTheGameLoads()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			for (var i = 0; i < 14; i++)
+			{
+				NewLongMover(root);
+			}
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, "have 1008014 poses together"));
+		}
+
+		[Test]
+		public void ExportStopsWhereTheGameWouldRejectMotion()
+		{
+			var root = NewObject("Track");
+			for (var i = 0; i < 13; i++)
+			{
+				NewLongMover(root);
+			}
+
+			Assert.DoesNotThrow(() => Export(root));
+
+			var last = NewLongMover(root);
+			Assert.Throws<InvalidOperationException>(() => Export(root));
+
+			last.transform.SetParent(null);
+			var mover = NewMover("Press", root, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+			mover.GetComponent<BoxCollider>().enabled = false;
+			UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, "Rigidbody 'Press' was skipped: no enabled supported colliders. Geometry and animation will still be exported.");
+			var exception = Assert.Throws<InvalidOperationException>(() => Export(root));
+			StringAssert.Contains("Motion marker on 'Press'", exception.Message);
+		}
+
+		private static void Export(GameObject root)
+		{
+			new CarX.Modding.Creator.Editor.SceneFormatCollector(root.transform, "Motion", "Garbage")
+				.CollectModResults(new CarX.Modding.Creator.Editor.EditorCollectionProvider(), ModdingVersion.GetDefaultFullVersionFormat());
+		}
+
+		/// <summary>The longest clip at the highest bake rate: 72 001 poses.</summary>
+		private GameObject NewLongMover(GameObject root)
+		{
+			var clip = NewAsset(new AnimationClip { name = "Long" });
+			clip.SetCurve(string.Empty, typeof(Transform), "m_LocalPosition.y", AnimationCurve.Linear(0, 0, RigidbodyMotionInstance.MaxDuration, 0));
+			var mover = NewMover("Mover", root, clip);
+			((RigidbodyMotionMarkerSettings)mover.GetComponent<GameMarkerData>().markerData.value).samplesPerSecond = 120;
+			return mover;
+		}
+
+		[Test]
+		public void RejectsAMotionMarkerInsideAnotherRigidbody()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var carrier = NewObject("Carrier", root, typeof(Rigidbody));
+			NewMover("Arm", carrier, MotionClip(Vector3.zero, Vector3.up, Vector3.zero));
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Error, "'Arm' moves inside the Rigidbody 'Carrier'"));
+		}
+
+		[Test]
+		public void RejectsAClipThatDoesNotMoveTheBody()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var clip = NewAsset(new AnimationClip { name = "ChildOnly" });
+			clip.SetCurve("Child", typeof(Transform), "m_LocalPosition.x", AnimationCurve.Linear(0, 0, 1, 1));
+			NewMover("Press", root, clip);
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(report.Issues.Any(issue => issue.severity == MapValidationSeverity.Error &&
+				issue.category == SceneValidator.CategoryMarkers && issue.message.Contains("ChildOnly")));
+		}
+
+		[Test]
+		public void WarnsWhenAMotionClipDoesNotLoop()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			NewMover("Press", root, MotionClip(Vector3.zero, new Vector3(0, 0, 4)));
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Warning, "ends at a different pose than it starts"));
+		}
+
+		[Test]
+		public void WarnsAboutCurvesAMovingBodyIgnores()
+		{
+			var root = NewObject("Track");
+			NewMarker("Start", "SpawnPoint", root);
+			var clip = MotionClip(Vector3.zero, Vector3.up, Vector3.zero);
+			clip.SetCurve(string.Empty, typeof(Transform), "m_LocalScale.x", AnimationCurve.Linear(0, 1, 1, 2));
+			NewMover("Press", root, clip);
+
+			var report = Validate(FormatBuild.Binary, root);
+
+			Assert.IsTrue(HasIssue(report, MapValidationSeverity.Warning, "curves that a moving Rigidbody ignores"));
+		}
+
+		private GameObject NewMover(string name, GameObject parent, AnimationClip clip)
+		{
+			var marker = NewMarker(name, MarkerData.MotionHead, parent);
+			marker.gameObject.AddComponent<BoxCollider>();
+			var body = marker.gameObject.AddComponent<Rigidbody>();
+			body.useGravity = false;
+			body.mass = 100;
+			marker.markerData.value = new RigidbodyMotionMarkerSettings { clip = clip };
+			return marker.gameObject;
+		}
+
+		/// <summary>A clip moving the object itself through the given local positions, one per second.</summary>
+		private AnimationClip MotionClip(params Vector3[] positions)
+		{
+			var clip = NewAsset(new AnimationClip { name = "Motion" });
+			for (var axis = 0; axis < 3; axis++)
+			{
+				var keys = positions.Select((position, index) => new Keyframe(index, position[axis])).ToArray();
+				clip.SetCurve(string.Empty, typeof(Transform), "m_LocalPosition." + "xyz"[axis], new AnimationCurve(keys));
+			}
+
+			return clip;
+		}
+
+		private T NewAsset<T>(T asset) where T : UnityEngine.Object
+		{
+			m_assets.Add(asset);
+			return asset;
+		}
+
 		private MapValidationReport Validate(FormatBuild format, params GameObject[] roots)
 		{
 			return Validate(format, roots, new List<string>());

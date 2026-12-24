@@ -103,7 +103,7 @@ Give the image the same proportions as **Bounds Size** X : Y, because the game s
 
 ### What validation checks
 
-**Validate map** reports these errors for the minimap. The first two are in the Budget category, the rest in the Minimap category. <!-- src: Assets/Editor/Validation/SceneValidator.cs:901-950 -->
+**Validate map** reports these errors for the minimap. The first two are in the Budget category, the rest in the Minimap category. <!-- src: Assets/Editor/Validation/SceneValidator.cs:1036-1085 -->
 
 ```text
 'Minimap': the map has 0, at least 1 is required.
@@ -135,13 +135,13 @@ To capture an image:
 1. Optional: For a smoother image, in **Samples**, enter a supersampling factor, for example `4`. The default is 1. <!-- src: Assets/Scripts/CaptureCamera.cs:9 -->
 1. Optional: For a transparent background, select **Clip Background**.
 1. Select **Capture**.
-   Unity renders the image and opens the `Save Capture` dialog in the project's `Assets` folder. <!-- src: Assets/Editor/CaptureCameraEditor.cs:86 -->
+   Unity renders the image and opens the `Save Capture` dialog in the project's `Assets` folder. <!-- src: Assets/Editor/CaptureCameraEditor.cs:28 -->
 1. In the dialog, open a folder inside `Assets`, for example `Assets/MapResources/<MapName>/`, enter a file name, and select **Save**.
    If you cancel the dialog, nothing is saved.
 
-Result: the PNG appears in the **Project** window with **Read/Write** on and **Non-Power of 2** set to **None**. It passes the Read/Write check for the Icon and the Preview, and Unity doesn't resize it when its sides aren't powers of two, such as 1920 × 1080. With **Clip Background**, **Alpha Is Transparency** is on too. The file must still stay within the size limits in [Image requirements](#images). <!-- src: Assets/Editor/CaptureCameraEditor.cs:111-114 -->
+Result: the PNG appears in the **Project** window with **Read/Write** on and **Non-Power of 2** set to **None**. It passes the Read/Write check for the Icon and the Preview, and Unity doesn't resize it when its sides aren't powers of two, such as 1920 × 1080. With **Clip Background**, **Alpha Is Transparency** is on too. The file must still stay within the size limits in [Image requirements](#images). <!-- src: Assets/Editor/CaptureCameraEditor.cs:43-46 -->
 
-Save inside `Assets` to use the image in the map. Saved anywhere else, the PNG file is written without these import settings, and the Console shows `Capture saved outside the project: <path>. Copy it into Assets to use it as an icon, preview or minimap.` A copy that you put into `Assets` later gets Unity's default import settings, so set them as described in [Set the import settings](#import-settings). <!-- src: Assets/Editor/CaptureCameraEditor.cs:120 -->
+Save inside `Assets` to use the image in the map. Saved anywhere else, the PNG file is written without these import settings, and the Console shows `Capture saved outside the project: <path>. Copy it into Assets to use it as an icon, preview or minimap.` A copy that you put into `Assets` later gets Unity's default import settings, so set them as described in [Set the import settings](#import-settings). <!-- src: Assets/Editor/CaptureCameraEditor.cs:52 -->
 
 Each CaptureCamera component has its own **Capture** button, so one camera can produce several images. The TestMap camera `Screen/PreviewScreen` has two components, one for the Preview and one for the Icon:
 
@@ -192,6 +192,7 @@ After you capture the image, assign it to **Main Texture** on the Minimap compon
 
 - Without **Clip Background**, Capture renders the camera's view as the camera is set up. A camera whose **Background Type** is **Sky** captures the sky.
 - With **Clip Background**, Capture renders the view twice, on black and on white, and computes the transparency from the difference. Post-processing, such as tonemapping and bloom, and anti-aliasing are off for these two renders, so the image can look slightly different from the **Game** view.
+- With **Clip Background**, Capture first lets the camera settle on its exposure as the camera is set up, then holds that exposure for both renders. Without this, automatic exposure would change between the two renders, and the difference would come out as transparency over the whole image. If Capture can't read the exposure, the Console shows a warning that starts with `Capture: could not read the camera exposure`; set **Exposure** to **Fixed** in the scene's volume and capture again. <!-- src: Assets/Editor/CaptureCameraEditor.cs:91,268 -->
 - Capture turns off **Occlusion Culling** on the camera while it renders. Afterwards it restores **Occlusion Culling** and the other camera settings that it changes.
 
 <a name="images"></a>
@@ -205,7 +206,7 @@ Validation checks the Icon and the Preview that you assign on the **Map** tab, a
 | Required | Yes; missing is an error | No; missing is a warning | Yes; missing is an error |
 | File format | PNG. JPG gives a warning, any other format an error. | PNG. JPG gives a warning, any other format an error. | Any image that Unity imports as a Texture2D |
 | **Read/Write** | Must be on | Must be on | Not needed |
-| File size | At most 8 MB | At most 10 MB | No limit of its own <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:27; Assets/Editor/Validation/MapMetaValidator.cs:14 --> |
+| File size | At most 8 MB | At most 10 MB | No limit of its own <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:28; Assets/Editor/Validation/MapMetaValidator.cs:14 --> |
 | Pixel size | Not checked. mod.io needs at least 512 × 288; 16:9 recommended. | Not checked; 16:9 recommended | Not checked; same proportions as **Bounds Size** X : Y <!-- src: Assets/Plugins/Modio/Modio/API/Generated/Definitions/RequestObjects/EditModRequest.cs:31 --> |
 | Where it appears | On mod.io: the publication logo. In the game: the map's card on **Track Selection** and in the online room list, and the track picture when you create a room on a map without a Preview. | In the game: the loading screen, and the track picture when you create an online room. | In the game: the on-screen minimap, the pause-menu map and the map previews on **Track Selection**, on the **Mods** screen and in online rooms. |
 
@@ -213,13 +214,13 @@ Validation checks the Icon and the Preview that you assign on the **Map** tab, a
 - On **Track Selection** and in online rooms, the game crops the Icon or the Preview to a frame wider than 16:9 instead of stretching it. Online rooms keep a strip through the middle, about 40% of the height of a 16:9 image. The card on **Track Selection** keeps the bottom of the Icon and cuts off about the top sixth. Keep the subject in the middle band of the image, away from its top edge. <!-- src: game -->
 - mod.io receives the Icon file as it is and makes 320 × 180, 640 × 360 and 1280 × 720 thumbnails from it. The game receives each image as Unity imports it, saved again as PNG, so the import settings decide its size.
 - The Preview isn't a mod.io image; it travels only inside the map's files. **Update preview** on the **Publish** tab uploads the Icon. See [Update a publication](publish.md#update).
-- The Icon, the Preview and the minimap image belong to the map metadata, which MapBuilder limits to 24 MB for mod.io (the `MetaTemp` folder of the build cache). The metadata size is checked only right before **Create publication** or **Update publication**. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:26 -->
+- The Icon, the Preview and the minimap image belong to the map metadata, which MapBuilder limits to 24 MB for mod.io (the `MetaTemp` folder of the build cache). The metadata size is checked only right before **Create publication** or **Update publication**. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:27 -->
 - Both build formats keep the three images as PNG files. The **Binary textures** setting doesn't apply to them.
 
 <a name="import-settings"></a>
 ### Set the import settings
 
-CaptureCamera sets **Read/Write** and **Non-Power of 2** itself for a capture that you save inside `Assets`. Set them by hand for any other image: one made in an image editor, or a capture that you copied into `Assets` later. <!-- src: Assets/Editor/CaptureCameraEditor.cs:114 -->
+CaptureCamera sets **Read/Write** and **Non-Power of 2** itself for a capture that you save inside `Assets`. Set them by hand for any other image: one made in an image editor, or a capture that you copied into `Assets` later. <!-- src: Assets/Editor/CaptureCameraEditor.cs:46 -->
 
 **Read/Write** is required only for the Icon and the Preview, but the size settings matter for all three images. By default, Unity resizes an image whose sides aren't powers of two, for example 1920 × 1080 to 2048 × 1024. The minimap is stretched to its rectangle anyway, but a resized Icon or Preview shows in the game with the wrong proportions.
 

@@ -5,7 +5,7 @@
 This page explains how MapUploader publishes through vendor SDKs: how the publishing layer is built, how the SDKs and the vendor config assets are set up, how to point the project at another mod.io game and how to add a vendor. Read it if you maintain MapUploader or reuse its publishing layer in another project.
 
 > [!NOTE]
-> Map authors configure nothing on this page: the mod.io config for CarX Drift Racing Online 2 ships with the project in `Assets/Resources/CarX.Modding/ModIoConfig.asset`. To sign in and publish a map, follow [Publish to mod.io](../publish.md). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:15-34 -->
+> Map authors configure nothing on this page: the mod.io config for CarX Drift Racing Online 2 ships with the project in `Assets/Resources/CarX.Modding/ModIoConfig.asset`. To sign in and publish a map, follow [Publish to mod.io](../publish.md). <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:15-35 -->
 
 ## Vendors in this project
 
@@ -18,7 +18,7 @@ MapUploader has two vendor implementations. Only mod.io is available in the **Ma
 
 ## How it fits together
 
-MapUploader never calls a vendor SDK directly. It talks to one vendor-neutral contract in the [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11) submodule. Each vendor implementation sits in its own assembly behind a define constraint, so a project compiles only the vendors whose SDKs it carries, and another project can add a vendor without changing the contract.
+MapUploader never calls a vendor SDK directly. It talks to one vendor-neutral contract in the [CarX.Modding.Creator](https://github.com/CarXTechnologies/CarX.Modding.Creator/tree/648bb3c28c0e1756a36aef47db7a0454fd24b6c8) submodule. Each vendor implementation sits in its own assembly behind a define constraint, so a project compiles only the vendors whose SDKs it carries, and another project can add a vendor without changing the contract.
 
 ```
 Assets/Plugins/CarX.Modding.Creator/          submodule
@@ -50,7 +50,7 @@ The parts work like this:
 - **Vendors.** `ModIoPublisher` and `SteamWorkshopPublisher` implement `IModPublisher`, each with its own `IModAuthProvider`. Their assemblies compile only while their define is set.
 - **Discovery.** `ModPublisherRegistry` finds vendors by reflection rather than by reference, because nothing may hard-link an assembly that might not exist. It scans the loaded assemblies for non-abstract `IModPublisher` types that carry `[ModPublisher]` and have a public constructor that takes a single `ModPublisherContext`. A marked type without that constructor is skipped with an error in the Console. Vendors are sorted by the attribute's `order`, then by display name: Steam Workshop has `0` and mod.io has `1`.
 - **Session.** A tool window talks to `ModPublisherSession`, never to the registry. The session creates and initializes the selected vendor, pumps it on every editor update, runs the sign-in flow in modal editor dialogs and confirms a delete before it sends it. It stores the selected vendor id in the EditorPrefs key `CarX.Modding.Publisher.Vendor.<hash of the project's Assets path>`. With nothing stored, it picks the first vendor in the registry. <!-- src: Assets/Plugins/CarX.Modding.Creator/Editor/Publishing/ModPublisherSession.cs:18,38 -->
-- **Host.** MapBuilder creates one session, `MapBuilder.session`, with a `ModPublisherContext` that holds the tagging policy and the visibility of new entries: the content tag `map_2.0`, the legacy tag `Map` and private visibility. `Map` is the tag of maps published by earlier versions of the uploader; MapBuilder marks such entries `Old version!`. Whether a vendor actually sends the tags is up to the vendor; see [Known differences between vendors](#differences). <!-- src: Assets/Editor/MapBuilder.Publishing.cs:20-23 -->
+- **Host.** MapBuilder creates one session, `MapBuilder.session`, with a `ModPublisherContext` that holds the tagging policy and the visibility of new entries: the content tag `map_2.0`, the legacy tag `Map` and private visibility. `Map` is the tag of maps published by earlier versions of the uploader. Only Steam uses these tags: it also reports entries with the legacy tag as `ModItem.IsLegacy`, and MapBuilder marks them `Old version!`. mod.io takes its tags from `ModIoConfig`; see [Known differences between vendors](#differences). <!-- src: Assets/Editor/MapBuilder.Publishing.cs:21-24 -->
 
 ### Vendor defines
 
@@ -142,9 +142,9 @@ Each vendor reads its credentials and limits from a ScriptableObject under a `Re
 How the assets are found and created:
 
 - A vendor loads the first asset of its type from any `Resources` folder. If there are several, it logs `Multiple <Type> assets found under Resources; using '<name>'.` Keep one asset of each type. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModVendorConfig.cs:36 -->
-- After every script reload, including editor start, `ModPublisherConfigSetup` creates an asset in `Assets/Resources/CarX.Modding/` for each vendor that has none in any `Resources` folder. It seeds the game name, the Steam app id `1826420` and the mod.io profile URL, and leaves the mod.io game id and API key empty. It never overwrites an existing asset. This class is part of MapUploader, not of the submodule, so the submodule stays free of game-specific values.
+- After every script reload, including editor start, `ModPublisherConfigSetup` creates an asset in `Assets/Resources/CarX.Modding/` for each vendor that has none in any `Resources` folder. It seeds the game name, the Steam app id `1826420`, the mod.io profile URL and the mod.io tag `Map`, and leaves the mod.io game id and API key empty. It never overwrites an existing asset. This class is part of MapUploader, not of the submodule, so the submodule stays free of game-specific values.
 - Deleting `ModIoConfig.asset` therefore doesn't remove the vendor: the next script reload creates an asset without the game id and API key, and MapBuilder shows `Unavailable`. Restore the committed file from git instead, for example with `git checkout -- Assets/Resources/CarX.Modding/ModIoConfig.asset`. To take a game out of use, clear its **Available** checkbox.
-- **Tools** > **CarX Modding** > **Create publisher configs** runs the same check on demand. When both assets exist, it logs `All mod publisher configs already exist in 'Assets/Resources/CarX.Modding'.` <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:84 -->
+- **Tools** > **CarX Modding** > **Create publisher configs** runs the same check on demand. When both assets exist, it logs `All mod publisher configs already exist in 'Assets/Resources/CarX.Modding'.` <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:91 -->
 - You can also create an asset by hand with **Assets** > **Create** > **CarX** > **Modding** > **mod.io Config** or **Steam Workshop Config**.
 
 Each config holds a list of games in **Games**. You author the list by hand, because the ids can't be discovered, and each vendor has its own list: a Steam app id and a mod.io game id are different things issued by different people, and mod.io also needs an API key for each game. Settings that apply to every game of a vendor sit outside the list.
@@ -160,8 +160,9 @@ Each entry in **Games** has these fields:
 | **Display Name** | `CarX Drift Racing Online 2` | Name of the game in the game picker, which MapBuilder doesn't show. | Only for another game. |
 | **Game Id** | `14124` | The mod.io id of the game. Every API call goes to this game. | Only for another game. |
 | **Api Key** | Filled in | The game's API key. The code treats it as a public read key: each author gets a separate write token from the email sign-in, so the asset can ship to map authors. | Only for another game. |
-| **Server Url** | `https://g-14124.modapi.io/v1` | The API endpoint, which mod.io calls the API path. When empty, the publisher uses `https://g-<Game Id>.modapi.io/v1`. | Only when mod.io lists a different API path for the game, for example in its test environment. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:186 --> |
-| **Profile Url** | `https://mod.io/g/carx-dro2` | The game's public page. MapBuilder builds publication links from it (`<Profile Url>/m/<mod id>`) and shows it in `Not signed in to <Profile Url>.` | Only for another game. |
+| **Server Url** | `https://g-14124.modapi.io/v1` | The API endpoint, which mod.io calls the API path. When empty, the publisher uses `https://g-<Game Id>.modapi.io/v1`. | Only when mod.io lists a different API path for the game, for example in its test environment. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:187 --> |
+| **Profile Url** | `https://mod.io/g/carx-dro2` | The game's public page. MapBuilder shows it in `Not signed in to <Profile Url>.` Links to publications don't use it: mod.io reports each page address itself. | Only for another game. |
+| **Tags** | `Map` | Tags that every new publication gets. An update adds a missing one and keeps the tags the author picked; it skips a tag when the publication already has another tag of the same single-choice category. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:391-414 --> | When the game's tag categories or rules on mod.io change. Register the tags in the game's admin panel first (`Admin -> Tags`): mod.io rejects tags that aren't registered there. |
 | **Available** | Selected | Clear it to take the game out of the list without deleting the entry and its credentials. | When you keep several games in the list. |
 
 These settings apply to every game:
@@ -169,14 +170,13 @@ These settings apply to every game:
 | Option | Default | What it does | When to change |
 | --- | --- | --- | --- |
 | **Default Language** | `en` | Language code sent to the API for localized strings. | Rarely. |
-| **Apply Content Tags** | Cleared | Sends the tag `map_2.0` on create and update, and lists only your mods tagged `map_2.0` or `Map`. When cleared, no tags are sent, and every mod that you created for the game is listed. | Only after the tags are registered in the game's admin panel on mod.io (`Admin -> Tags`). mod.io rejects tags that aren't registered there. |
 | **Log Level** | `Warning` | How much the mod.io plugin logs: `None`, `Error`, `Warning`, `Message` or `Verbose`. | Set it to `Verbose` while you diagnose a response that fails to parse. |
 | **Max Payload Size In Mb** | `4096` | Largest map allowed, measured on the `MapTemp` folder of the build cache when you create or update a publication. | To set a stricter project limit. |
 | **Max Meta Size In Mb** | `24` | Largest metadata allowed, measured on the `MetaTemp` folder of the build cache when you create or update a publication. | To set a stricter project limit. |
 | **Max Preview Size In Mb** | `8` | Largest image file allowed in **Icon · 16:9**. The icon becomes the mod.io logo, and mod.io rejects logos larger than 8 MB. | To set a stricter project limit. |
 | **Max Title Length** | `50` | Longest **Name** allowed. **Validate map** reports a longer name as an error, and the publisher cuts it to this length. | To set a stricter project limit. |
 | **Max Summary Length** | `250` | Longest summary allowed. mod.io requires a summary and caps it at 250 characters. | To set a stricter project limit. |
-| **Max Description Length** | `50000` | Longest **Description** allowed. | To set a stricter project limit. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:25-30 --> |
+| **Max Description Length** | `50000` | Longest **Description** allowed. | To set a stricter project limit. <!-- src: Assets/Resources/CarX.Modding/ModIoConfig.asset:26-31 --> |
 
 The limits are editable because they are project policy as well as vendor rules. **Validate map** checks **Name**, the summary, **Description** and the size of the icon file against the limits of the active vendor. The map and metadata sizes are checked only when you select **Create publication** or **Update publication**; see [Size limits at upload](../publish.md#size-limits). When no vendor can be created at all, validation falls back to built-in limits: 128 characters for **Name**, 8000 for the summary and **Description**, and 1 MB for the icon. <!-- src: Assets/Editor/MapBuilder.cs:41-46 -->
 
@@ -186,7 +186,7 @@ How changes to the asset apply:
 - When the endpoint changes while the editor keeps the same script domain, the publisher also signs you out, because a token issued by one endpoint fails on another. The endpoint changes with **Server Url**, or with **Game Id** while **Server Url** is empty. Sign in again.
 - Outside Play mode, the mod.io plugin doesn't wire up its own services. `ModIoEditorBootstrap` does that wiring for the editor and hands the values from `ModIoConfig` to the plugin, so MapBuilder works without Play mode and without the plugin's own settings asset. The project has no such asset; **Tools** > **mod.io** > **Edit Settings** would create one in `Assets/Resources/mod.io/`, and MapBuilder doesn't read it.
 
-`ModIoConfig` refuses a **Server Url** on the deprecated shared domain `https://api.mod.io/v1`. That domain still resolves and even signs users in, but every game-scoped call returns `REQUESTED_RESOURCE_NOT_FOUND`, which reads like a missing mod. With that value, the header shows `Unavailable`, and the **Publish** tab says to clear the field: `Server Url on 'ModIoConfig' points at the deprecated https://api.mod.io/v1 domain. Clear the field to use https://g-<id>.modapi.io/v1.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:285-286 -->
+`ModIoConfig` refuses a **Server Url** on the deprecated shared domain `https://api.mod.io/v1`. That domain still resolves and even signs users in, but every game-scoped call returns `REQUESTED_RESOURCE_NOT_FOUND`, which reads like a missing mod. With that value, the header shows `Unavailable`, and the **Publish** tab says to clear the field: `Server Url on 'ModIoConfig' points at the deprecated https://api.mod.io/v1 domain. Clear the field to use https://g-<id>.modapi.io/v1.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:286-287 -->
 
 ### SteamWorkshopConfig fields
 
@@ -227,10 +227,12 @@ To point the project at another mod.io game:
 1. In **Games**, add an entry for your game.
    Unity copies the last entry's values into it. The next steps overwrite each of them.
 1. In the new entry, in **Display Name**, enter the name of the game.
-1. In **Game Id** and **Api Key**, enter the values from your game's row on the API access page of your mod.io account, `https://mod.io/me/access`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:271,277 -->
+1. In **Game Id** and **Api Key**, enter the values from your game's row on the API access page of your mod.io account, `https://mod.io/me/access`. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:272,278 -->
 1. Delete any value in **Server Url**, so that the field is empty.
    The publisher then uses `https://g-<Game Id>.modapi.io/v1`.
 1. In **Profile Url**, enter the game's public page, for example `https://mod.io/g/<game>`.
+1. In **Tags**, enter the tags that your game requires for a map, or remove all of them if it requires none.
+   The tags must be registered in the game's admin panel on mod.io.
 1. On your game's entry, select **Available**.
 1. On every other entry, clear **Available**.
    MapBuilder has no game picker, so keep exactly one entry available.
@@ -238,14 +240,14 @@ To point the project at another mod.io game:
 1. Select **Tools** > **MapBuilder**.
    The window connects to mod.io with the new settings.
 
-Result: The header no longer shows `Unavailable`. While you are signed out, the **Publish** tab shows `Not signed in to <Profile Url>.` If a value is missing, the header shows `Unavailable`, and the box at the top of the **Publish** tab names the missing value, for example `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:277; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
+Result: The header no longer shows `Unavailable`. While you are signed out, the **Publish** tab shows `Not signed in to <Profile Url>.` If a value is missing, the header shows `Unavailable`, and the box at the top of the **Publish** tab names the missing value, for example `The selected game on 'ModIoConfig' has no api key. Copy it from https://mod.io/me/access.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:278; Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 
 > [!WARNING]
 > Copy **Game Id** and **Api Key** from the same row. An account with access to several games lists them all, and a wrong **Game Id** sends maps to another game.
 
-Add a new entry rather than editing the CarX Drift Racing Online 2 entry in place. The committed asset still stores the game id and API key in hidden fields from before the asset kept a list of games. On the first read of the config in an editor session, `ModIoConfig` moves them into **Games**. If no entry has the game id `14124` at that moment, it inserts one with the CarX Drift Racing Online 2 API key and selects it, so MapBuilder publishes to CarX Drift Racing Online 2 without any error. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:205-234; Assets/Resources/CarX.Modding/ModIoConfig.asset:31-34 -->
+Add a new entry rather than editing the CarX Drift Racing Online 2 entry in place. The committed asset still stores the game id and API key in hidden fields from before the asset kept a list of games. On the first read of the config in an editor session, `ModIoConfig` moves them into **Games**. If no entry has the game id `14124` at that moment, it inserts one with the CarX Drift Racing Online 2 API key and selects it, so MapBuilder publishes to CarX Drift Racing Online 2 without any error. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/Core/ModIoConfig.cs:206-235; Assets/Resources/CarX.Modding/ModIoConfig.asset:32-35 -->
 
-The field tooltips call the source page account settings > Access > API access. The Console message that appears after the project creates a missing config points to the game's admin panel instead: `Admin -> API`. <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:79-80 -->
+The field tooltips call the source page account settings > Access > API access. The Console message that appears after the project creates a missing config points to the game's admin panel instead: `Admin -> API`. <!-- src: Assets/Editor/ModPublisherConfigSetup.cs:86-87 -->
 
 While a game is hidden on mod.io, only members of its team can reach it. Map authors outside the team can't sign in and publish until the game is public or they are added to the team.
 
@@ -276,7 +278,7 @@ To add a vendor:
 
 Result: After the recompile, `ModPublisherSession.AvailableVendors` lists the new vendor, and the **MapBuilder** window offers it as far as your changes to those members allow.
 
-The interfaces are in the submodule: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/Publishing/Core/IModPublisher.cs) and [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/e3f89e96962b6f9ba48bb2e1ecfaebef7497fe11/Publishing/Core/IModAuthProvider.cs).
+The interfaces are in the submodule: [`IModPublisher.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/Publishing/Core/IModPublisher.cs) and [`IModAuthProvider.cs`](https://github.com/CarXTechnologies/CarX.Modding.Creator/blob/648bb3c28c0e1756a36aef47db7a0454fd24b6c8/Publishing/Core/IModAuthProvider.cs).
 
 <a name="differences"></a>
 ## Known differences between vendors
@@ -290,7 +292,7 @@ The two vendors disagree in the places listed in the following table. The shared
 | Creating an entry | Steam would accept a blank item, but the publisher always sends the build with it. | mod.io refuses an entry without a name, a summary and a logo. The publisher checks these and the build folder before it calls mod.io. |
 | Name | Up to 128 characters. | Up to 50 characters; the publisher cuts longer names. |
 | Summary | No separate field. On create, the summary is sent as the item description. | Required, up to 250 characters. MapBuilder sends the first line of **Summary (optional)**, or else the first line of **Description**, or else `<Name> track.` <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:47-60 --> |
-| Description | Sent on update when **Update description** is selected. | Sent on create when **Description** isn't empty, cut to **Max Description Length**. Sent on update when **Update description** is selected, together with the summary. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:190-193 --> |
+| Description | Sent on update when **Update description** is selected. | Sent on create when **Description** isn't empty, cut to **Max Description Length**. Sent on update when **Update description** is selected, together with the summary. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:200-203 --> |
 | Image | The image in **Icon · 16:9** as an optional preview, up to 1 MB. | The image in **Icon · 16:9** as the required logo, up to 8 MB. An update sends it only when **Update preview** is selected. |
 | Version | Not supported; the publisher ignores it. | Stored on every uploaded file. An empty **Version** sends `1.0.0`. <!-- src: Assets/Scripts/Rules/MapMetaRules.cs:62-70 --> |
 | Changelog | Stored as the change note of each upload. | Stored on every uploaded file. |
@@ -298,7 +300,7 @@ The two vendors disagree in the places listed in the following table. The shared
 | Visibility on update | Never changed. | Never changed. |
 | Status in the publications list | `Public`, `Friends only`, `Private`, `Banned` or `Awaiting agreement`. | Only `File uploaded` or `No file uploaded`. See [mod.io doesn't report a mod's status](#modio-status). |
 | Local install | Yes: `<game install folder>/<Local Mods Folder>/<item id>`, which adds the **Local install** option under **Build destination**. | No. |
-| Tags | Always sends `map_2.0`, and lists items tagged `map_2.0` or `Map`. | Only with **Apply Content Tags** selected; the tags must be registered on mod.io first. |
+| Tags | Always sends `map_2.0`, and lists items tagged `map_2.0` or `Map`. | Sends the **Tags** of the game from `ModIoConfig`; they must be registered on mod.io first. Lists every mod that you created for the game, whatever its tags. |
 | Deleting an entry | `SteamUGC.DeleteFileAsync`. Only the item's owner can delete it. | `DELETE /games/{game-id}/mods/{mod-id}`, through the plugin's `ArchiveMod`. MapBuilder's confirmation calls the delete permanent; the plugin's own documentation says that the call archives the mod and that only the mod.io website deletes a mod permanently. Either way, the mod drops out of the list. <!-- src: Assets/Plugins/Modio/Modio/Mods/Builder/ModBuilder.cs:1032-1036 --> |
 | Where the entry id is | In the item URL, after `?id=`. | On the mod's own page on mod.io. The `Item id` prompt of **Delete publication** says where. |
 
@@ -307,11 +309,11 @@ The two vendors disagree in the places listed in the following table. The shared
 
 The mod.io website shows a review status (`Pending` or `Accepted`) and a visibility flag for each mod. Both travel in the API response, but the Unity plugin drops them when it builds its `Mod` object. The raw request builder (`ModioAPIRequest.New`, `ModioAPIRequestOptions.AddQueryParameter`) is `internal`, so an external assembly has no supported way to read either.
 
-So the publications list shows only what can be established honestly: whether a file has been uploaded. The tooltip of the status text links to the mod page, where the real status lives: `Full status and visibility: <Profile Url>/m/<mod id>`. If the plugin later exposes these values on `Mod`, change only `ModIoPublisher.DescribeStatus`. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:247 -->
+So the publications list shows only what can be established honestly: whether a file has been uploaded. **View on mod.io** opens the mod page, where the real status lives, and the tooltip of the status text shows its address: `Full status and visibility: <page address>`. `ModIoPageUrl` takes the address from mod.io's answer, because the website opens a page only by the mod's short name, not by its id. If the plugin later exposes these values on `Mod`, change only `ModIoPublisher.DescribeStatus`. <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:248 -->
 
 ### `INVALID_JSON` usually means something else
 
-`ModioAPIUnityClient` turns any response that it can't parse into `ErrorCode.INVALID_JSON`. The message that comes with it, `You have used the input_json parameter with semantically incorrect JSON.`, describes a request problem that is almost never the cause. In MapBuilder, it typically shows in the Console as `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:124-125; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:519 -->
+`ModioAPIUnityClient` turns any response that it can't parse into `ErrorCode.INVALID_JSON`. The message that comes with it, `You have used the input_json parameter with semantically incorrect JSON.`, describes a request problem that is almost never the cause. In MapBuilder, it typically shows in the Console as `Could not read your mod.io creations: You have used the input_json parameter with semantically incorrect JSON.` <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:132-133; Assets/Plugins/Modio/Modio/Errors/Generated/ErrorCode.cs:519 -->
 
 Before you look for a cause, read the lines that the Console or the Editor log shows right before it:
 
@@ -325,7 +327,7 @@ In the plugin, `ModObject.Modfile` is a non-nullable `ModfileObject` struct, whi
 MapUploader avoids creating such a mod:
 
 - **Create publication** stays disabled until both the map and its metadata are built, because the publisher attaches the build while it creates the entry instead of creating an empty entry first.
-- If mod.io accepts the new mod but refuses its file, the publisher deletes the new mod and reports `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` If that delete also fails, the message asks you to delete the mod on mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:516 -->
+- If mod.io accepts the new mod but refuses its file, the publisher deletes the new mod and reports `mod.io created mod <id> but refused its content: <reason>. The incomplete mod was deleted.` If that delete also fails, the message asks you to delete the mod on mod.io. <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoPublisher.cs:548 -->
 
 A mod without a file can still come from elsewhere, for example from the mod.io website. If the list fails to load, delete that mod by its id: **Delete publication** asks for an id when no publication is selected, and that path doesn't need the list. See [Delete a publication that the list can't show](../publish.md#delete-by-id).
 

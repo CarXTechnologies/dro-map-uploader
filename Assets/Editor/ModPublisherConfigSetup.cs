@@ -27,6 +27,9 @@ namespace Editor
 		/// <summary>Public mod.io page of the game.</summary>
 		private const string ModIoProfileUrl = "https://mod.io/g/carx-dro2";
 
+		/// <summary>Tag of the game's "Type" category on mod.io. Without a tag of that category mod.io refuses the file.</summary>
+		private const string ModIoMapTag = "Map";
+
 		[InitializeOnLoadMethod]
 		private static void EnsureConfigsExist()
 		{
@@ -67,6 +70,10 @@ namespace Editor
 				var entry = games.GetArrayElementAtIndex(0);
 				entry.FindPropertyRelative("displayName").stringValue = ModIoGameName;
 				entry.FindPropertyRelative("profileUrl").stringValue = ModIoProfileUrl;
+
+				var tags = entry.FindPropertyRelative("tags");
+				tags.arraySize = 1;
+				tags.GetArrayElementAtIndex(0).stringValue = ModIoMapTag;
 
 				serialized.ApplyModifiedPropertiesWithoutUndo();
 			});

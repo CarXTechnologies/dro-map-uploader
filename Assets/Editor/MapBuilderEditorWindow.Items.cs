@@ -38,6 +38,7 @@ namespace Editor
 
 			m_selectItemIndex = -1;
 			m_fetchResultListItems.Clear();
+			m_itemsLoaded = false;
 			var fetched = await session.Publisher.FetchOwnedItemsAsync(OnItemFetched, CancellationToken.None);
 
 			RefreshAvailability();
@@ -50,6 +51,7 @@ namespace Editor
 
 			m_fetchResultListItems.Clear();
 			m_fetchResultListItems.AddRange(fetched.Value);
+			m_itemsLoaded = true;
 
 			foreach (var item in m_fetchResultListItems)
 			{
@@ -173,12 +175,11 @@ namespace Editor
 		private VisualElement BuildItemRow(int index)
 		{
 			var item = m_fetchResultListItems[index];
-			var hasOldFlag = item.Tags.Any(MapBuilder.publisherContext.IsLegacyContentTag);
 
 			var row = new VisualElement { userData = item.Key };
 			row.AddToClassList("mb-item-row");
 			row.AddToClassList(index % 2 == 0 ? "mb-item-row-even" : "mb-item-row-odd");
-			if (hasOldFlag)
+			if (item.IsLegacy)
 			{
 				row.AddToClassList("mb-item-row-old");
 			}
@@ -216,7 +217,7 @@ namespace Editor
 
 			row.Add(info);
 
-			if (hasOldFlag)
+			if (item.IsLegacy)
 			{
 				var oldLabel = new Label("Old version!");
 				oldLabel.AddToClassList("mb-item-old-badge");

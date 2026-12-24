@@ -18,9 +18,10 @@ MonoBehaviour:
     apiKey: 00f0a56222dd19f4308ad5bdfeb65bf0
     serverUrl: https://g-14124.modapi.io/v1
     profileUrl: https://mod.io/g/carx-dro2
+    tags:
+    - Map
   m_selectedGame: 0
   m_defaultLanguage: en
-  m_applyContentTags: 0
   m_logLevel: 2
   m_maxPayloadSizeInMb: 4096
   m_maxMetaSizeInMb: 24

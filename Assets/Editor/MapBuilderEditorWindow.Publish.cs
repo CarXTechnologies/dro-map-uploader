@@ -265,11 +265,19 @@ namespace Editor
 				return;
 			}
 
+			// Nothing to create: the button opens the publication the map already has.
+			if (FindMapPublication().IsValid)
+			{
+				m_newItemHint.style.display = DisplayStyle.None;
+				return;
+			}
+
 			// An item is always created together with its content, on every vendor - so the gate is the same
 			// everywhere: a config to describe it, and a finished build to publish.
 			if (m_pendingConfig == null)
 			{
 				ShowNewItemHint(L("Выберите локальную карту.", "Select a local map."));
+				RefreshNewItemButton(ready: false);
 				return;
 			}
 
@@ -283,14 +291,86 @@ namespace Editor
 			}
 
 			m_newItemHint.style.display = DisplayStyle.None;
-			m_newItemButton?.SetEnabled(true);
 		}
 
 		private void ShowNewItemHint(string message)
 		{
 			m_newItemHint.text = message;
 			m_newItemHint.style.display = DisplayStyle.Flex;
-			m_newItemButton?.SetEnabled(false);
+		}
+
+		/// <summary>Page the button opens instead of creating a publication; null while it creates one.</summary>
+		private string m_publicationPageUrl;
+
+		/// <summary>The publications list holds the vendor's answer, so a publication missing from it does not exist.</summary>
+		private bool m_itemsLoaded;
+
+		private void OnNewItemButtonClicked()
+		{
+			if (m_publicationPageUrl != null)
+			{
+				Application.OpenURL(m_publicationPageUrl);
+				return;
+			}
+
+			OnNewItemClicked();
+		}
+
+		/// <summary>
+		/// Turns the button into "Create publication" or, when the map already has one, "View on mod.io". The second also
+		/// keeps an accidental click from creating a duplicate.
+		/// </summary>
+		/// <param name="ready">The selected map has a current build to publish.</param>
+		private void RefreshNewItemButton(bool ready)
+		{
+			var session = MapBuilder.session;
+			var publication = FindMapPublication();
+			var pageUrl = publication.IsValid ? session.Publisher?.GetItemUrl(publication) ?? string.Empty : string.Empty;
+			var state = PublicationButtonState.Resolve(publication.IsValid, pageUrl, ready, m_buildProcess,
+				session.IsReady && session.IsAuthenticated);
+
+			m_publicationPageUrl = state.OpensPage ? pageUrl : null;
+			m_newItemButton.SetEnabled(state.IsEnabled);
+
+			if (!state.OpensPage)
+			{
+				m_newItemButton.text = L("Создать публикацию", "Create publication");
+				m_newItemButton.tooltip = L("Создать скрытую публикацию и загрузить в неё текущую сборку.",
+					"Create a hidden publication and upload the current build to it.");
+				return;
+			}
+
+			var vendorName = PublishVendorName ?? "mod.io";
+			m_newItemButton.text = string.Format(L("Открыть на {0}", "View on {0}"), vendorName);
+			m_newItemButton.tooltip = state.IsEnabled
+				? L("Открыть страницу публикации в браузере. Скрытая публикация видна только после входа на сайт в тот же аккаунт.",
+					"Open the publication's page in the browser. A hidden publication is visible only when you are signed in on the website with the same account.")
+				: L("Адрес страницы ещё не загружен. Войдите в аккаунт и нажмите «Обновить список».",
+					"The page address is not loaded yet. Sign in and select Refresh list.");
+		}
+
+		/// <summary>The publication linked to the map selected in the library, or an invalid key when it has none.</summary>
+		private ModItemKey FindMapPublication()
+		{
+			if (m_pendingConfig == null)
+			{
+				return default;
+			}
+
+			// The selected row first: a map can have several publications, and Update works with the selected one.
+			if (SelectKey.IsValid && MapManagerConfig.TryGetAttach(SelectKey, out var selected) &&
+			    selected.metaConfig == m_pendingConfig)
+			{
+				return SelectKey;
+			}
+
+			// Until the list is loaded the saved link is all there is. Afterwards a link to a publication missing from the
+			// list is stale: it was deleted on the site, and the map can get a new one.
+			var link = MapManagerConfig.instance.attachingConfigs.Find(candidate =>
+				candidate != null && candidate.metaConfig == m_pendingConfig && candidate.key.vendor == ModIoConfig.VendorId &&
+				(!m_itemsLoaded || m_fetchResultListItems.Exists(item => item.Key == candidate.key)));
+
+			return link?.key ?? default;
 		}
 
 		/// <summary>

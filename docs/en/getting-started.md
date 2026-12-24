@@ -10,7 +10,7 @@ Get the MapUploader project, open it in the required Unity version and learn you
 - [Git](https://git-scm.com/downloads), to clone the project with its submodule.
 - [Unity Hub](https://unity.com/download), to install the editor and open the project.
 - A Unity account, signed in to Unity Hub, with an active license, such as Unity Personal. The editor doesn't start without a license.
-- Unity Editor 6000.3.19f1, revision `7689f4515d75`, exactly. See [Install Unity 6000.3.19f1](#unity). <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
+- Unity Editor 6000.3.28f1, revision `8f082d2fe476`, exactly. See [Install Unity 6000.3.28f1](#unity). <!-- src: ProjectSettings/ProjectVersion.txt:1-2 -->
 - A PC copy of CarX Drift Racing Online 2, version 0.21.4 or later, that loads local maps, to test your map locally. The game reads local maps from the `Mods` folder next to its executable. To find out whether your copy does, see [Check that the game loads local maps](test-in-game.md#check-game). <!-- src: game -->
 - A mod.io account, only when you publish. See [Publish to mod.io](publish.md).
 
@@ -61,27 +61,27 @@ Result: `Assets/Plugins/CarX.Modding.Creator` holds the submodule files, and lat
 </details>
 
 <a name="unity"></a>
-## Install Unity 6000.3.19f1
+## Install Unity 6000.3.28f1
 
-The project is pinned to Unity 6000.3.19f1. MapUploader never builds a game player, so you need no platform modules.
+The project is pinned to Unity 6000.3.28f1. MapUploader never builds a game player, so you need no platform modules.
 
 To install the editor:
 
-1. Open the [Unity 6000.3.19f1 release page](https://unity.com/releases/editor/whats-new/6000.3.19f1) and select **Install**.
-   Unity Hub opens the installation for 6000.3.19f1.
+1. Open the [Unity 6000.3.28f1 release page](https://unity.com/releases/editor/whats-new/6000.3.28f1) and select **Install**.
+   Unity Hub opens the installation for 6000.3.28f1.
 1. In Unity Hub, finish the installation without adding any modules.
 
-Result: Unity Hub lists 6000.3.19f1 on its **Installs** page.
+Result: Unity Hub lists 6000.3.28f1 on its **Installs** page.
 
 <details>
 <summary>Install the editor with the offline installer</summary>
 
 To use the offline installer:
 
-1. Download the [Windows installer for Unity 6000.3.19f1](https://download.unity3d.com/download_unity/7689f4515d75/Windows64EditorInstaller/UnitySetup64-6000.3.19f1.exe) and run it.
+1. Download the [Windows installer for Unity 6000.3.28f1](https://download.unity3d.com/download_unity/8f082d2fe476/Windows64EditorInstaller/UnitySetup64-6000.3.28f1.exe) and run it.
 1. In Unity Hub, on **Installs**, select **Locate**, and choose `Unity.exe` in the `Editor` folder of the new installation.
 
-Result: Unity Hub lists 6000.3.19f1 on its **Installs** page.
+Result: Unity Hub lists 6000.3.28f1 on its **Installs** page.
 
 </details>
 
@@ -94,7 +94,7 @@ To open the project:
 
 1. In Unity Hub, on **Projects**, select **Add** > **Add project from disk**.
 1. Select the `dro-map-uploader` folder, the one that contains the `Assets`, `Packages` and `ProjectSettings` folders, then select **Select Folder**.
-   The project appears in the list with the editor version 6000.3.19f1.
+   The project appears in the list with the editor version 6000.3.28f1.
 1. Select the project in the list.
    Unity opens it. The first import takes a while, because Unity imports the whole HDRP project and creates the `Library` folder.
 
@@ -152,7 +152,7 @@ With **RU** selected, this text stays in English:
 - the **Map Validation** window, and all validation and Console messages;
 - the lines under **Scene contents** on the **Build** tab; <!-- src: Assets/Scripts/ValidItemData.cs:95-98 -->
 - most tooltips;
-- the size, status, `Old version!` and `Blank <n>` text of publication rows on the **Publish** tab; <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:200-223 -->
+- the size, status and `Blank <n>` text of publication rows on the **Publish** tab; <!-- src: Assets/Editor/MapBuilderEditorWindow.Items.cs:201-224 -->
 - the `Not signed in to https://mod.io/g/carx-dro2.` box on the **Publish** tab; <!-- src: Assets/Plugins/CarX.Modding.Creator/Publishing/ModIo/ModIoAuthProvider.cs:153 -->
 - the `External path` folder dialog; <!-- src: Assets/Editor/MapBuilderEditorWindow.Publish.cs:113 -->
 - the mod.io sign-in and delete dialogs.
@@ -209,6 +209,8 @@ To update the project:
    ```
 
    If the submodule was never downloaded, this command downloads it.
+
+1. If the update changed the project's Unity version, install the new version before you open the project. See [Install Unity 6000.3.28f1](#unity).
 
 Result: `git branch --show-current` prints the branch from the `git switch` command, and `git submodule status` prints the submodule commit with no `-` or `+` prefix. When you open the project again, Unity imports the changes.
 
