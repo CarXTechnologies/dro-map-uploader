@@ -4,6 +4,13 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/MapResources/Polygon/Polygon.unity
+    guid: e5a554e0016d25243b57d8635f24f568
+  - enabled: 1
+    path: Assets/MapResources/TestMap/TestMap.unity
+    guid: 259b9e7bcf9201647b685277124309e3
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 99174dab27b8bce4e90e19434c69af20, type: 2}
+  m_UseUCBPForAssetBundles: 0
